@@ -18,7 +18,8 @@ const now = () => new Date().toISOString();
 export const normEmail = (v: unknown) => (typeof v === "string" && /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(v.trim()) ? v.trim().toLowerCase() : null);
 
 export function toPublic(u: User): PublicUser {
-  const { password_hash, google_id, discord_id, ...rest } = u;
+  const { password_hash, google_id, discord_id, session_version: _v, ...rest } = u;
+  void _v;
   return { ...rest, has_password: !!password_hash, google: !!google_id, discord: !!discord_id };
 }
 
@@ -90,6 +91,8 @@ export const setPassword = (userId: number, hash: string | null) => db().prepare
 export const touchLogin = (userId: number) => db().prepare("UPDATE users SET last_login_at = ? WHERE id = ?").run(now(), userId);
 export const setRole = (userId: number, role: Role) => db().prepare("UPDATE users SET role = ? WHERE id = ?").run(role, userId);
 export const setName = (userId: number, name: string) => db().prepare("UPDATE users SET name = ? WHERE id = ?").run(name.slice(0, 60), userId);
+/** Toutes les sessions ouvertes de ce compte cessent de marcher */
+export const bumpSessions = (userId: number) => db().prepare("UPDATE users SET session_version = session_version + 1 WHERE id = ?").run(userId);
 export const removeUser = (userId: number) => db().prepare("DELETE FROM users WHERE id = ?").run(userId);
 
 // ---------- invitations ----------

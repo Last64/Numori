@@ -14,6 +14,7 @@ import {
 } from "@/lib/accounts";
 import { createPlayerToken, sign, startSession, unsign, verifyPlayerToken } from "@/lib/auth";
 import { db, type Player } from "@/lib/db";
+import { blockedFor, recordFailure } from "@/lib/rateLimit";
 import { SITE_URL } from "@/lib/siteUrl";
 import { OAUTH_COOKIE, discordBotGuild, fetchProfile, isProvider, type OAuthMode } from "@/lib/oauth";
 
@@ -128,6 +129,9 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/auth/[provid
       markInviteUsed(invite.id);
     } else {
       if (!verifiedEmail) return to("/login?erreur=email");
+      // pas plus de 5 nouveaux espaces par heure depuis la même adresse IP
+      if (await blockedFor("signup", 5)) return to("/login?erreur=trop");
+      await recordFailure("signup", 3600_000);
       user = signUp({ email: verifiedEmail, name: profile.name, [`${provider}_id`]: profile.id });
       welcome = true;
     }

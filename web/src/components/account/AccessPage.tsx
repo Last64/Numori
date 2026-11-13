@@ -260,9 +260,9 @@ function MyAccount({ me, onChange }: { me: PublicUser; onChange: () => Promise<u
   const [current, setCurrent] = useState("");
   const [password, setPassword] = useState("");
 
-  async function save(json: Record<string, unknown>, done: string) {
+  async function save(json: Record<string, unknown>, done: string, path = "/api/account") {
     try {
-      await api("/api/account", { method: "PATCH", json });
+      await api(path, { method: path === "/api/account" ? "PATCH" : "POST", json });
       toast(done);
       await onChange();
       return true;
@@ -327,6 +327,18 @@ function MyAccount({ me, onChange }: { me: PublicUser; onChange: () => Promise<u
           {provider("google", me.google, GoogleMark, "Google")}
           {provider("discord", me.discord, DiscordMark, "Discord")}
         </ul>
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <button
+            className="btn-ghost"
+            onClick={async () => {
+              if (!confirm("Te déconnecter de tous tes autres appareils ? Celui-ci reste connecté.")) return;
+              await save({}, "Autres appareils déconnectés", "/api/account/sessions");
+            }}
+          >
+            Se déconnecter des autres appareils
+          </button>
+          <span className="text-xs text-muted">Changer de mot de passe le fait aussi.</span>
+        </div>
       </div>
       <form
         className="space-y-3"

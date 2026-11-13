@@ -238,6 +238,7 @@ const ADDED_COLUMNS: [table: string, column: string, definition: string][] = [
   ["invites", "workspace_id", "INTEGER NOT NULL DEFAULT 1"],
   ["workspaces", "discord_guild_id", "TEXT"],
   ["workspaces", "discord_guild_name", "TEXT"],
+  ["users", "session_version", "INTEGER NOT NULL DEFAULT 0"],
 ];
 
 /**

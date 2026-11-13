@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
-import { hashPassword, linkProvider, passwordProblem, setName, setPassword, verifyPassword } from "@/lib/accounts";
-import { badRequest, getSession, unauthorized } from "@/lib/auth";
+import { bumpSessions, hashPassword, linkProvider, passwordProblem, setName, setPassword, verifyPassword } from "@/lib/accounts";
+import { badRequest, getSession, startSession, unauthorized } from "@/lib/auth";
 import { isProvider } from "@/lib/oauth";
 import { readJson, str } from "@/lib/validate";
 
@@ -20,6 +20,9 @@ export async function PATCH(req: Request) {
     const problem = passwordProblem(body.password);
     if (problem) return badRequest(problem);
     setPassword(me.id, hashPassword(body.password as string));
+    // nouveau mot de passe : les autres appareils sont déconnectés, celui-ci reste connecté
+    bumpSessions(me.id);
+    await startSession(me.id);
   }
   return Response.json({ ok: true });
 }

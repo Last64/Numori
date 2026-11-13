@@ -28,25 +28,29 @@ export function checkPassword(password: string) {
 const SESSION_DAYS = 30;
 
 /**
- * Session signée : « u<id>.<expiration>.<signature> » pour un compte,
+ * Session signée : « u<id>v<version>.<expiration>.<signature> » pour un compte,
  * « <expiration>.<signature> » pour l'accès de secours avec le mot de passe du site (MANAGER_PASSWORD).
+ * La version du compte augmente quand on se déconnecte de partout ou qu'on change de mot de passe :
+ * les sessions signées avec l'ancienne version ne valent plus rien.
  */
-export function createSessionToken(userId?: number) {
-  const payload = `${userId ? `u${userId}.` : ""}${Date.now() + SESSION_DAYS * 24 * 3600 * 1000}`;
+export function createSessionToken(userId?: number, version = 0) {
+  const who = userId ? (version ? `u${userId}v${version}.` : `u${userId}.`) : "";
+  const payload = `${who}${Date.now() + SESSION_DAYS * 24 * 3600 * 1000}`;
   return `${payload}.${crypto.createHmac("sha256", secret()).update(payload).digest("hex")}`;
 }
 
 export type Session = { kind: "user"; user: User } | { kind: "site" };
 
 function readSession(token: string | undefined): Session | null {
-  const m = token?.match(/^(?:u(\d+)\.)?(\d+)\.([0-9a-f]{64})$/);
-  if (!m || Number(m[2]) < Date.now()) return null;
-  const payload = m[1] ? `u${m[1]}.${m[2]}` : m[2];
-  if (!safeEqual(m[3], crypto.createHmac("sha256", secret()).update(payload).digest("hex"))) return null;
+  const m = token?.match(/^(?:u(\d+)(?:v(\d+))?\.)?(\d+)\.([0-9a-f]{64})$/);
+  if (!m || Number(m[3]) < Date.now()) return null;
+  const payload = m[1] ? `u${m[1]}${m[2] ? `v${m[2]}` : ""}.${m[3]}` : m[3];
+  if (!safeEqual(m[4], crypto.createHmac("sha256", secret()).update(payload).digest("hex"))) return null;
   if (!m[1]) return { kind: "site" };
-  // un compte supprimé perd l'accès tout de suite
+  // un compte supprimé perd l'accès tout de suite, une session d'une ancienne version aussi
   const user = getUser(Number(m[1]));
-  return user ? { kind: "user", user } : null;
+  if (!user || (user.session_version ?? 0) !== Number(m[2] ?? 0)) return null;
+  return { kind: "user", user };
 }
 
 /** Session de la personne connectée, ou null */
@@ -60,7 +64,8 @@ export const isOwner = (s: Session | null) => !!s && (s.kind === "site" || s.use
 /** Ouvre la session d'un compte (cookie httpOnly, 30 jours) */
 export async function startSession(userId?: number) {
   const store = await cookies();
-  store.set(SESSION_COOKIE, createSessionToken(userId), {
+  const version = userId ? (getUser(userId)?.session_version ?? 0) : 0;
+  store.set(SESSION_COOKIE, createSessionToken(userId, version), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production" && process.env.INSECURE_COOKIES !== "1",

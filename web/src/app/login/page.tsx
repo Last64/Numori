@@ -11,6 +11,7 @@ const ERRORS: Record<string, string> = {
   invitation: "Ce compte n'a pas été invité. Demande une invitation au propriétaire de l'espace.",
   email: "Ce compte n'a pas d'adresse e-mail vérifiée. Vérifie-la chez Google ou Discord, ou utilise un autre compte.",
   annule: "Connexion annulée.",
+  trop: "Trop de nouveaux espaces créés depuis cette connexion. Réessaie dans une heure.",
   expire: "La connexion a pris trop de temps, recommence.",
   service: "Ce service de connexion ne répond pas ou n'est pas configuré.",
   session: "Connecte-toi d'abord.",
