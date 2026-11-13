@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { badRequest, unauthorized, verifyPlayerToken } from "@/lib/auth";
+import { playerCalendarUrl } from "@/lib/calendarLinks";
 import { gameOfTeam } from "@/lib/games";
 import { isWeekStart, weekStartOf } from "@/lib/heatmap";
 import { getTeam } from "@/lib/queries";
@@ -21,7 +22,7 @@ export async function GET(req: NextRequest) {
   if (!player) return unauthorized();
   const week = isWeekStart(sp.get("week")) ? sp.get("week")! : weekStartOf(new Date());
   const team = getTeam(player.team_id, null)!;
-  return Response.json({ week, player: { id: player.id, name: player.name, discord: !!player.discord_id }, team: { name: team.name, color: team.color, game: gameOfTeam(team.game).id }, slots: playerSlots(player.id, week) });
+  return Response.json({ week, player: { id: player.id, name: player.name, discord: !!player.discord_id }, calendar: playerCalendarUrl(player.id), team: { name: team.name, color: team.color, game: gameOfTeam(team.game).id }, slots: playerSlots(player.id, week) });
 }
 
 export async function PUT(req: NextRequest) {

@@ -14,6 +14,7 @@ export type Workspace = {
   /** serveur Discord où le club a ajouté le bot (choisi chez Discord, vérifié) */
   discord_guild_id: string | null;
   discord_guild_name: string | null;
+  calendar_key: string | null;
   created_at: string;
 };
 
@@ -201,6 +202,28 @@ CREATE TABLE IF NOT EXISTS app_state (
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
+-- notifications sur téléphone ou ordinateur pour le staff (comptes de l'espace)
+CREATE TABLE IF NOT EXISTS staff_push_subscriptions (
+  endpoint TEXT PRIMARY KEY,
+  p256dh TEXT NOT NULL,
+  auth TEXT NOT NULL,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- semaine type : les créneaux habituels d'une équipe (jour 0 = lundi, heure locale « HH:MM »)
+CREATE TABLE IF NOT EXISTS week_templates (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  team_id INTEGER NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+  type TEXT NOT NULL,
+  title TEXT NOT NULL,
+  opponent TEXT,
+  day INTEGER NOT NULL CHECK (day BETWEEN 0 AND 6),
+  start TEXT NOT NULL,
+  minutes INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
 -- notifications sur téléphone : un abonnement par navigateur ou appli installée, lié à un joueur
 CREATE TABLE IF NOT EXISTS push_subscriptions (
   endpoint TEXT PRIMARY KEY,
@@ -239,6 +262,10 @@ const ADDED_COLUMNS: [table: string, column: string, definition: string][] = [
   ["workspaces", "discord_guild_id", "TEXT"],
   ["workspaces", "discord_guild_name", "TEXT"],
   ["users", "session_version", "INTEGER NOT NULL DEFAULT 0"],
+  // lien d'abonnement à l'agenda du club (secret, régénérable)
+  ["workspaces", "calendar_key", "TEXT"],
+  // alerte « lineup incomplète » déjà envoyée au staff pour cet événement
+  ["events", "lineup_alert_sent", "INTEGER NOT NULL DEFAULT 0"],
 ];
 
 /**

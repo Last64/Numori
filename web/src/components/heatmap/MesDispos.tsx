@@ -14,7 +14,7 @@ import SlotGrid, { type CellChange } from "@/components/heatmap/SlotGrid";
 import { useToast } from "@/components/Toast";
 import { shiftWeek, slotKey, weekStartOf, type Slot, type SlotStatus } from "@/lib/heatmap";
 
-type Mine = { week: string; player: { id: number; name: string; discord: boolean }; team: { name: string; color: string; game: string }; slots: Slot[] };
+type Mine = { week: string; calendar: string; player: { id: number; name: string; discord: boolean }; team: { name: string; color: string; game: string }; slots: Slot[] };
 
 /**
  * Page d'un joueur, sans compte : un lien signé donné par le manager (page Équipes ou Dispos).
@@ -107,6 +107,23 @@ export default function MesDispos({ token }: { token: string }) {
           <DiscordLink token={token} linked={data.player.discord} />
           <MyEvents token={token} />
           <PhoneSetup token={token} />
+          <div className="card flex flex-wrap items-center gap-3 p-4 text-sm">
+            <p className="min-w-0 flex-1 basis-56 text-gray-300">Les événements de ton équipe dans ton agenda (Google, iPhone), mis à jour tout seuls.</p>
+            <a href={data.calendar.replace(/^https?:/, "webcal:")} className="btn-ghost">
+              Ajouter à mon agenda
+            </a>
+            <button
+              className="text-xs text-muted hover:text-foreground"
+              onClick={() =>
+                navigator.clipboard.writeText(data.calendar).then(
+                  () => toast("Lien d'agenda copié (Google Agenda : Autres agendas, À partir de l'URL)"),
+                  () => toast("Copie impossible", "error"),
+                )
+              }
+            >
+              Copier le lien
+            </button>
+          </div>
           <div className="card space-y-4 p-4 sm:p-5">
             <h2 className="font-semibold">Mes créneaux de la semaine</h2>
             <div className="flex flex-wrap items-center gap-2">

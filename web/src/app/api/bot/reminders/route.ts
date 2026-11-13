@@ -4,6 +4,7 @@ import { touchState } from "@/lib/appState";
 import { detailFacts } from "@/lib/discordMessage";
 import { getGame } from "@/lib/games";
 import { autoImportValorant } from "@/lib/importers/valorant";
+import { notifyLineupAlerts } from "@/lib/push";
 import { getTeam, dueReminders } from "@/lib/queries";
 
 /**
@@ -15,6 +16,8 @@ export async function GET(req: NextRequest) {
   touchState("bot_last_seen");
   // le bot passe toutes les minutes : on en profite pour importer les stats des matchs Valorant qui viennent de finir
   after(() => autoImportValorant().catch((err) => console.error("Import Valorant :", (err as Error).message)));
+  // et on prévient le staff des lineups incomplètes dans les 3 prochaines heures
+  after(() => notifyLineupAlerts().catch((err) => console.error("Alerte lineup :", (err as Error).message)));
   const minutes = Number(req.nextUrl.searchParams.get("minutes")) || 60;
   return Response.json(
     dueReminders(minutes).map((e) => {

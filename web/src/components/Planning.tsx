@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarPlus, ChevronLeft, ChevronRight, Gamepad2 } from "lucide-react";
+import { CalendarPlus, CalendarRange, ChevronLeft, ChevronRight, Gamepad2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import AvailabilityMatrix from "@/components/AvailabilityMatrix";
@@ -10,6 +10,8 @@ import GameSelect from "@/components/GameSelect";
 import GameTheme from "@/components/GameTheme";
 import Nav from "@/components/Nav";
 import Onboarding from "@/components/Onboarding";
+import AgendaModal from "@/components/planning/AgendaModal";
+import WeekTemplateModal from "@/components/planning/WeekTemplateModal";
 import TimelineView from "@/components/TimelineView";
 import { api } from "@/lib/api";
 import { addDays, fmtDayLong, fmtDayShort, fmtMonth, sameDay, startOfDay, startOfMonth, startOfWeek } from "@/lib/dates";
@@ -38,6 +40,7 @@ export default function Planning() {
   const [events, setEvents] = useState<EventWithDetails[]>([]);
   const [modal, setModal] = useState<{ event?: EventWithDetails; start?: Date } | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [panel, setPanel] = useState<"template" | "agenda" | null>(null);
   const params = useSearchParams();
 
   const range = useMemo(() => {
@@ -170,9 +173,14 @@ export default function Planning() {
                 </button>
               ))}
             </div>
-            <a className="btn-ghost" href={calendarHref} download title="Exporter pour Google Agenda ou Apple Calendrier">
-              <CalendarPlus className="h-4 w-4" aria-hidden /> <span className="hidden md:inline">Exporter .ics</span>
-            </a>
+            {(view === "week" || view === "dispos") && (
+              <button className="btn-ghost" onClick={() => setPanel("template")} disabled={!shownTeams.length} title="Créneaux habituels, appliqués en un clic">
+                <CalendarRange className="h-4 w-4" aria-hidden /> <span className="hidden md:inline">Semaine type</span>
+              </button>
+            )}
+            <button className="btn-ghost" onClick={() => setPanel("agenda")} title="Google Agenda, téléphone, fichier .ics">
+              <CalendarPlus className="h-4 w-4" aria-hidden /> <span className="hidden md:inline">Agenda</span>
+            </button>
             <button className="btn-primary" onClick={() => setModal({ start: undefined })} disabled={!teams.length}>
               + Événement
             </button>
@@ -316,6 +324,10 @@ export default function Planning() {
           }}
         />
       )}
+      {panel === "template" && (
+        <WeekTemplateModal monday={range.from} teams={shownTeams} events={visible} onClose={() => setPanel(null)} onApplied={() => load()} />
+      )}
+      {panel === "agenda" && <AgendaModal downloadHref={calendarHref} onClose={() => setPanel(null)} />}
     </>
   );
 }

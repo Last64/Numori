@@ -4,6 +4,8 @@ import { ClipboardCopy, KeyRound, ShieldCheck, Trash2, UserPlus } from "lucide-r
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { DiscordMark, GoogleMark } from "@/components/BrandMarks";
+import ClubData from "@/components/account/ClubData";
+import StaffNotifications from "@/components/account/StaffNotifications";
 import Nav from "@/components/Nav";
 import { useToast } from "@/components/Toast";
 import { api } from "@/lib/api";
@@ -90,6 +92,7 @@ export default function AccessPage() {
         )}
 
         {data?.me && <MyAccount me={data.me} onChange={load} />}
+        {data?.me && <StaffNotifications />}
 
         {data && (
           <section className="card p-5">
@@ -215,6 +218,7 @@ export default function AccessPage() {
             )}
           </section>
         )}
+        {data?.owner && data.workspace && <ClubData clubName={data.workspace.name} />}
       </main>
     </>
   );
