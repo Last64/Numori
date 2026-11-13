@@ -9,6 +9,7 @@ import EventModal from "@/components/EventModal";
 import GameSelect from "@/components/GameSelect";
 import GameTheme from "@/components/GameTheme";
 import Nav from "@/components/Nav";
+import Onboarding from "@/components/Onboarding";
 import TimelineView from "@/components/TimelineView";
 import { api } from "@/lib/api";
 import { addDays, fmtDayLong, fmtDayShort, fmtMonth, sameDay, startOfDay, startOfMonth, startOfWeek } from "@/lib/dates";
@@ -133,6 +134,7 @@ export default function Planning() {
       <GameTheme game={gameId} />
       <Nav />
       <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-5 p-4 sm:p-6">
+        <Onboarding />
         <div className="flex flex-wrap items-center gap-3">
           <div className="w-full sm:w-56">
             <GameSelect value={gameId} onChange={setGameId} allLabel="Tous les jeux" counts={teamsPerGame(teams)} />

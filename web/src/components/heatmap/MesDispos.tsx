@@ -1,6 +1,8 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { DiscordMark } from "@/components/BrandMarks";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PLAYER_TOKEN_KEY } from "@/components/AppLauncher";
@@ -12,7 +14,7 @@ import SlotGrid, { type CellChange } from "@/components/heatmap/SlotGrid";
 import { useToast } from "@/components/Toast";
 import { shiftWeek, slotKey, weekStartOf, type Slot, type SlotStatus } from "@/lib/heatmap";
 
-type Mine = { week: string; player: { id: number; name: string }; team: { name: string; color: string; game: string }; slots: Slot[] };
+type Mine = { week: string; player: { id: number; name: string; discord: boolean }; team: { name: string; color: string; game: string }; slots: Slot[] };
 
 /**
  * Page d'un joueur, sans compte : un lien signé donné par le manager (page Équipes ou Dispos).
@@ -93,10 +95,16 @@ export default function MesDispos({ token }: { token: string }) {
       </header>
 
       {error ? (
-        <p className="card p-6 text-center text-gray-300">{error}</p>
+        <div className="card space-y-3 p-6 text-center text-gray-300">
+          <p>{error}</p>
+          <a href="/api/auth/discord/start?mode=recover" className="btn-ghost">
+            Retrouver ma page avec Discord
+          </a>
+        </div>
       ) : (
         data && (
           <>
+          <DiscordLink token={token} linked={data.player.discord} />
           <MyEvents token={token} />
           <PhoneSetup token={token} />
           <div className="card space-y-4 p-4 sm:p-5">
@@ -131,5 +139,34 @@ export default function MesDispos({ token }: { token: string }) {
         )
       )}
     </main>
+  );
+}
+
+const DISCORD_RESULT: Record<string, string> = {
+  ok: "Ton compte Discord est relié : le bot te mentionnera avant chaque événement.",
+  annule: "Liaison Discord annulée.",
+  erreur: "Discord n'a pas répondu, réessaie.",
+};
+
+/** Relier son compte Discord : le bot le mentionne avant les événements, et il pourra retrouver ce lien avec Discord */
+function DiscordLink({ token, linked }: { token: string; linked: boolean }) {
+  const params = useSearchParams();
+  const result = params.get("discord");
+  const href = `/api/auth/discord/start?mode=player&t=${encodeURIComponent(token)}`;
+  if (linked && !result) return null;
+  return (
+    <div className="card flex flex-wrap items-center gap-3 p-4 text-sm">
+      <DiscordMark className="h-5 w-5 shrink-0 text-[#8b93f8]" />
+      <p className="min-w-0 flex-1 basis-56 text-gray-300">
+        {result && DISCORD_RESULT[result]
+          ? DISCORD_RESULT[result]
+          : "Relie ton compte Discord pour être mentionné avant chaque événement. Tu pourras aussi retrouver cette page avec Discord si tu perds le lien."}
+      </p>
+      {!linked && (
+        <a href={href} className="btn-primary">
+          Relier mon Discord
+        </a>
+      )}
+    </div>
   );
 }

@@ -2,21 +2,63 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import MesDispos from "@/components/heatmap/MesDispos";
+import { LogoMark } from "@/components/Logo";
+import { unsign } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Mes dispos · Numori", robots: { index: false, follow: false } };
 
 // la grille dépend de la semaine en cours : rendu à chaque visite
 async function Dynamic({ searchParams }: { searchParams: PageProps<"/mes-dispos">["searchParams"] }) {
   await connection();
-  const { t } = await searchParams;
-  if (typeof t !== "string" || !t) {
-    return (
-      <main className="flex flex-1 items-center justify-center p-6 text-center text-gray-400">
-        Ouvre le lien perso envoyé par ton manager.
-      </main>
-    );
+  const { t, choix, discord } = await searchParams;
+  if (typeof t === "string" && t) return <MesDispos token={t} />;
+
+  // retrouvé avec Discord, joueur dans plusieurs équipes : une liste signée de liens neufs
+  let teams: { team: string; name: string; t: string }[] = [];
+  if (typeof choix === "string") {
+    try {
+      teams = JSON.parse(unsign(choix) ?? "[]");
+    } catch {
+      teams = [];
+    }
   }
-  return <MesDispos token={t} />;
+  const message =
+    discord === "inconnu"
+      ? "Ce compte Discord n'est relié à aucun joueur. Demande ton lien perso à ton manager."
+      : discord === "erreur"
+        ? "Discord n'a pas répondu, réessaie."
+        : null;
+  return (
+    <main className="flex flex-1 items-center justify-center p-6">
+      <div className="card w-full max-w-sm space-y-4 p-6 text-center">
+        <LogoMark className="mx-auto h-10 w-10" />
+        {teams.length ? (
+          <>
+            <h1 className="text-lg font-semibold">Choisis ton équipe</h1>
+            <ul className="space-y-2 text-left">
+              {teams.map((x) => (
+                <li key={x.t}>
+                  <a href={`/mes-dispos?t=${encodeURIComponent(x.t)}`} className="btn-ghost w-full justify-between">
+                    <span>{x.team}</span>
+                    <span className="text-muted">{x.name}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <>
+            <h1 className="text-lg font-semibold">Mes dispos</h1>
+            <p className="text-sm text-gray-400">Ouvre le lien perso envoyé par ton manager. Si tu as relié ton compte Discord, tu peux aussi retrouver ta page avec.</p>
+            {message && <p className="rounded-md bg-sunken p-3 text-sm text-gray-300">{message}</p>}
+            <a href="/api/auth/discord/start?mode=recover" className="btn-primary w-full">
+              Retrouver ma page avec Discord
+            </a>
+          </>
+        )}
+      </div>
+    </main>
+  );
 }
 
 /** Lien personnel d'un joueur : /mes-dispos?t=<jeton signé> */

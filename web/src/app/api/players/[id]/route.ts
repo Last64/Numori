@@ -18,7 +18,7 @@ export async function PATCH(req: Request, ctx: RouteContext<"/api/players/[id]">
     riot_id: "riot_id" in body ? riotId(body.riot_id) : player.riot_id,
   };
   if ("riot_id" in body && str(body.riot_id) && !next.riot_id) return badRequest("Riot ID invalide : il faut « pseudo#tag », par ex. Zephyr#EUW");
-  if (next.discord_id && !/^d{15,22}$/.test(next.discord_id)) return badRequest("ID Discord invalide : une suite de 17 à 20 chiffres (clic droit sur le joueur, Copier l'identifiant)");
+  if (next.discord_id && !/^\d{15,22}$/.test(next.discord_id)) return badRequest("ID Discord invalide : une suite de 17 à 20 chiffres (clic droit sur le joueur, Copier l'identifiant)");
   db()
     .prepare("UPDATE players SET name = ?, role = ?, discord_id = ?, is_sub = ?, riot_id = ? WHERE id = ?")
     .run(next.name, next.role, next.discord_id, next.is_sub, next.riot_id, id);

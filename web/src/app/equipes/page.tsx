@@ -70,9 +70,12 @@ function TeamsPage() {
     <>
       <Nav />
       <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
+        {params.get("discord") && DISCORD_MESSAGES[params.get("discord")!] && (
+          <p className="mb-5 rounded-lg border border-line bg-surface p-4 text-sm text-gray-300">{DISCORD_MESSAGES[params.get("discord")!]}</p>
+        )}
         {params.get("bienvenue") === "1" && (
           <p className="mb-5 rounded-lg border border-line bg-surface p-4 text-sm text-gray-300">
-            Ton espace est créé. Commence par ta première équipe et son roster. Tu pourras ensuite inviter ton staff depuis Accès et renommer ton club.
+            Ton espace est créé. Commence par ta première équipe et son roster, puis ajoute le bot à ton serveur Discord. La liste « Pour bien démarrer » du planning te guide pour la suite. Tu peux inviter ton staff et renommer ton club depuis Accès.
           </p>
         )}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
@@ -408,13 +411,7 @@ function TeamDetail({ team, run, onDeleted }: { team: TeamWithPlayers; run: (fn:
         }
       >
         <div className="space-y-4">
-          <BotInvite />
-          <div>
-            <label className="label" htmlFor="t-channel">
-              ID du salon
-            </label>
-            <input id="t-channel" className="input font-mono" value={channel} onChange={(e) => setChannel(e.target.value)} placeholder="Clic droit sur le salon, Copier l'identifiant" />
-          </div>
+          <ChannelPicker value={channel} onChange={setChannel} />
           <div>
             <label className="label" htmlFor="t-webhook">
               Webhook
@@ -477,7 +474,7 @@ function PlayerRow({ player, roles, riot, run }: { player: Player; roles: readon
     try {
       const { url } = await api<{ url: string }>(`/api/players/${player.id}/dispo-link`);
       await navigator.clipboard.writeText(url);
-      toast(`Lien de ${player.name} copié, envoie-le lui (valable 30 jours)`);
+      toast(`Lien de ${player.name} copié, envoie-le lui (valable 90 jours)`);
     } catch (err) {
       toast((err as Error).message, "error");
     }
@@ -535,7 +532,7 @@ function PlayerRow({ player, roles, riot, run }: { player: Player; roles: readon
           title="Pour qu'il soit pingé avant les événements : sur Discord, Paramètres, Avancés, Mode développeur ; puis clic droit sur le joueur, Copier l'identifiant"
           value={discordId}
           aria-label={`ID Discord de ${player.name}`}
-          onChange={(e) => setDiscordId(e.target.value.replace(/D/g, ""))}
+          onChange={(e) => setDiscordId(e.target.value.replace(/\D/g, ""))}
           onBlur={() => discordId !== (player.discord_id ?? "") && patch({ discord_id: discordId })}
         />
       </td>
@@ -628,22 +625,65 @@ function GameInput({ id, value, onChange }: { id?: string; value: string; onChan
   );
 }
 
-/** Le bot doit être sur le serveur Discord du club pour écrire dans le salon */
-function BotInvite() {
-  const [url, setUrl] = useState<string | null>(null);
+const DISCORD_MESSAGES: Record<string, string> = {
+  ok: "Le bot Numori est sur ton serveur. Choisis maintenant le salon des rappels de chaque équipe, dans la partie Discord de l'équipe.",
+  annule: "Ajout du bot annulé.",
+  erreur: "Discord n'a pas confirmé l'ajout du bot. Réessaie.",
+};
+
+type DiscordSetup = { addUrl: string | null; guild: { name: string; present: boolean } | null; channels: { id: string; name: string; category: string | null }[] };
+
+/**
+ * Salon de l'équipe : on ajoute d'abord le bot au serveur Discord du club (Discord fait choisir le serveur),
+ * puis on choisit le salon dans la liste. Plus besoin du mode développeur ni de copier des identifiants.
+ */
+function ChannelPicker({ value, onChange }: { value: string; onChange: (id: string) => void }) {
+  const [setup, setSetup] = useState<DiscordSetup | null>(null);
   useEffect(() => {
-    api<{ url: string | null }>("/api/discord/invite")
-      .then((r) => setUrl(r.url))
+    api<DiscordSetup>("/api/discord/invite")
+      .then(setSetup)
       .catch(() => {});
   }, []);
-  if (!url) return null;
+  if (!setup) return <p className="text-sm text-muted">Chargement de Discord…</p>;
+  if (!setup.guild || !setup.guild.present) {
+    return (
+      <div className="rounded-md border border-line bg-sunken p-3 text-sm">
+        <p className="text-gray-300">
+          {setup.guild ? `Le bot n'est plus sur le serveur « ${setup.guild.name} ».` : "Pour que le bot pinge tes joueurs, ajoute-le d'abord au serveur Discord de ton club."}
+        </p>
+        {setup.addUrl ? (
+          <a href={setup.addUrl} className="btn-primary mt-3">
+            Ajouter le bot à mon serveur
+          </a>
+        ) : (
+          <p className="mt-2 text-muted">La connexion Discord n&apos;est pas configurée sur ce site.</p>
+        )}
+      </div>
+    );
+  }
+  const known = setup.channels.some((c) => c.id === value);
   return (
-    <p className="text-sm text-gray-400">
-      Le bot doit être sur ton serveur Discord :{" "}
-      <a href={url} target="_blank" rel="noreferrer" className="text-accent underline">
-        ajouter le bot Numori
-      </a>
-      . Ensuite, sur Discord, active le mode développeur (Paramètres, Avancés), fais un clic droit sur le salon et copie son identifiant.
-    </p>
+    <div>
+      <label className="label" htmlFor="t-channel">
+        Salon des rappels
+      </label>
+      <select id="t-channel" className="input" value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">Aucun salon</option>
+        {value && !known && <option value={value}>Salon actuel (introuvable sur ce serveur)</option>}
+        {setup.channels.map((c) => (
+          <option key={c.id} value={c.id}>
+            {c.category ? `${c.category} / ` : ""}#{c.name}
+          </option>
+        ))}
+      </select>
+      <p className="mt-1.5 text-xs text-muted">
+        Serveur : {setup.guild.name}.{" "}
+        {setup.addUrl && (
+          <a href={setup.addUrl} className="text-accent underline">
+            Changer de serveur
+          </a>
+        )}
+      </p>
+    </div>
   );
 }

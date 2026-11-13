@@ -106,7 +106,7 @@ export default function DisposPage() {
     try {
       const { url } = await api<{ url: string }>(`/api/players/${player.id}/dispo-link`);
       await navigator.clipboard.writeText(url);
-      toast(`Lien de ${player.name} copié (valable 30 jours)`);
+      toast(`Lien de ${player.name} copié (valable 90 jours)`);
     } catch (err) {
       toast((err as Error).message, "error");
     }

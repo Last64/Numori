@@ -32,7 +32,20 @@ export function pkce() {
   return { verifier, challenge: crypto.createHash("sha256").update(verifier).digest("base64url") };
 }
 
-export function authorizeUrl(p: Provider, state: string, challenge: string) {
+/**
+ * Pourquoi on passe par Google ou Discord :
+ * - login / link : se connecter, ou ajouter ce moyen de connexion à son compte ;
+ * - player : un joueur relie son compte Discord depuis sa page perso (pour être pingé) ;
+ * - recover : un joueur retrouve son lien perso grâce à son compte Discord ;
+ * - bot : le staff ajoute le bot Numori à son serveur (Discord renvoie le serveur choisi).
+ */
+export type OAuthMode = "login" | "link" | "player" | "recover" | "bot";
+export const isOAuthMode = (v: unknown): v is OAuthMode => v === "login" || v === "link" || v === "player" || v === "recover" || v === "bot";
+
+/** Voir les salons, envoyer des messages et des embeds */
+export const BOT_PERMISSIONS = 1024 + 2048 + 16384;
+
+export function authorizeUrl(p: Provider, state: string, challenge: string, mode: OAuthMode = "login") {
   const { id } = env(p);
   if (p === "google") {
     return `https://accounts.google.com/o/oauth2/v2/auth?${new URLSearchParams({
@@ -46,14 +59,28 @@ export function authorizeUrl(p: Provider, state: string, challenge: string) {
       prompt: "select_account",
     })}`;
   }
-  return `https://discord.com/oauth2/authorize?${new URLSearchParams({
+  const params: Record<string, string> = {
     client_id: id!,
     redirect_uri: redirectUri(p),
     response_type: "code",
-    scope: "identify email",
+    // un joueur n'a besoin que de son identifiant ; l'adresse e-mail sert seulement aux comptes
+    scope: mode === "bot" ? "bot" : mode === "player" || mode === "recover" ? "identify" : "identify email",
     state,
-    prompt: "none",
-  })}`;
+  };
+  if (mode === "bot") params.permissions = String(BOT_PERMISSIONS);
+  else params.prompt = "none";
+  return `https://discord.com/oauth2/authorize?${new URLSearchParams(params)}`;
+}
+
+/** Ajout du bot : Discord renvoie le serveur où il vient d'être ajouté (vérifié en échangeant le code) */
+export async function discordBotGuild(code: string): Promise<{ id: string; name: string }> {
+  const { id, secret } = env("discord");
+  const form = new URLSearchParams({ client_id: id!, client_secret: secret!, code, grant_type: "authorization_code", redirect_uri: redirectUri("discord") });
+  const tok = await fetch("https://discord.com/api/oauth2/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: form, signal: AbortSignal.timeout(10_000) });
+  if (!tok.ok) throw new Error(`Discord a refusé l'ajout du bot (${tok.status})`);
+  const data = (await tok.json()) as { guild?: { id?: string; name?: string } };
+  if (!data.guild?.id) throw new Error("Discord n'a pas indiqué le serveur");
+  return { id: String(data.guild.id), name: String(data.guild.name ?? "Serveur Discord") };
 }
 
 /** Échange le code contre un jeton, puis lit le profil (identifiant, e-mail, nom) */

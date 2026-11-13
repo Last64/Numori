@@ -74,7 +74,7 @@ export async function startSession(userId?: number) {
  * Lien personnel d'un joueur vers sa grille de dispos (copié par le manager sur le site).
  * Format : <playerId>.<expiration>.<signature> ; il ne donne accès qu'aux dispos de ce joueur.
  */
-export function createPlayerToken(playerId: number, days = 30) {
+export function createPlayerToken(playerId: number, days = 90) {
   const payload = `p${playerId}.${Date.now() + days * 24 * 3600 * 1000}`;
   return `${payload}.${crypto.createHmac("sha256", secret()).update(payload).digest("hex")}`;
 }

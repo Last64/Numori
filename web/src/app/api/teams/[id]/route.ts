@@ -1,6 +1,7 @@
 import { badRequest, managerWorkspace, notFound, unauthorized } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getTeam } from "@/lib/queries";
+import { channelProblem } from "@/lib/teamChannel";
 import { isColor, isDiscordWebhook, readJson, str } from "@/lib/validate";
 
 export async function GET(_req: Request, ctx: RouteContext<"/api/teams/[id]">) {
@@ -18,7 +19,14 @@ export async function PATCH(req: Request, ctx: RouteContext<"/api/teams/[id]">) 
   if (!team) return notFound("Équipe introuvable");
   const body = await readJson(req);
   const next = { ...team };
-  if ("discord_channel_id" in body) next.discord_channel_id = str(body.discord_channel_id);
+  if ("discord_channel_id" in body) {
+    const channel = str(body.discord_channel_id);
+    if (channel && channel !== team.discord_channel_id) {
+      const problem = await channelProblem(ws, channel);
+      if (problem) return badRequest(problem);
+    }
+    next.discord_channel_id = channel;
+  }
   if ("name" in body) {
     const name = str(body.name);
     if (!name) return badRequest("Le nom de l'équipe est obligatoire");

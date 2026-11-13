@@ -66,6 +66,8 @@ export function createUser(u: { workspace_id: number; email: string; name: strin
 
 export const getWorkspace = (id: number) => (db().prepare("SELECT * FROM workspaces WHERE id = ?").get(id) as unknown as Workspace | undefined) ?? null;
 export const renameWorkspace = (id: number, name: string) => db().prepare("UPDATE workspaces SET name = ? WHERE id = ?").run(name.slice(0, 60), id);
+export const setWorkspaceGuild = (id: number, guild: { id: string; name: string } | null) =>
+  db().prepare("UPDATE workspaces SET discord_guild_id = ?, discord_guild_name = ? WHERE id = ?").run(guild?.id ?? null, guild?.name.slice(0, 100) ?? null, id);
 
 /** Inscription : un espace neuf et son propriétaire, en une fois */
 export function signUp(u: { email: string; name: string; google_id?: string | null; discord_id?: string | null }) {

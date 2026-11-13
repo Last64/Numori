@@ -8,7 +8,14 @@ import { normalize } from "./text";
 export * from "./constants";
 
 /** Espace d'un club : chaque inscription crée le sien, et rien n'est partagé entre espaces */
-export type Workspace = { id: number; name: string; created_at: string };
+export type Workspace = {
+  id: number;
+  name: string;
+  /** serveur Discord où le club a ajouté le bot (choisi chez Discord, vérifié) */
+  discord_guild_id: string | null;
+  discord_guild_name: string | null;
+  created_at: string;
+};
 
 export type Team = {
   id: number;
@@ -229,6 +236,8 @@ const ADDED_COLUMNS: [table: string, column: string, definition: string][] = [
   ["support_tickets", "workspace_id", "INTEGER NOT NULL DEFAULT 1"],
   ["users", "workspace_id", "INTEGER NOT NULL DEFAULT 1"],
   ["invites", "workspace_id", "INTEGER NOT NULL DEFAULT 1"],
+  ["workspaces", "discord_guild_id", "TEXT"],
+  ["workspaces", "discord_guild_name", "TEXT"],
 ];
 
 /**

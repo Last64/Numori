@@ -9,13 +9,24 @@ import {
   getUserByProvider,
   linkProvider,
   markInviteUsed,
+  setWorkspaceGuild,
   signUp,
 } from "@/lib/accounts";
-import { startSession, unsign } from "@/lib/auth";
+import { createPlayerToken, sign, startSession, unsign, verifyPlayerToken } from "@/lib/auth";
+import { db, type Player } from "@/lib/db";
 import { SITE_URL } from "@/lib/siteUrl";
-import { OAUTH_COOKIE, fetchProfile, isProvider } from "@/lib/oauth";
+import { OAUTH_COOKIE, discordBotGuild, fetchProfile, isProvider, type OAuthMode } from "@/lib/oauth";
 
-type State = { state: string; verifier: string; provider: string; mode: "login" | "link"; invite: string | null; uid: number | null };
+type State = {
+  state: string;
+  verifier: string;
+  provider: string;
+  mode: OAuthMode;
+  invite: string | null;
+  uid: number | null;
+  ws?: number | null;
+  pt?: string | null;
+};
 
 /**
  * Retour de Google ou Discord :
@@ -36,7 +47,52 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/auth/[provid
   const st = JSON.parse(raw) as State;
   const sp = req.nextUrl.searchParams;
   if (st.provider !== provider || sp.get("state") !== st.state) return to("/login?erreur=expire");
-  if (sp.get("error") || !sp.get("code")) return to(st.mode === "link" ? "/acces" : "/login?erreur=annule");
+  const cancelled = sp.get("error") || !sp.get("code");
+
+  // ajout du bot : on garde le serveur choisi par le staff (Discord le confirme à l'échange du code)
+  if (st.mode === "bot") {
+    if (cancelled || !st.ws) return to("/equipes?discord=annule");
+    try {
+      setWorkspaceGuild(st.ws, await discordBotGuild(sp.get("code")!));
+    } catch {
+      return to("/equipes?discord=erreur");
+    }
+    return to("/equipes?discord=ok");
+  }
+
+  // joueur : relier son compte Discord depuis sa page perso
+  if (st.mode === "player") {
+    const back = (q: string) => to(`/mes-dispos?t=${encodeURIComponent(st.pt ?? "")}&discord=${q}`);
+    const playerId = verifyPlayerToken(st.pt);
+    if (!playerId) return to("/mes-dispos");
+    if (cancelled) return back("annule");
+    try {
+      const me = await fetchProfile(provider, sp.get("code")!, st.verifier);
+      db().prepare("UPDATE players SET discord_id = ? WHERE id = ?").run(me.id, playerId);
+      return back("ok");
+    } catch {
+      return back("erreur");
+    }
+  }
+
+  // joueur : retrouver son lien perso (un lien neuf par équipe où ce compte Discord est relié)
+  if (st.mode === "recover") {
+    if (cancelled) return to("/mes-dispos?discord=annule");
+    try {
+      const me = await fetchProfile(provider, sp.get("code")!, st.verifier);
+      const players = db()
+        .prepare("SELECT p.id, p.name, t.name AS team FROM players p JOIN teams t ON t.id = p.team_id WHERE p.discord_id = ? ORDER BY t.name")
+        .all(me.id) as unknown as (Pick<Player, "id" | "name"> & { team: string })[];
+      if (!players.length) return to("/mes-dispos?discord=inconnu");
+      if (players.length === 1) return to(`/mes-dispos?t=${createPlayerToken(players[0].id)}`);
+      const list = players.map((p) => ({ team: p.team, name: p.name, t: createPlayerToken(p.id) }));
+      return to(`/mes-dispos?choix=${encodeURIComponent(sign(JSON.stringify(list)))}`);
+    } catch {
+      return to("/mes-dispos?discord=erreur");
+    }
+  }
+
+  if (cancelled) return to(st.mode === "link" ? "/acces" : "/login?erreur=annule");
 
   let profile;
   try {

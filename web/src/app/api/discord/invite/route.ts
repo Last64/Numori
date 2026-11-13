@@ -1,10 +1,26 @@
+import { connection } from "next/server";
+import { getWorkspace } from "@/lib/accounts";
 import { managerWorkspace, unauthorized } from "@/lib/auth";
+import { guildTextChannels, type DiscordChannel } from "@/lib/discordApi";
+import { providerConfigured } from "@/lib/oauth";
 
-/** Lien pour ajouter le bot Numori à son serveur Discord (voir les salons, envoyer des messages et des embeds) */
+/**
+ * Le serveur Discord relié à l'espace et ses salons, pour choisir le salon d'une équipe dans une liste.
+ * `addUrl` : ajouter le bot (ou le rajouter) au serveur du club, en passant par Discord.
+ */
 export async function GET() {
-  if (!(await managerWorkspace())) return unauthorized();
-  const id = process.env.DISCORD_CLIENT_ID;
-  if (!id) return Response.json({ url: null });
-  const permissions = 1024 + 2048 + 16384;
-  return Response.json({ url: `https://discord.com/oauth2/authorize?client_id=${id}&scope=bot&permissions=${permissions}` });
+  await connection();
+  const ws = await managerWorkspace();
+  if (!ws) return unauthorized();
+  const w = getWorkspace(ws)!;
+  const addUrl = providerConfigured("discord") ? "/api/auth/discord/start?mode=bot" : null;
+  if (!w.discord_guild_id) return Response.json({ addUrl, guild: null, channels: [] });
+  let channels: DiscordChannel[] | null = [];
+  try {
+    channels = await guildTextChannels(w.discord_guild_id);
+  } catch {
+    channels = [];
+  }
+  // le bot a été retiré du serveur : il faudra le rajouter
+  return Response.json({ addUrl, guild: { name: w.discord_guild_name, present: channels !== null }, channels: channels ?? [] });
 }
