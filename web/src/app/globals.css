@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+/*
+ * Numori : dark mode sobre et solide.
+ * Surfaces opaques, une bordure fine, une seule couleur d'accent pour les actions principales.
+ * Pas d'ombre lumineuse, pas de flou, pas de dégradé.
+ */
+:root {
+  /* surfaces, du fond vers le premier plan */
+  --background: #0f1115;
+  --surface: #161920;
+  --raised: #1e222b;
+  --sunken: #12141a;
+  --line: #242933;
+  --line-strong: #323844;
+
+  /* texte */
+  --foreground: #f3f4f6;
+  --muted: #9ca3af;
+  --subtle: #6b7280;
+
+  /* accent unique (actions principales), texte posé dessus, survol */
+  --accent: #5b6ee1;
+  --accent-strong: #6c7ee8;
+  --ink: #ffffff;
+  /* ancien second accent : un gris bleuté neutre (badges remplaçant, puces) */
+  --second: #8b93a7;
+
+  /* couleur sobre du jeu, pour le badge et le liseré gauche des blocs */
+  --game: #6b7280;
+
+  /* rayons et espacements */
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 8px;
+}
+
+/* chaque jeu ne change que sa couleur d'identification, jamais le reste de l'interface */
+[data-game="valorant"] {
+  --game: #d4545f;
+}
+[data-game="lol"] {
+  --game: #c3a265;
+}
+[data-game="cs2"] {
+  --game: #d1923a;
+}
+[data-game="rocketleague"] {
+  --game: #4b88d6;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-ink: var(--ink);
+  --color-violet: var(--second);
+  --color-game: var(--game);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-code);
+  --font-display: var(--font-body);
+  --radius-lg: var(--radius-lg);
+  --radius-md: var(--radius);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-feature-settings: "cv11", "ss01";
+}
+
+/* titres : la police de l'interface, serrée, sans majuscules forcées */
+.font-display {
+  font-family: var(--font-body), system-ui, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+/* horaires, scores et compteurs : chiffres alignés */
+.tabular,
+time,
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* apparition des menus */
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.animate-pop {
+  animation: pop 120ms ease-out;
+}
+.animate-slide {
+  animation: slide-in 160ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-pop,
+  .animate-slide {
+    animation: none;
+  }
+}
+
+::selection {
+  background: #2e3a7a;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+@layer components {
+  .input {
+    @apply w-full rounded-md border border-line bg-sunken px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-subtle focus:border-accent;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-accent px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-accent-strong disabled:opacity-50;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-foreground transition-colors hover:border-line-strong hover:bg-raised disabled:opacity-50;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-red-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-red-500 disabled:opacity-50;
+  }
+  .label {
+    @apply mb-1.5 block text-[11px] font-medium uppercase tracking-[0.06em] text-muted;
+  }
+  .card {
+    @apply rounded-lg border border-line bg-surface;
+  }
+  /* bloc d'un jeu ou d'un événement : liseré gauche de 3 px à la couleur du jeu */
+  .game-edge {
+    border-left: 3px solid var(--game);
+  }
+  /* ancien fond quadrillé : désormais un fond uni */
+  .grid-bg {
+    background: none;
+  }
+  select.input option {
+    background: var(--surface);
+  }
+  /* bandeau d'en-tête d'une page de jeu : un trait plein à la couleur du jeu */
+  .game-ribbon {
+    background: var(--game);
+  }
+}

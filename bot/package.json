@@ -1,0 +1,19 @@
+{
+  "name": "numori-bot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Bot Discord relié au site Numori",
+  "scripts": {
+    "start": "node src/supervise.js",
+    "start:once": "node --env-file=.env src/index.js",
+    "deploy-commands": "node --env-file=.env src/deploy-commands.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "discord.js": "^14.27.0"
+  }
+}

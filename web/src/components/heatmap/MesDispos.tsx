@@ -1,0 +1,135 @@
+"use client";
+
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { PLAYER_TOKEN_KEY } from "@/components/AppLauncher";
+import GameTheme from "@/components/GameTheme";
+import { LogoMark } from "@/components/Logo";
+import MyEvents from "@/components/heatmap/MyEvents";
+import PhoneSetup from "@/components/heatmap/PhoneSetup";
+import SlotGrid, { type CellChange } from "@/components/heatmap/SlotGrid";
+import { useToast } from "@/components/Toast";
+import { shiftWeek, slotKey, weekStartOf, type Slot, type SlotStatus } from "@/lib/heatmap";
+
+type Mine = { week: string; player: { id: number; name: string }; team: { name: string; color: string; game: string }; slots: Slot[] };
+
+/**
+ * Page d'un joueur, sans compte : un lien signé donné par le manager (page Équipes ou Dispos).
+ * Il ne permet de voir et modifier que ses propres réponses et créneaux.
+ */
+export default function MesDispos({ token }: { token: string }) {
+  const toast = useToast();
+  const [week, setWeek] = useState(() => weekStartOf(new Date()));
+  const [data, setData] = useState<Mine | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(
+    () =>
+      fetch(`/api/me/slots?t=${encodeURIComponent(token)}&week=${week}`).then(async (res) => {
+        if (res.status === 401) {
+          try {
+            if (localStorage.getItem(PLAYER_TOKEN_KEY) === token) localStorage.removeItem(PLAYER_TOKEN_KEY);
+          } catch {}
+          return setError("Ce lien n'est plus valable. Demande un nouveau lien à ton manager.");
+        }
+        if (!res.ok) return setError(`Erreur ${res.status}`);
+        setData(await res.json());
+        setError(null);
+        // l'appli installée rouvre directement cette page
+        try {
+          localStorage.setItem(PLAYER_TOKEN_KEY, token);
+        } catch {}
+      }),
+    [token, week],
+  );
+  useEffect(() => {
+    load().catch(() => setError("Le site ne répond pas."));
+  }, [load]);
+
+  const cells = useMemo(() => new Map((data?.slots ?? []).map((s) => [slotKey(s.day, s.slot), s.status as SlotStatus])), [data]);
+  const thisWeek = weekStartOf(new Date());
+
+  async function save(body: Record<string, unknown>) {
+    const res = await fetch(`/api/me/slots?t=${encodeURIComponent(token)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ week, ...body }),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(json.error ?? `Erreur ${res.status}`);
+    return json as { changed: number };
+  }
+
+  async function paint(changes: CellChange[]) {
+    if (!data) return;
+    const rest = data.slots.filter((s) => !changes.some((c) => c.day === s.day && c.slot === s.slot));
+    const added = changes.filter((c) => c.status).map((c) => ({ player_id: data.player.id, day: c.day, slot: c.slot, status: c.status! }));
+    setData({ ...data, slots: [...rest, ...added] });
+    try {
+      await save({ cells: changes });
+    } catch (err) {
+      toast(`Non enregistré : ${(err as Error).message}`, "error");
+      load();
+    }
+  }
+
+  if (!data && !error) return <main className="flex flex-1 items-center justify-center p-6 text-gray-500">Chargement…</main>;
+
+  return (
+    <main className="relative mx-auto w-full max-w-3xl flex-1 space-y-5 p-4 sm:p-6">
+      <GameTheme game={data?.team.game} />
+      <header className="flex items-center gap-3">
+        <LogoMark className="h-9 w-9" />
+        <div>
+          <h1 className="font-display text-xl font-semibold">Mes dispos</h1>
+          {data && (
+            <p className="flex items-center gap-1.5 text-sm text-gray-400">
+              <span className="h-2 w-2 rounded-full" style={{ background: data.team.color }} />
+              {data.player.name} · {data.team.name}
+            </p>
+          )}
+        </div>
+      </header>
+
+      {error ? (
+        <p className="card p-6 text-center text-gray-300">{error}</p>
+      ) : (
+        data && (
+          <>
+          <MyEvents token={token} />
+          <PhoneSetup token={token} />
+          <div className="card space-y-4 p-4 sm:p-5">
+            <h2 className="font-semibold">Mes créneaux de la semaine</h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <button className="btn-ghost" onClick={() => setWeek(shiftWeek(week, -1))} aria-label="Semaine précédente">
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <span className="min-w-36 text-center text-sm font-semibold">{week === thisWeek ? "Cette semaine" : `Semaine du ${new Date(`${week}T00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}`}</span>
+              <button className="btn-ghost" onClick={() => setWeek(shiftWeek(week, 1))} aria-label="Semaine suivante">
+                <ChevronRight className="h-4 w-4" />
+              </button>
+              <button
+                className="btn-ghost ml-auto py-1.5"
+                onClick={async () => {
+                  try {
+                    const { changed } = await save({ copyPrevious: true });
+                    toast(changed ? `${changed} créneau(x) repris` : "Rien à reprendre de la semaine dernière", changed ? "success" : "info");
+                    load();
+                  } catch (err) {
+                    toast((err as Error).message, "error");
+                  }
+                }}
+              >
+                Comme la semaine dernière
+              </button>
+            </div>
+            <SlotGrid key={week} value={cells} onPaint={paint} todayIndex={week === thisWeek ? (new Date().getDay() + 6) % 7 : undefined} />
+            <p className="text-xs text-gray-500">Enregistré automatiquement. Le staff s&apos;en sert pour placer les scrims.</p>
+          </div>
+          </>
+        )
+      )}
+    </main>
+  );
+}

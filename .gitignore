@@ -1,0 +1,22 @@
+# dépendances et constructions
+node_modules/
+.next/
+# clés et réglages locaux (jamais dans Git)
+.env
+.env.local
+web/.env*
+!web/.env.example
+bot/.env
+!.env.example
+!bot/.env.example
+# données : base et sauvegardes
+web/data/
+data/
+*.db
+*.db-shm
+*.db-wal
+# archive envoyée au serveur
+numori.tar.gz
+# outils de l'éditeur
+.claude/
+*.tsbuildinfo

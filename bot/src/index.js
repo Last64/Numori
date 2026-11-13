@@ -1,0 +1,55 @@
+import { Client, Events, GatewayIntentBits, MessageFlags } from "discord.js";
+import * as api from "./api.js";
+import { reminderMessage, SITE_URL } from "./format.js";
+
+/**
+ * Le bot ne fait qu'une chose : avant chaque événement, il pinge les joueurs convoqués dans le salon de l'équipe
+ * (heure, type, adversaire, maps…). Il sert tous les clubs : chaque équipe indique son salon sur le site.
+ * Tout le reste (planning, dispos, strats) se fait sur le site.
+ */
+
+const REMINDER_MINUTES = Number(process.env.REMINDER_MINUTES) || 60;
+
+if (!process.env.DISCORD_TOKEN || !process.env.BOT_API_KEY) {
+  console.error("DISCORD_TOKEN et BOT_API_KEY doivent être définis dans bot/.env");
+  process.exit(2);
+}
+
+const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+
+async function sendReminders() {
+  const events = await api.dueReminders(REMINDER_MINUTES);
+  for (const e of events) {
+    if (!e.team.discord_channel_id) continue;
+    try {
+      const channel = await client.channels.fetch(e.team.discord_channel_id);
+      if (!channel?.isSendable()) continue;
+      await channel.send(reminderMessage(e));
+      await api.ackReminder(e.id);
+    } catch (err) {
+      console.error(`Rappel impossible pour l'événement #${e.id} :`, err.message);
+    }
+  }
+}
+
+// anciens boutons et commandes encore visibles sur Discord : on renvoie vers le site
+client.on(Events.InteractionCreate, async (i) => {
+  if (!i.isRepliable()) return;
+  await i
+    .reply({ content: `Tout se fait maintenant sur Numori : ${SITE_URL}`, flags: MessageFlags.Ephemeral })
+    .catch(() => {});
+});
+
+// coupures réseau vers Discord : on les note, discord.js se reconnecte tout seul
+client.on(Events.Error, (err) => console.error("Discord :", err.message));
+client.on(Events.ShardError, (err) => console.error("Connexion Discord perdue :", err.message));
+client.on(Events.ShardReconnecting, () => console.log("Reconnexion à Discord…"));
+
+client.once(Events.ClientReady, (c) => {
+  console.log(`Bot connecté en tant que ${c.user.tag}`);
+  const tick = () => sendReminders().catch((err) => console.error("Rappels :", err.message));
+  tick();
+  setInterval(tick, 60_000);
+});
+
+client.login(process.env.DISCORD_TOKEN);

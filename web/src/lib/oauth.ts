@@ -1,0 +1,83 @@
+import crypto from "node:crypto";
+import { SITE_URL } from "./siteUrl";
+
+/**
+ * Connexion avec Google ou Discord (OAuth 2, code d'autorisation).
+ * Identifiants à créer chez chaque service, puis à mettre dans web/.env.local :
+ * GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET, DISCORD_CLIENT_ID / DISCORD_CLIENT_SECRET.
+ * Adresse de retour à déclarer : <PUBLIC_URL>/api/auth/<google|discord>/callback
+ */
+
+/** Cookie temporaire (10 min) qui garde l'état de la connexion en cours */
+export const OAUTH_COOKIE = "planning_oauth";
+
+export type Provider = "google" | "discord";
+export const isProvider = (v: unknown): v is Provider => v === "google" || v === "discord";
+export const PROVIDER_LABEL: Record<Provider, string> = { google: "Google", discord: "Discord" };
+
+export type OAuthProfile = { id: string; email: string | null; emailVerified: boolean; name: string };
+
+const env = (p: Provider) => ({
+  id: process.env[p === "google" ? "GOOGLE_CLIENT_ID" : "DISCORD_CLIENT_ID"],
+  secret: process.env[p === "google" ? "GOOGLE_CLIENT_SECRET" : "DISCORD_CLIENT_SECRET"],
+});
+
+/** Seuls les services dont les identifiants sont renseignés apparaissent sur la page de connexion */
+export const providerConfigured = (p: Provider) => !!env(p).id && !!env(p).secret;
+export const redirectUri = (p: Provider) => `${SITE_URL}/api/auth/${p}/callback`;
+
+/** Vérificateur PKCE et son empreinte (Google) */
+export function pkce() {
+  const verifier = crypto.randomBytes(32).toString("base64url");
+  return { verifier, challenge: crypto.createHash("sha256").update(verifier).digest("base64url") };
+}
+
+export function authorizeUrl(p: Provider, state: string, challenge: string) {
+  const { id } = env(p);
+  if (p === "google") {
+    return `https://accounts.google.com/o/oauth2/v2/auth?${new URLSearchParams({
+      client_id: id!,
+      redirect_uri: redirectUri(p),
+      response_type: "code",
+      scope: "openid email profile",
+      state,
+      code_challenge: challenge,
+      code_challenge_method: "S256",
+      prompt: "select_account",
+    })}`;
+  }
+  return `https://discord.com/oauth2/authorize?${new URLSearchParams({
+    client_id: id!,
+    redirect_uri: redirectUri(p),
+    response_type: "code",
+    scope: "identify email",
+    state,
+    prompt: "none",
+  })}`;
+}
+
+/** Échange le code contre un jeton, puis lit le profil (identifiant, e-mail, nom) */
+export async function fetchProfile(p: Provider, code: string, verifier: string): Promise<OAuthProfile> {
+  const { id, secret } = env(p);
+  const tokenUrl = p === "google" ? "https://oauth2.googleapis.com/token" : "https://discord.com/api/oauth2/token";
+  const form = new URLSearchParams({ client_id: id!, client_secret: secret!, code, grant_type: "authorization_code", redirect_uri: redirectUri(p) });
+  if (p === "google") form.set("code_verifier", verifier);
+  const tok = await fetch(tokenUrl, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: form, signal: AbortSignal.timeout(10_000) });
+  if (!tok.ok) throw new Error(`${PROVIDER_LABEL[p]} a refusé la connexion (${tok.status})`);
+  const { access_token } = (await tok.json()) as { access_token?: string };
+  if (!access_token) throw new Error(`${PROVIDER_LABEL[p]} n'a pas renvoyé de jeton`);
+
+  const meUrl = p === "google" ? "https://openidconnect.googleapis.com/v1/userinfo" : "https://discord.com/api/users/@me";
+  const me = await fetch(meUrl, { headers: { authorization: `Bearer ${access_token}` }, signal: AbortSignal.timeout(10_000) });
+  if (!me.ok) throw new Error(`Profil ${PROVIDER_LABEL[p]} illisible (${me.status})`);
+  const d = (await me.json()) as Record<string, unknown>;
+  if (p === "google") {
+    return { id: String(d.sub), email: typeof d.email === "string" ? d.email.toLowerCase() : null, emailVerified: d.email_verified === true, name: String(d.name ?? d.email ?? "Google") };
+  }
+  return {
+    id: String(d.id),
+    email: typeof d.email === "string" ? d.email.toLowerCase() : null,
+    emailVerified: d.verified === true,
+    name: String(d.global_name ?? d.username ?? "Discord"),
+  };
+}
