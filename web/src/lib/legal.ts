@@ -4,9 +4,9 @@
  */
 export const LEGAL = {
   /** nom et prénom de l'éditeur, ou nom de l'entreprise une fois créée */
-  editor: "À compléter",
+  editor: "Mehdi MENDI",
   /** adresse de contact pour les questions et les demandes sur les données */
-  contact: "À compléter",
+  contact: "contact.numori@gmail.com",
   /** numéro SIRET, une fois l'entreprise créée (vide sinon) */
   siret: "",
   host: {
