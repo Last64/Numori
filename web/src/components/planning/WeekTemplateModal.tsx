@@ -140,7 +140,7 @@ export default function WeekTemplateModal({
             {mine.map((t) => (
               <li key={t.id} className="flex items-center gap-3 px-3 py-2 text-sm">
                 <span className="w-20 shrink-0 text-muted">{DAYS[t.day]}</span>
-                <span className="w-24 shrink-0 font-mono text-xs tabular-nums">
+                <span className="w-28 shrink-0 whitespace-nowrap font-mono text-xs tabular-nums">
                   {t.start} · {t.minutes >= 60 ? `${Math.floor(t.minutes / 60)} h${t.minutes % 60 ? ` ${t.minutes % 60}` : ""}` : `${t.minutes} min`}
                 </span>
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: teamOf(t.team_id)?.color }} aria-hidden />

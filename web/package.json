@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test \"tests/unit/*.test.ts\"",
+    "test:e2e": "node tests/run.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.5.0",
