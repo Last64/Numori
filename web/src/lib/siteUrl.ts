@@ -2,4 +2,4 @@
 export const SITE_URL = (process.env.PUBLIC_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 /** Pages publiques, les seules à montrer aux moteurs de recherche */
-export const PUBLIC_PATHS = ["/", "/fonctionnalites", "/bot-discord", "/faq", "/confidentialite", "/mentions-legales"];
+export const PUBLIC_PATHS = ["/", "/fonctionnalites", "/bot-discord", "/faq", "/confidentialite", "/conditions", "/mentions-legales"];

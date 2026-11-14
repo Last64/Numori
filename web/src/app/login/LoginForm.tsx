@@ -73,6 +73,17 @@ export default function LoginForm({ providers }: { providers: Providers }) {
                     <DiscordMark className="h-4 w-4" /> Continuer avec Discord
                   </a>
                 )}
+                <p className="text-center text-xs text-muted">
+                  En continuant, tu acceptes les{" "}
+                  <a href="/conditions" className="underline hover:text-foreground">
+                    conditions d&apos;utilisation
+                  </a>{" "}
+                  et la{" "}
+                  <a href="/confidentialite" className="underline hover:text-foreground">
+                    politique de confidentialité
+                  </a>
+                  .
+                </p>
               </div>
               <div className="flex items-center gap-3 text-xs text-gray-500">
                 <span className="h-px flex-1 bg-line" /> ou <span className="h-px flex-1 bg-line" />

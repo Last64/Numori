@@ -8,16 +8,20 @@ import Logo from "@/components/Logo";
 import SearchPalette from "@/components/SearchPalette";
 import { api } from "@/lib/api";
 
-const LINKS = [
+// l'essentiel de la semaine en haut, les outils de compétition regroupés dessous
+const MAIN = [
   { href: "/planning", label: "Planning", icon: CalendarDays },
   { href: "/dispos", label: "Dispos", icon: LayoutGrid },
-  { href: "/stats", label: "Stats", icon: ChartColumn },
-  { href: "/strats", label: "Strats", icon: Crosshair },
-  { href: "/scrims", label: "Scrims", icon: Handshake },
-  { href: "/adversaires", label: "Adversaires", icon: Swords },
-  { href: "/tournois", label: "Tournois", icon: Trophy },
   { href: "/equipes", label: "Équipes", icon: Users },
+  { href: "/stats", label: "Stats", icon: ChartColumn },
 ];
+const COMPETITION = [
+  { href: "/scrims", label: "Scrims", icon: Handshake },
+  { href: "/tournois", label: "Tournois", icon: Trophy },
+  { href: "/adversaires", label: "Adversaires", icon: Swords },
+  { href: "/strats", label: "Strats", icon: Crosshair },
+];
+const LINKS = [...MAIN, ...COMPETITION, { href: "/acces", label: "Accès" }];
 
 /** Prévient le menu qu'un ticket a changé (le compteur du support se met à jour) */
 export const notifySupportChanged = () => window.dispatchEvent(new Event("support:changed"));
@@ -102,7 +106,7 @@ export default function Nav() {
   );
 
   const panel = (
-    <div className="flex h-full flex-col gap-5 p-3">
+    <div className="flex h-full flex-col gap-5 overflow-y-auto p-3">
       <div className="flex items-center justify-between px-1 pt-1">
         <Logo href="/" />
         <button className="text-gray-400 hover:text-white lg:hidden" onClick={() => setOpen(false)} aria-label="Fermer le menu">
@@ -120,8 +124,14 @@ export default function Nav() {
         <kbd className="ml-auto rounded border border-line px-1.5 font-mono text-[11px]">Ctrl K</kbd>
       </button>
       <nav className="space-y-0.5" aria-label="Espace manager">
-        {LINKS.map((l) => item(l.href, l.label, l.icon))}
+        {MAIN.map((l) => item(l.href, l.label, l.icon))}
       </nav>
+      <div>
+        <div className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500">Compétition</div>
+        <nav className="space-y-0.5" aria-label="Compétition">
+          {COMPETITION.map((l) => item(l.href, l.label, l.icon))}
+        </nav>
+      </div>
       <div>
         <div className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500">Aide</div>
         <nav className="space-y-0.5" aria-label="Aide">

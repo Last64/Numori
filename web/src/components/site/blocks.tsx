@@ -48,7 +48,7 @@ export function SiteFooter() {
         <div>
           <div className="label">Le site</div>
           <ul className="space-y-2 text-gray-400">
-            {[{ href: "/", label: "Accueil" }, ...SITE_PAGES, { href: "/confidentialite", label: "Confidentialité" }, { href: "/mentions-legales", label: "Mentions légales" }].map((p) => (
+            {[{ href: "/", label: "Accueil" }, ...SITE_PAGES, { href: "/confidentialite", label: "Confidentialité" }, { href: "/conditions", label: "Conditions" }, { href: "/mentions-legales", label: "Mentions légales" }].map((p) => (
               <li key={p.href}>
                 <Link href={p.href} className="hover:text-white">
                   {p.label}

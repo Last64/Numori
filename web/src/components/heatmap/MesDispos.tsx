@@ -38,6 +38,7 @@ export default function MesDispos({
   // la semaine calculée par le serveur (heure UTC) peut différer de celle du navigateur autour de minuit dimanche
   const [data, setData] = useState<Mine | null>(() => (initial && initial.week === weekStartOf(new Date()) ? initial : null));
   const [error, setError] = useState<string | null>(null);
+  const [erased, setErased] = useState(false);
 
   const load = useCallback(
     () =>
@@ -97,6 +98,15 @@ export default function MesDispos({
     }
   }
 
+  if (erased)
+    return (
+      <main className="flex flex-1 items-center justify-center p-6">
+        <div className="card max-w-sm space-y-3 p-6 text-center text-sm text-gray-300">
+          <LogoMark className="mx-auto h-9 w-9" />
+          <p>Tes données ont été effacées et ton club a été prévenu. Ce lien ne fonctionne plus.</p>
+        </div>
+      </main>
+    );
   if (!data && !error) return <main className="flex flex-1 items-center justify-center p-6 text-gray-500">Chargement…</main>;
 
   return (
@@ -174,10 +184,37 @@ export default function MesDispos({
             <p className="text-xs text-gray-500">Enregistré automatiquement. Le staff s&apos;en sert pour placer les scrims.</p>
           </div>
           <MyStats stats={stats} />
+          <EraseMyData token={token} name={data.player.name} team={data.team.name} onErased={() => setErased(true)} />
           </>
         )
       )}
     </main>
+  );
+}
+
+/** Le joueur efface lui-même son profil et tout ce qui va avec ; le staff est prévenu */
+function EraseMyData({ token, name, team, onErased }: { token: string; name: string; team: string; onErased: () => void }) {
+  const toast = useToast();
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-xs text-muted">
+      <a href="/confidentialite" className="hover:text-foreground">
+        Mes données
+      </a>
+      <button
+        className="hover:text-red-300"
+        onClick={async () => {
+          if (!confirm(`Effacer toutes tes données (${name}, ${team}) : profil, réponses, créneaux et stats ? Tu quittes l'équipe, et c'est définitif.`)) return;
+          const res = await fetch(`/api/me?t=${encodeURIComponent(token)}`, { method: "DELETE" }).catch(() => null);
+          if (!res?.ok) return toast("Impossible d'effacer pour le moment, réessaie.", "error");
+          try {
+            if (localStorage.getItem(PLAYER_TOKEN_KEY) === token) localStorage.removeItem(PLAYER_TOKEN_KEY);
+          } catch {}
+          onErased();
+        }}
+      >
+        Effacer mes données
+      </button>
+    </div>
   );
 }
 

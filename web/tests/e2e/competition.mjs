@@ -152,4 +152,17 @@ await req("/api/workspace/public", { method: "PUT", cookie: A.cookie, json: { en
 page = await (await fetch(`${B}/club/club-compet`)).text();
 ok(!page.replace(/<script[\s\S]*?<\/script>/g, "").includes("Rival Public") && page.includes("noindex"), "turned off: the page is gone and not indexed");
 
+// ---- un joueur efface ses données depuis son lien perso
+const pv = db.prepare("SELECT id FROM players WHERE name = 'PseudoVisible' AND team_id = ?").get(team.id);
+const plink = await (await req(`/api/players/${pv.id}/dispo-link`, { cookie: A.cookie })).json();
+const pt = new URL(plink.url).searchParams.get("t");
+const week = (await (await fetch(`${B}/api/me/slots?t=${encodeURIComponent(pt)}`)).json()).week;
+await fetch(`${B}/api/me/slots?t=${encodeURIComponent(pt)}`, { method: "PUT", headers: { "content-type": "application/json", origin: B }, body: JSON.stringify({ week, cells: [{ day: 0, slot: 5, status: "YES" }] }) });
+ok(db.prepare("SELECT count(*) n FROM availability_slots WHERE player_id = ?").get(pv.id).n > 0, "player has slots before erasing");
+ok((await fetch(`${B}/api/me?t=faux`, { method: "DELETE", headers: { origin: B } })).status === 401, "erasing needs a valid player link");
+ok((await fetch(`${B}/api/me?t=${encodeURIComponent(pt)}`, { method: "DELETE", headers: { origin: B } })).status === 200, "player erases their own data");
+ok(!db.prepare("SELECT 1 FROM players WHERE id = ?").get(pv.id) && db.prepare("SELECT count(*) n FROM availability_slots WHERE player_id = ?").get(pv.id).n === 0, "profile and slots are gone");
+ok((await fetch(`${B}/api/me/slots?t=${encodeURIComponent(pt)}`)).status === 401, "the link no longer works");
+ok((await fetch(`${B}/conditions`)).status === 200, "terms page");
+
 console.log(`\n${pass} ok, ${fail} fail`);

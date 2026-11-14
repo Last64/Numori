@@ -15,7 +15,7 @@ export const LEGAL = {
     site: "https://www.ionos.fr",
   },
   /** date de la dernière mise à jour des deux pages */
-  updated: "13 novembre 2026",
+  updated: "14 novembre 2026",
 };
 
 export const legalReady = () => LEGAL.editor !== "À compléter" && LEGAL.contact !== "À compléter";

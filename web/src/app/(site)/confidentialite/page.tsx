@@ -44,6 +44,9 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
         <li>Le planning : événements, adversaires, lieux, notes, options de jeu.</li>
         <li>Les disponibilités : réponses aux événements, créneaux de la semaine, présence notée après coup.</li>
         <li>Les résultats et statistiques des matchs, les tableaux de strat, les tournois et les tickets de support.</li>
+        <li>Les fiches adversaires : notes, joueurs adverses et liens saisis par le staff.</li>
+        <li>Les créneaux de scrim publiés sur la page Scrims, les demandes envoyées et le contact laissé par le club.</li>
+        <li>Les réglages de la page publique du club : son adresse et l&apos;affichage ou non des pseudos.</li>
         <li>Les abonnements aux notifications des joueurs qui les activent (adresse technique fournie par leur navigateur).</li>
       </ul>
     ),
@@ -62,6 +65,16 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     title: "À qui c'est envoyé",
     body: (
       <ul className="list-disc space-y-1 pl-5">
+        <li>
+          <strong className="text-gray-200">Les autres clubs sur Numori</strong>, seulement si le club utilise la page Scrims : un créneau publié
+          montre le nom du club, l&apos;équipe, le jeu, la date, le niveau et le format. Le contact laissé par le club n&apos;est montré
+          qu&apos;au club dont la demande est acceptée. Les joueurs n&apos;y apparaissent jamais.
+        </li>
+        <li>
+          <strong className="text-gray-200">Tout le monde</strong>, seulement si le propriétaire active la page publique du club : le nom du
+          club, les équipes, les prochains matchs officiels et tournois, les derniers résultats, et les pseudos et rôles des joueurs si le
+          club l&apos;a choisi. Jamais les scrims, les entraînements, les notes ni les identifiants Discord.
+        </li>
         <li>
           <strong className="text-gray-200">Google et Discord</strong> : seulement pour se connecter, si on choisit ce moyen. Numori reçoit le nom,
           l&apos;adresse e-mail et l&apos;identifiant du compte.
@@ -89,7 +102,8 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     title: "Cookies",
     body: (
       <p>
-        Un cookie pour rester connecté, et un cookie temporaire (10 minutes) pendant une connexion avec Google ou Discord. Pas de
+        Un cookie pour rester connecté, un cookie temporaire (10 minutes) pendant une connexion avec Google ou Discord, et un cookie
+        qui retient si le guide de démarrage est masqué. Pas de
         publicité, pas de mesure d&apos;audience, pas de pistage. Les joueurs n&apos;ont pas de compte : leur lien perso contient un jeton
         signé qui ne donne accès qu&apos;à leurs propres réponses, et le téléphone le garde pour rouvrir l&apos;appli.
       </p>
@@ -100,10 +114,23 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     body: (
       <p>
         Les données d&apos;un club restent tant que le club les garde. Supprimer un joueur sur la page Équipes efface son profil, ses
-        disponibilités et ses notifications ; supprimer une équipe efface aussi ses joueurs et ses événements. Pour supprimer un
-        compte ou tout un espace, ou pour voir, corriger ou exporter ses données, il suffit d&apos;écrire à {LEGAL.contact} : la
-        demande est traitée sous un mois. Un joueur peut aussi s&apos;adresser à son club. En cas de désaccord, il est possible de
-        saisir la CNIL (cnil.fr).
+        disponibilités, ses stats et ses notifications ; supprimer une équipe efface aussi ses joueurs et ses événements. Un joueur
+        peut effacer lui-même ses données depuis sa page perso (« Effacer mes données », en bas de page) : il quitte l&apos;équipe et
+        le club est prévenu. Le propriétaire d&apos;un espace peut exporter toutes les données du club ou supprimer l&apos;espace depuis
+        la page Accès. Pour supprimer un compte, ou pour voir ou corriger ses données, il suffit d&apos;écrire à {LEGAL.contact} : la
+        demande est traitée sous un mois. Une donnée effacée disparaît des sauvegardes au bout de 30 jours au plus. En cas de
+        désaccord, il est possible de saisir la CNIL (cnil.fr).
+      </p>
+    ),
+  },
+  {
+    title: "Joueurs mineurs",
+    body: (
+      <p>
+        Beaucoup de joueurs d&apos;esport sont mineurs. Numori ne leur demande pas de compte et n&apos;enregistre que ce que le club saisit
+        ou ce que le joueur répond. C&apos;est au club de n&apos;inscrire que les données utiles, et d&apos;obtenir l&apos;accord des parents
+        quand il le faut, notamment pour les moins de 15 ans. Un parent peut demander l&apos;effacement des données de son enfant au club
+        ou à {LEGAL.contact}.
       </p>
     ),
   },
