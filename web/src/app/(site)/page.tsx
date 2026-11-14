@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { CtaBand } from "@/components/site/blocks";
 import { DiscordPreview } from "@/components/site/previews";
@@ -30,9 +29,42 @@ const FEATURES = [
  * Captures réelles du site (public/screens), prises en double résolution sur une base de démo
  * avec des équipes fictives : nettes sur les écrans haute définition.
  */
-function Shot({ src, alt, width, height, priority, className = "" }: { src: string; alt: string; width: number; height: number; priority?: boolean; className?: string }) {
-  return <Image src={src} alt={alt} width={width} height={height} priority={priority} unoptimized className={`h-auto w-full rounded-lg border border-line ${className}`} />;
+function Shot({
+  src,
+  alt,
+  width,
+  height,
+  sizes,
+  priority,
+  className = "",
+}: {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  /** largeur affichée, pour que le navigateur choisisse la bonne version (scripts/screens.mjs) */
+  sizes: string;
+  priority?: boolean;
+  className?: string;
+}) {
+  const srcSet = [...SHOT_WIDTHS.filter((w) => w < width).map((w) => `${src.replace(/\.webp$/, `-${w}.webp`)} ${w}w`), `${src} ${width}w`].join(", ");
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- versions réduites préparées à l'avance, pas d'optimisation à la volée sur le petit serveur
+    <img
+      src={src}
+      srcSet={srcSet}
+      sizes={sizes}
+      alt={alt}
+      width={width}
+      height={height}
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
+      decoding="async"
+      className={`h-auto w-full rounded-lg border border-line ${className}`}
+    />
+  );
 }
+const SHOT_WIDTHS = [400, 800, 1200, 1600];
 
 export default function Home() {
   return (
@@ -62,7 +94,7 @@ export default function Home() {
         </div>
         <div className="mt-12">
           <Shot
-            src="/screens/accueil-planning.webp"
+            src="/screens/accueil-planning.webp" sizes="(min-width: 1200px) 1104px, calc(100vw - 32px)"
             width={2400}
             height={1360}
             priority
@@ -91,12 +123,12 @@ export default function Home() {
             Les joueurs remplissent leur grille de 18 h à minuit. Le staff voit d&apos;un coup d&apos;œil où la lineup est complète, et Numori propose les
             meilleurs créneaux pour caler un scrim.
           </p>
-          <Shot src="/screens/accueil-dispos.webp" width={2400} height={1068} alt="Grille des dispos d'une équipe avec les créneaux suggérés : mardi 20 h à 22 h, lineup complète" />
+          <Shot src="/screens/accueil-dispos.webp" sizes="(min-width: 1200px) 640px, (min-width: 1024px) 55vw, calc(100vw - 32px)" width={2400} height={1068} alt="Grille des dispos d'une équipe avec les créneaux suggérés : mardi 20 h à 22 h, lineup complète" />
         </div>
         <div className="space-y-4">
           <h2 className="font-display text-2xl font-semibold tracking-tight">La page du joueur</h2>
           <p className="text-gray-400">Sans compte ni mot de passe : un lien perso, ses événements, ses réponses et ses notifications.</p>
-          <Shot src="/screens/accueil-joueur.webp" width={780} height={1300} className="mx-auto max-w-xs" alt="Page d'un joueur sur téléphone : prochains événements avec les boutons présent, incertain et absent" />
+          <Shot src="/screens/accueil-joueur.webp" sizes="320px" width={780} height={1300} className="mx-auto max-w-xs" alt="Page d'un joueur sur téléphone : prochains événements avec les boutons présent, incertain et absent" />
         </div>
       </section>
 
@@ -125,8 +157,8 @@ export default function Home() {
           ))}
         </div>
         <div className="mt-10 grid gap-6 md:grid-cols-[0.55fr_1fr]">
-          <Shot src="/screens/accueil-strat.webp" width={1200} height={1200} alt="Tableau de strat CS2 sur Mirage : positions des joueurs, smokes et trajets vers le site B" />
-          <Shot src="/screens/accueil-match.webp" width={2400} height={1300} alt="Page d'un match terminé : victoire 2 à 1, score par map et statistiques de chaque joueur" />
+          <Shot src="/screens/accueil-strat.webp" sizes="(min-width: 1200px) 390px, (min-width: 768px) 33vw, calc(100vw - 32px)" width={1200} height={1200} alt="Tableau de strat CS2 sur Mirage : positions des joueurs, smokes et trajets vers le site B" />
+          <Shot src="/screens/accueil-match.webp" sizes="(min-width: 1200px) 700px, (min-width: 768px) 60vw, calc(100vw - 32px)" width={2400} height={1300} alt="Page d'un match terminé : victoire 2 à 1, score par map et statistiques de chaque joueur" />
         </div>
       </section>
 

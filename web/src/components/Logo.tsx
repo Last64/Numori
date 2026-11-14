@@ -20,7 +20,8 @@ export function LogoMark({ className = "h-7 w-7" }: { className?: string }) {
 /** `compact` : seulement l'icône sur les petits écrans */
 export default function Logo({ href = "/", compact = false }: { href?: string; compact?: boolean }) {
   return (
-    <Link href={href} className="flex shrink-0 items-center gap-2.5" aria-label="Numori, accueil">
+    // pas de préchargement : celui de l'accueil tirerait sa grande capture sur chaque page de l'appli
+    <Link href={href} prefetch={false} className="flex shrink-0 items-center gap-2.5" aria-label="Numori, accueil">
       <LogoMark />
       <span className={`${compact ? "hidden sm:inline" : ""} whitespace-nowrap text-[15px] font-semibold tracking-tight sm:text-base`}>Numori</span>
     </Link>

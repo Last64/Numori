@@ -18,6 +18,7 @@ import { addDays, fmtDayLong, fmtDayShort, fmtMonth, sameDay, startOfDay, startO
 import { gameOfTeam, getGame, teamsPerGame } from "@/lib/games";
 import { EVENT_TYPE_INFO } from "@/lib/labels";
 import { rosterStatus } from "@/lib/models";
+import type { OnboardingProgress } from "@/lib/onboarding";
 import type { EventWithDetails, TeamWithPlayers } from "@/lib/queries";
 
 type View = "day" | "week" | "month" | "list" | "dispos";
@@ -30,7 +31,7 @@ const VIEWS: [View, string][] = [
   ["dispos", "Dispos"],
 ];
 
-export default function Planning() {
+export default function Planning({ onboarding }: { onboarding: OnboardingProgress | null }) {
   const [view, setView] = useState<View>("week");
   const [cursor, setCursor] = useState(() => new Date());
   const [gameId, setGameId] = useState("all");
@@ -137,7 +138,7 @@ export default function Planning() {
       <GameTheme game={gameId} />
       <Nav />
       <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-5 p-4 sm:p-6">
-        <Onboarding />
+        <Onboarding initial={onboarding} />
         <div className="flex flex-wrap items-center gap-3">
           <div className="w-full sm:w-56">
             <GameSelect value={gameId} onChange={setGameId} allLabel="Tous les jeux" counts={teamsPerGame(teams)} />

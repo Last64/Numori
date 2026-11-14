@@ -3,9 +3,8 @@
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
-
-type Progress = { team: boolean; players: boolean; bot: boolean; channel: boolean; discord: boolean; event: boolean };
+import type { OnboardingProgress as Progress } from "@/lib/onboarding";
+import { ONBOARDING_HIDDEN_COOKIE } from "@/lib/onboardingCookie";
 
 const STEPS: { key: keyof Progress; title: string; text: string; href: string }[] = [
   { key: "team", title: "Crée ta première équipe", text: "Nom, jeu et couleur.", href: "/equipes?nouvelle=1" },
@@ -17,22 +16,26 @@ const STEPS: { key: keyof Progress; title: string; text: string; href: string }[
 ];
 const HIDE_KEY = "numori_onboarding_hidden";
 
-/** « Pour bien démarrer » : les étapes de mise en route d'un nouvel espace, cochées au fur et à mesure */
-export default function Onboarding() {
-  const [progress, setProgress] = useState<Progress | null>(null);
-  const [hidden, setHidden] = useState(true);
+/** « Masquer » vaut un an, et le serveur le lit pour ne plus envoyer la liste */
+function rememberHidden() {
+  document.cookie = `${ONBOARDING_HIDDEN_COOKIE}=1; Max-Age=31536000; Path=/; SameSite=Lax`;
+}
+
+/**
+ * « Pour bien démarrer » : les étapes de mise en route d'un nouvel espace, cochées au fur et à mesure.
+ * `initial` est calculé par le serveur avec la page (null : masquée ou rien à montrer).
+ */
+export default function Onboarding({ initial }: { initial: Progress | null }) {
+  const progress = initial;
+  const [hidden, setHidden] = useState(false);
+  // ancien réglage gardé dans le navigateur : passé au cookie, la liste ne revient plus à la visite suivante
   useEffect(() => {
-    let h = false;
     try {
-      h = localStorage.getItem(HIDE_KEY) === "1";
+      if (localStorage.getItem(HIDE_KEY) === "1") {
+        rememberHidden();
+        localStorage.removeItem(HIDE_KEY);
+      }
     } catch {}
-    if (h) return;
-    api<Progress>("/api/onboarding")
-      .then((p) => {
-        setProgress(p);
-        setHidden(false);
-      })
-      .catch(() => {});
   }, []);
   if (hidden || !progress) return null;
   const done = STEPS.filter((s) => progress[s.key]).length;
@@ -52,7 +55,7 @@ export default function Onboarding() {
           className="text-xs text-muted hover:text-foreground"
           onClick={() => {
             try {
-              localStorage.setItem(HIDE_KEY, "1");
+              rememberHidden();
             } catch {}
             setHidden(true);
           }}

@@ -7,7 +7,7 @@ import "./globals.css";
 
 // interface et titres : Inter, lisible en petit ; horaires et scores : JetBrains Mono (chiffres de même largeur)
 const body = Inter({ variable: "--font-body", subsets: ["latin"] });
-const code = JetBrains_Mono({ variable: "--font-code", subsets: ["latin"], weight: ["400", "500"] });
+const code = JetBrains_Mono({ variable: "--font-code", subsets: ["latin"], weight: ["400", "500"], preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
