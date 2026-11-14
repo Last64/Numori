@@ -1,5 +1,6 @@
 // Tests de bout en bout : une copie du site sur une base vide, toutes les vérifications, puis ménage.
-//   npm run test:e2e
+//   npm run test:e2e              (tout)
+//   npm run test:e2e -- competition (une suite ; discord seulement sur une base vide)
 // Les clés sont fausses et la base est temporaire : rien ne touche aux vraies données ni à Discord ou Google.
 import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
@@ -54,7 +55,8 @@ try {
   let up = false;
   for (let i = 0; i < 180 && !up && !exited; i++) {
     try {
-      up = (await fetch(`${env.NUMORI_URL}/login`)).ok;
+      // /api/health ouvre la base : les tables existent avant que les suites y écrivent
+      up = (await fetch(`${env.NUMORI_URL}/api/health`)).ok;
     } catch {}
     if (!up) await new Promise((r) => setTimeout(r, 1000));
   }
@@ -64,7 +66,9 @@ try {
     throw new Error("serveur de test absent");
   }
   // l'ordre compte : discord attend une base vide, security finit par saturer la limite d'actions
-  for (const suite of ["discord", "spaces", "features", "security"]) {
+  const all = ["discord", "spaces", "features", "competition", "security"];
+  const only = process.argv.slice(2).filter((s) => all.includes(s));
+  for (const suite of only.length ? only : all) {
     console.log(`\n=== ${suite}`);
     try {
       const out = execFileSync(process.execPath, [path.join(root, "tests/e2e", `${suite}.mjs`)], { env: { ...process.env, ...env }, encoding: "utf8" });

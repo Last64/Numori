@@ -10,7 +10,12 @@ export default function HeadToHead({ data }: { data: Data }) {
   const total = data.matches.length;
   return (
     <section className="card space-y-3 p-4 sm:p-5">
-      <h2 className="font-display text-lg font-semibold">Contre {data.opponent}</h2>
+      <div className="flex items-baseline gap-3">
+        <h2 className="flex-1 font-display text-lg font-semibold">Contre {data.opponent}</h2>
+        <a href={`/adversaires?nom=${encodeURIComponent(data.opponent)}`} className="text-xs text-accent hover:underline">
+          Fiche adversaire
+        </a>
+      </div>
       {total === 0 ? (
         <p className="text-sm text-gray-500">Première rencontre enregistrée contre cette équipe.</p>
       ) : (

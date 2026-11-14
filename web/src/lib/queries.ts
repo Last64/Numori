@@ -54,8 +54,11 @@ export function getTeam(id: number, ws: number | null): TeamWithPlayers | null {
 
 function withDetails(rows: EventRow[]): EventWithDetails[] {
   if (!rows.length) return [];
-  const teams = new Map((db().prepare("SELECT * FROM teams").all() as unknown as Team[]).map((t) => [t.id, t]));
   const ids = rows.map((r) => r.id);
+  const teamIds = [...new Set(rows.map((r) => r.team_id))];
+  const marks = (n: number) => Array(n).fill("?").join(",");
+  // seulement les équipes concernées (et non toutes celles de tous les clubs)
+  const teams = new Map((db().prepare(`SELECT * FROM teams WHERE id IN (${marks(teamIds.length)})`).all(...teamIds) as unknown as Team[]).map((t) => [t.id, t]));
   const avail = db()
     .prepare(
       `SELECT a.event_id, a.player_id, a.status, p.name AS player_name, p.discord_id
@@ -63,15 +66,20 @@ function withDetails(rows: EventRow[]): EventWithDetails[] {
        WHERE a.event_id IN (${ids.map(() => "?").join(",")})`,
     )
     .all(...ids) as unknown as (PlayerAvailability & { event_id: number })[];
-  const teamIds = [...new Set(rows.map((r) => r.team_id))];
   const roster = db()
     .prepare(`SELECT id, team_id, name, discord_id, is_sub FROM players WHERE team_id IN (${teamIds.map(() => "?").join(",")}) ORDER BY name`)
     .all(...teamIds) as unknown as Pick<Player, "id" | "team_id" | "name" | "discord_id" | "is_sub">[];
+  // regroupés une fois, pour ne pas reparcourir toutes les réponses à chaque événement
+  const availBy = new Map<number, typeof avail>();
+  for (const a of avail) (availBy.get(a.event_id) ?? availBy.set(a.event_id, []).get(a.event_id)!).push(a);
+  const rosterBy = new Map<number, typeof roster>();
+  for (const p of roster) (rosterBy.get(p.team_id) ?? rosterBy.set(p.team_id, []).get(p.team_id)!).push(p);
   return rows.map((r) => {
     const t = teams.get(r.team_id)!;
     const convened = parseJson<number[] | null>(r.convened, null);
-    const answered = new Set(avail.filter((a) => a.event_id === r.id).map((a) => a.player_id));
-    const called = roster.filter((p) => p.team_id === r.team_id && (convened ? convened.includes(p.id) : !p.is_sub));
+    const mine = availBy.get(r.id) ?? [];
+    const answered = new Set(mine.map((a) => a.player_id));
+    const called = (rosterBy.get(r.team_id) ?? []).filter((p) => (convened ? convened.includes(p.id) : !p.is_sub));
     return {
       ...r,
       game: gameOfTeam(t.game).id,
@@ -82,9 +90,7 @@ function withDetails(rows: EventRow[]): EventWithDetails[] {
       convened,
       pending: called.filter((p) => !answered.has(p.id)).map((p) => ({ player_id: p.id, name: p.name, discord_id: p.discord_id })),
       team: { id: t.id, name: t.name, color: t.color, game: t.game, discord_channel_id: t.discord_channel_id },
-      availability: avail
-        .filter((a) => a.event_id === r.id)
-        .map(({ player_id, player_name, discord_id, status }) => ({ player_id, player_name, discord_id, status })),
+      availability: mine.map(({ player_id, player_name, discord_id, status }) => ({ player_id, player_name, discord_id, status })),
     };
   });
 }

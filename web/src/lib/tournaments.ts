@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { progress, type Participant, type TMatch, type Tournament, type TournamentSummary } from "./tournamentModel";
+import { isFormat, progress, type Participant, type TMatch, type Tournament, type TournamentSummary } from "./tournamentModel";
 
 export * from "./tournamentModel";
 
@@ -14,7 +14,7 @@ const parse = <T>(s: string, fallback: T): T => {
 };
 
 function fromRow(r: Row): Tournament {
-  return { ...r, format: r.format === "league" ? "league" : "single", participants: parse<Participant[]>(r.participants, []), matches: parse<TMatch[]>(r.matches, []) };
+  return { ...r, format: isFormat(r.format) ? r.format : "single", participants: parse<Participant[]>(r.participants, []), matches: parse<TMatch[]>(r.matches, []) };
 }
 
 /** Un tournoi ; `ws` : l'espace de la personne connectée, null pour les traitements internes */

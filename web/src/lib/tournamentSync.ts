@@ -2,7 +2,7 @@ import { db } from "./db";
 import { getGame } from "./games";
 import { sanitizeResult } from "./models";
 import { getEvent } from "./queries";
-import { getTournament, propagate, saveMatches, type TMatch, type Tournament } from "./tournaments";
+import { advance, allowsDraw, getTournament, saveMatches, type TMatch, type Tournament } from "./tournaments";
 
 /**
  * Résultats synchronisés entre le planning et les tournois, pour les matchs de notre équipe mis au planning
@@ -14,26 +14,32 @@ import { getTournament, propagate, saveMatches, type TMatch, type Tournament } f
 
 const SOURCE = "tournament";
 
-function allTournaments(): Tournament[] {
-  return (db().prepare("SELECT id FROM tournaments").all() as unknown as { id: number }[]).flatMap((r) => getTournament(r.id, null) ?? []);
+/** Les tournois dont un match pointe vers cet événement (recherche dans le JSON, sans relire tous les tournois) */
+function tournamentsWithEvent(eventId: number): Tournament[] {
+  const needle = `"event_id":${eventId}`;
+  return (
+    db()
+      .prepare("SELECT id FROM tournaments WHERE instr(matches, ?) > 0 OR instr(matches, ?) > 0")
+      .all(needle + ",", needle + "}") as unknown as { id: number }[]
+  ).flatMap((r) => getTournament(r.id, null) ?? []);
 }
 
 /** Après l'enregistrement du résultat d'un événement du planning */
 export function syncTournamentFromEvent(eventId: number) {
   const event = getEvent(eventId, null);
   if (!event?.result) return;
-  for (const t of allTournaments()) {
+  for (const t of tournamentsWithEvent(eventId)) {
     const m = t.matches.find((x) => x.event_id === eventId);
     const ours = t.participants.find((p) => p.ours);
     if (!m || !ours || !m.a || !m.b) continue;
     const us = event.result.scoreUs;
     const them = event.result.scoreThem;
-    if (t.format === "single" && us === them) continue; // une égalité ne qualifie personne
+    if (!allowsDraw(t, m) && us === them) continue; // une égalité ne qualifie personne
     const [sa, sb] = m.a === ours.id ? [us, them] : [them, us];
     if (m.sa === sa && m.sb === sb) continue;
     m.sa = sa;
     m.sb = sb;
-    const matches = t.format === "single" ? propagate(t.matches) : t.matches;
+    const matches = advance(t);
     saveMatches(t.id, matches);
     // un match plus loin dans le tableau a pu être remis à zéro
     for (const x of matches) if (x.event_id && x.event_id !== eventId) syncEventFromTournament({ ...t, matches }, x);

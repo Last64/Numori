@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { badRequest, managerWorkspace, notFound, unauthorized } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getEvent } from "@/lib/queries";
-import { getTournament, propagate, roundLabel, saveMatches, score } from "@/lib/tournaments";
+import { advance, allowsDraw, getTournament, matchLabel, saveMatches, score } from "@/lib/tournaments";
 import { syncEventFromTournament } from "@/lib/tournamentSync";
 import { isoDate, readJson, str } from "@/lib/validate";
 
@@ -46,8 +46,8 @@ export async function PATCH(req: Request, ctx: RouteContext<"/api/tournaments/[i
     m.sa = score(s.sa);
     m.sb = score(s.sb);
     if ((m.sa === null) !== (m.sb === null)) return badRequest("Il faut les deux scores");
-    if (t.format === "single" && m.sa !== null && m.sa === m.sb) return badRequest("Pas d'égalité en élimination directe : il faut un vainqueur");
-    const matches = t.format === "single" ? propagate(t.matches) : t.matches;
+    if (!allowsDraw(t, m) && m.sa !== null && m.sa === m.sb) return badRequest("Pas d'égalité dans un tableau à élimination : il faut un vainqueur");
+    const matches = advance(t);
     saveMatches(t.id, matches);
     // les matchs dont l'affiche ou le score a changé, y compris ceux remis à zéro plus loin dans le tableau
     for (const x of matches) if (x.event_id) syncEventFromTournament(t, x);
@@ -65,8 +65,7 @@ export async function PATCH(req: Request, ctx: RouteContext<"/api/tournaments/[i
     if (!start) return badRequest("Date invalide");
     const minutes = Math.min(600, Math.max(30, Math.round(Number(sc.minutes)) || 60 * t.best_of));
     const end = new Date(new Date(start).getTime() + minutes * 60_000).toISOString();
-    const rounds = Math.max(...t.matches.map((x) => x.round)) + 1;
-    const title = `${t.name} · ${roundLabel(t.format, m.round, rounds)}`;
+    const title = `${t.name} · ${matchLabel(t, m)}`;
     if (m.event_id && getEvent(m.event_id, ws)) {
       db().prepare("UPDATE events SET start_at = ?, end_at = ?, opponent = ?, title = ? WHERE id = ?").run(start, end, opponent.name, title, m.event_id);
     } else {

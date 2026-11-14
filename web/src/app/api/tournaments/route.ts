@@ -2,7 +2,7 @@ import { badRequest, managerWorkspace, unauthorized } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { GAMES } from "@/lib/games";
 import { getTeam } from "@/lib/queries";
-import { BEST_OF, MAX_PARTICIPANTS, buildLeague, buildSingle, getTournament, listTournaments, type Participant } from "@/lib/tournaments";
+import { BEST_OF, MAX_PARTICIPANTS, buildDouble, buildGroups, buildLeague, buildSingle, getTournament, isFormat, listTournaments, type Participant, type TMatch } from "@/lib/tournaments";
 import { readJson, str } from "@/lib/validate";
 
 export async function GET() {
@@ -12,7 +12,8 @@ export async function GET() {
 }
 
 /**
- * Body : { name, game, format: "single" | "league", best_of, team_id?, participants: string[], seeding: "list" | "random", starts_on? }
+ * Body : { name, game, format: "single" | "double" | "league" | "groups", best_of, team_id?, participants: string[], seeding: "list" | "random", starts_on?,
+ *   groups?: nombre de poules, qualified?: qualifiés par poule }
  * Notre équipe (team_id) est ajoutée en tête de liste.
  */
 export async function POST(req: Request) {
@@ -23,7 +24,7 @@ export async function POST(req: Request) {
   if (!name) return badRequest("Le nom du tournoi est obligatoire");
   const game = GAMES.find((g) => g.id === body.game)?.id;
   if (!game) return badRequest("Jeu inconnu");
-  const format = body.format === "league" ? "league" : "single";
+  const format = isFormat(body.format) ? body.format : "single";
   const bestOf = (BEST_OF as readonly number[]).includes(Number(body.best_of)) ? Number(body.best_of) : 1;
   const team = body.team_id ? getTeam(Number(body.team_id), ws) : null;
   if (body.team_id && !team) return badRequest("Équipe introuvable");
@@ -49,8 +50,18 @@ export async function POST(req: Request) {
       [names[i], names[j]] = [names[j], names[i]];
     }
   }
-  const participants: Participant[] = names.map((p, i) => ({ id: `p${i + 1}`, ...p }));
-  const matches = format === "league" ? buildLeague(participants) : buildSingle(participants);
+  let participants: Participant[] = names.map((p, i) => ({ id: `p${i + 1}`, ...p }));
+  let matches: TMatch[];
+  if (format === "groups") {
+    const groups = Math.round(Number(body.groups));
+    const qualified = Math.round(Number(body.qualified));
+    if (!(groups >= 2 && groups <= 8)) return badRequest("De 2 à 8 poules");
+    if (participants.length < groups * 2) return badRequest("Il faut au moins deux équipes par poule");
+    if (!(qualified >= 1 && qualified <= Math.floor(participants.length / groups))) return badRequest("Nombre de qualifiés par poule invalide");
+    ({ participants, matches } = buildGroups(participants, groups, qualified));
+  } else {
+    matches = format === "league" ? buildLeague(participants) : format === "double" ? buildDouble(participants) : buildSingle(participants);
+  }
   const startsOn = typeof body.starts_on === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.starts_on) ? body.starts_on : null;
 
   const res = db()

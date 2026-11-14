@@ -313,6 +313,23 @@ function migrate(conn: DatabaseSync) {
     CREATE INDEX IF NOT EXISTS idx_tournaments_ws ON tournaments(workspace_id);
     CREATE INDEX IF NOT EXISTS idx_tickets_ws ON support_tickets(workspace_id);
     CREATE INDEX IF NOT EXISTS idx_users_ws ON users(workspace_id);
+    -- les recherches les plus fréquentes : joueurs d'une équipe, événements d'une équipe sur une période, réponses d'un joueur
+    CREATE INDEX IF NOT EXISTS idx_players_team ON players(team_id);
+    CREATE INDEX IF NOT EXISTS idx_events_team_start ON events(team_id, start_at);
+    CREATE INDEX IF NOT EXISTS idx_availability_player ON availability(player_id);
+    CREATE INDEX IF NOT EXISTS idx_invites_ws ON invites(workspace_id);
+    -- fiches adversaires : ce que le staff note sur une équipe adverse (le bilan vient des événements)
+    CREATE TABLE IF NOT EXISTS opponents (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      workspace_id INTEGER NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      name_key TEXT NOT NULL,
+      notes TEXT NOT NULL DEFAULT '',
+      players TEXT NOT NULL DEFAULT '[]',
+      link TEXT,
+      updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+      UNIQUE (workspace_id, name_key)
+    );
   `);
 }
 
@@ -323,7 +340,8 @@ export function db(): DatabaseSync {
     const file = process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "planning.db");
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const conn = new DatabaseSync(file);
-    conn.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
+    // WAL + synchronous NORMAL : écritures rapides et sûres en cas de coupure ; un peu de cache en mémoire ; attente au lieu d'erreur si la base est occupée
+    conn.exec("PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000; PRAGMA cache_size = -16000; PRAGMA temp_store = MEMORY;");
     conn.exec(SCHEMA);
     migrate(conn);
     // pour la recherche sans accents : norm(title) LIKE '%equipe%'

@@ -11,7 +11,7 @@ import Nav from "@/components/Nav";
 import { useToast } from "@/components/Toast";
 import { api } from "@/lib/api";
 import { getGame } from "@/lib/games";
-import { FORMAT_INFO, progress, roundLabel, standings, winnerOf, type TMatch, type Tournament } from "@/lib/tournamentModel";
+import { FORMAT_INFO, GROUP_NAMES, groupStandings, matchLabel, progress, roundLabel, standings, winnerOf, type Src, type Standing, type TMatch, type Tournament } from "@/lib/tournamentModel";
 
 /** Hauteur d'un match dans le tableau (px) : sert à aligner les tours entre eux */
 const CARD = 76;
@@ -87,6 +87,8 @@ export default function TournamentView({ id, token }: { id?: number; token?: str
   const name = (pid: string | null) => t.participants.find((p) => p.id === pid);
   const rounds = Math.max(...t.matches.map((m) => m.round)) + 1;
   const ours = t.participants.find((p) => p.ours);
+  // qualifiés par poule : le rang le plus bas demandé par la phase finale
+  const qualifiedPerGroup = Math.max(0, ...t.matches.flatMap((m) => [m.srcA, m.srcB]).map((x) => (x && "group" in x ? x.rank + 1 : 0)));
 
   const matchCard = (m: TMatch) => <MatchCard key={m.id} t={t} m={m} nameOf={name} editable={!readOnly} canSchedule={!readOnly && !!t.team_id && !!ours && (m.a === ours.id || m.b === ours.id)} onScore={(sa, sb) => patch({ score: { matchId: m.id, sa, sb } })} onSchedule={(start_at) => patch({ schedule: { matchId: m.id, start_at }, }, "Match ajouté au planning")} />;
 
@@ -121,57 +123,33 @@ export default function TournamentView({ id, token }: { id?: number; token?: str
       {!readOnly && <SharePanel t={t} patch={patch} />}
       {readOnly && loadedAt && <p className="text-xs text-gray-500">Mis à jour automatiquement, dernière lecture à {loadedAt}.</p>}
 
-      {t.format === "single" ? (
-        <div className="overflow-x-auto pb-2">
-          <div className="flex min-w-max gap-6">
-            {Array.from({ length: rounds }, (_, r) => {
-              const ms = t.matches.filter((m) => m.round === r).sort((a, b) => a.index - b.index);
-              const firstCount = t.matches.filter((m) => m.round === 0).length;
-              return (
-                <div key={r} className="w-64">
-                  <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-500">{roundLabel("single", r, rounds)}</h2>
-                  <div className="flex flex-col justify-around" style={{ height: firstCount * (CARD + GAP) }}>
-                    {ms.map(matchCard)}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+      {t.format === "single" && <BracketColumns t={t} matches={t.matches} card={matchCard} />}
+
+      {t.format === "double" && (
+        <div className="space-y-8">
+          <section>
+            <h2 className="mb-3 font-semibold">Tableau principal</h2>
+            <BracketColumns t={t} matches={t.matches.filter((m) => m.bracket === "W")} card={matchCard} />
+          </section>
+          {t.matches.some((m) => m.bracket === "L") && (
+            <section>
+              <h2 className="mb-1 font-semibold">Tableau des perdants</h2>
+              <p className="mb-3 text-xs text-gray-500">Une défaite dans le tableau principal envoie ici ; une seconde défaite élimine.</p>
+              <BracketColumns t={t} matches={t.matches.filter((m) => m.bracket === "L")} card={matchCard} />
+            </section>
+          )}
+          <section className="max-w-xs">
+            <h2 className="mb-3 font-semibold">Grande finale</h2>
+            {t.matches.filter((m) => m.bracket === "F").map(matchCard)}
+          </section>
         </div>
-      ) : (
+      )}
+
+      {t.format === "league" && (
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
           <section>
             <h2 className="mb-3 font-semibold">Classement</h2>
-            <div className="overflow-x-auto rounded-lg border border-line">
-              <table className="w-full text-sm">
-                <thead className="bg-raised text-[11px] uppercase tracking-wider text-gray-500">
-                  <tr>
-                    <th className="px-3 py-2 text-left">#</th>
-                    <th className="px-3 py-2 text-left">Équipe</th>
-                    <th className="px-2 py-2 text-right">J</th>
-                    <th className="px-2 py-2 text-right">V</th>
-                    <th className="px-2 py-2 text-right">N</th>
-                    <th className="px-2 py-2 text-right">D</th>
-                    <th className="px-2 py-2 text-right">Diff</th>
-                    <th className="px-3 py-2 text-right">Pts</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line tabular-nums">
-                  {standings(t).map((s, i) => (
-                    <tr key={s.id} className={s.ours ? "bg-accent/[0.05]" : ""}>
-                      <td className="px-3 py-2 text-gray-500">{i + 1}</td>
-                      <td className={`px-3 py-2 font-medium ${s.ours ? "text-accent" : ""}`}>{s.name}</td>
-                      <td className="px-2 py-2 text-right">{s.played}</td>
-                      <td className="px-2 py-2 text-right">{s.won}</td>
-                      <td className="px-2 py-2 text-right">{s.drawn}</td>
-                      <td className="px-2 py-2 text-right">{s.lost}</td>
-                      <td className="px-2 py-2 text-right">{s.scored - s.conceded > 0 ? `+${s.scored - s.conceded}` : s.scored - s.conceded}</td>
-                      <td className="px-3 py-2 text-right font-semibold">{s.points}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <StandingsTable rows={standings(t)} />
             <p className="mt-2 text-xs text-gray-500">3 points la victoire, 1 le nul. Départage à la différence, puis au score marqué.</p>
           </section>
           <section className="space-y-4">
@@ -184,7 +162,111 @@ export default function TournamentView({ id, token }: { id?: number; token?: str
           </section>
         </div>
       )}
+
+      {t.format === "groups" && (
+        <div className="space-y-8">
+          <div className="grid gap-6 lg:grid-cols-2">
+            {[...new Set(t.participants.map((p) => p.group ?? 0))]
+              .sort((a, b) => a - b)
+              .map((g) => (
+                <GroupCard key={g} t={t} group={g} qualified={qualifiedPerGroup} card={matchCard} />
+              ))}
+          </div>
+          <section>
+            <h2 className="mb-1 font-semibold">Phase finale</h2>
+            <p className="mb-3 text-xs text-gray-500">
+              {qualifiedPerGroup > 1 ? `Les ${qualifiedPerGroup} premiers` : "Le premier"} de chaque poule, en tableau croisé. Les affiches se remplissent quand une poule est terminée.
+            </p>
+            <BracketColumns t={t} matches={t.matches.filter((m) => m.bracket === "P")} card={matchCard} />
+          </section>
+        </div>
+      )}
     </Frame>
+  );
+}
+
+/** Un tableau à élimination : une colonne par tour, les matchs centrés sur ceux du tour précédent */
+function BracketColumns({ t, matches, card }: { t: Tournament; matches: TMatch[]; card: (m: TMatch) => React.ReactNode }) {
+  const rounds = [...new Set(matches.map((m) => m.round))].sort((a, b) => a - b);
+  const tallest = Math.max(1, ...rounds.map((r) => matches.filter((m) => m.round === r).length));
+  return (
+    <div className="overflow-x-auto pb-2">
+      <div className="flex min-w-max gap-6">
+        {rounds.map((r) => {
+          const ms = matches.filter((m) => m.round === r).sort((a, b) => a.index - b.index);
+          return (
+            <div key={r} className="w-64">
+              <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-500">{matchLabel(t, ms[0])}</h3>
+              <div className="flex flex-col justify-around" style={{ height: tallest * (CARD + GAP) }}>
+                {ms.map(card)}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function StandingsTable({ rows, qualified = 0 }: { rows: Standing[]; qualified?: number }) {
+  return (
+    <div className="overflow-x-auto rounded-lg border border-line">
+      <table className="w-full text-sm">
+        <thead className="bg-raised text-[11px] uppercase tracking-wider text-gray-500">
+          <tr>
+            <th className="px-3 py-2 text-left">#</th>
+            <th className="px-3 py-2 text-left">Équipe</th>
+            <th className="px-2 py-2 text-right">J</th>
+            <th className="px-2 py-2 text-right">V</th>
+            <th className="px-2 py-2 text-right">N</th>
+            <th className="px-2 py-2 text-right">D</th>
+            <th className="px-2 py-2 text-right">Diff</th>
+            <th className="px-3 py-2 text-right">Pts</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line tabular-nums">
+          {rows.map((s, i) => (
+            <tr key={s.id} className={s.ours ? "bg-accent/[0.05]" : ""}>
+              <td className={`px-3 py-2 ${i < qualified ? "font-semibold text-[#4f9e72]" : "text-gray-500"}`}>{i + 1}</td>
+              <td className={`px-3 py-2 font-medium ${s.ours ? "text-accent" : ""}`}>{s.name}</td>
+              <td className="px-2 py-2 text-right">{s.played}</td>
+              <td className="px-2 py-2 text-right">{s.won}</td>
+              <td className="px-2 py-2 text-right">{s.drawn}</td>
+              <td className="px-2 py-2 text-right">{s.lost}</td>
+              <td className="px-2 py-2 text-right">{s.scored - s.conceded > 0 ? `+${s.scored - s.conceded}` : s.scored - s.conceded}</td>
+              <td className="px-3 py-2 text-right font-semibold">{s.points}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** Une poule : son classement (qualifiés en vert) et ses matchs par journée */
+function GroupCard({ t, group, qualified, card }: { t: Tournament; group: number; qualified: number; card: (m: TMatch) => React.ReactNode }) {
+  const matches = t.matches.filter((m) => m.bracket === "G" && m.group === group);
+  const days = [...new Set(matches.map((m) => m.round))].sort((a, b) => a - b);
+  const left = matches.filter((m) => m.sa === null || m.sb === null).length;
+  return (
+    <section className="card space-y-3 p-4">
+      <div className="flex items-baseline gap-2">
+        <h2 className="flex-1 font-semibold">Poule {GROUP_NAMES[group]}</h2>
+        <span className="text-xs text-gray-500">{left ? `${left} match${left > 1 ? "s" : ""} à jouer` : "Terminée"}</span>
+      </div>
+      <StandingsTable rows={groupStandings(t, group)} qualified={left ? 0 : qualified} />
+      <details>
+        <summary className="cursor-pointer text-sm text-gray-400 hover:text-white">Matchs de la poule</summary>
+        <div className="mt-3 space-y-3">
+          {days.map((d) => (
+            <div key={d}>
+              <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">Journée {d + 1}</h3>
+              <div className="grid gap-2 sm:grid-cols-2">{matches.filter((m) => m.round === d).map(card)}</div>
+            </div>
+          ))}
+        </div>
+      </details>
+    </section>
   );
 }
 
@@ -293,13 +375,13 @@ function MatchCard({
     }
   }
 
-  const row = (pid: string | null, value: string, set: (v: string) => void, label: string) => {
+  const row = (pid: string | null, src: Src | null | undefined, value: string, set: (v: string) => void, label: string) => {
     const p = nameOf(pid);
     const lost = winner && pid && winner !== pid;
     return (
       <div className="flex items-center gap-2 px-3 py-1.5">
         <span className={`min-w-0 flex-1 truncate text-sm ${!p ? "italic text-gray-600" : lost ? "text-gray-500" : "font-medium"} ${p?.ours ? "text-accent" : ""}`}>
-          {p?.name ?? (m.bye ? "Exempté" : "À déterminer")}
+          {p?.name ?? (m.bye ? "Exempté" : placeholder(src))}
         </span>
         {ready && !editable && <span className="w-8 text-center text-sm font-semibold tabular-nums">{value === "" ? "-" : value}</span>}
         {ready && editable && (
@@ -318,10 +400,10 @@ function MatchCard({
   };
 
   return (
-    <div className={`rounded-lg border bg-surface ${winner && nameOf(winner)?.ours ? "border-accent/40" : "border-line"}`} style={t.format === "single" ? { minHeight: CARD } : undefined}>
+    <div className={`rounded-lg border bg-surface ${winner && nameOf(winner)?.ours ? "border-accent/40" : "border-line"}`} style={t.format !== "league" && m.bracket !== "G" ? { minHeight: CARD } : undefined}>
       <div className="divide-y divide-line">
-        {row(m.a, sa, setSa, nameOf(m.a)?.name ?? "équipe 1")}
-        {row(m.b, sb, setSb, nameOf(m.b)?.name ?? "équipe 2")}
+        {row(m.a, m.srcA, sa, setSa, nameOf(m.a)?.name ?? "équipe 1")}
+        {row(m.b, m.srcB, sb, setSb, nameOf(m.b)?.name ?? "équipe 2")}
       </div>
       {canSchedule && ready && (
         <div className="border-t border-line px-3 py-1.5 text-xs">
@@ -356,4 +438,10 @@ function MatchCard({
       )}
     </div>
   );
+}
+
+/** Texte d'une place encore vide : « 1er poule A », sinon « À déterminer » */
+function placeholder(src: Src | null | undefined) {
+  if (src && "group" in src) return `${src.rank + 1}${src.rank ? "e" : "er"} poule ${GROUP_NAMES[src.group]}`;
+  return "À déterminer";
 }

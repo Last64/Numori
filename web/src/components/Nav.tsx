@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, ChartColumn, Crosshair, KeyRound, LayoutGrid, LifeBuoy, LogOut, Menu, Search, Trophy, Users, X } from "lucide-react";
+import { CalendarDays, ChartColumn, Crosshair, KeyRound, LayoutGrid, LifeBuoy, LogOut, Menu, Search, Swords, Trophy, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -13,6 +13,7 @@ const LINKS = [
   { href: "/dispos", label: "Dispos", icon: LayoutGrid },
   { href: "/stats", label: "Stats", icon: ChartColumn },
   { href: "/strats", label: "Strats", icon: Crosshair },
+  { href: "/adversaires", label: "Adversaires", icon: Swords },
   { href: "/tournois", label: "Tournois", icon: Trophy },
   { href: "/equipes", label: "Équipes", icon: Users },
 ];

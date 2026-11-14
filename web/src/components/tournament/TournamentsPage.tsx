@@ -37,7 +37,7 @@ export default function TournamentsPage() {
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 p-4 sm:p-6">
         <div>
           <h1 className="font-display text-2xl font-semibold">Tournois</h1>
-          <p className="text-sm text-gray-400">Organise un tournoi interne ou suis un tournoi externe : tableau ou championnat, scores, et les matchs de ton équipe au planning.</p>
+          <p className="text-sm text-gray-400">Organise un tournoi interne ou suis un tournoi externe : élimination directe ou double, championnat, poules puis phase finale. Les scores font avancer le tableau, et les matchs de ton équipe vont au planning.</p>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
@@ -98,11 +98,16 @@ function NewTournament({ teams }: { teams: TeamWithPlayers[] }) {
   const [others, setOthers] = useState("");
   const [seeding, setSeeding] = useState<"list" | "random">("list");
   const [startsOn, setStartsOn] = useState("");
+  const [groups, setGroups] = useState(2);
+  const [qualified, setQualified] = useState(2);
   const [saving, setSaving] = useState(false);
 
   const gameTeams = teams.filter((t) => gameOfTeam(t.game).id === game);
   const names = others.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
   const count = names.length + (teamId ? 1 : 0);
+  const bracket = format === "single" || format === "double";
+  const perGroup = Math.floor(count / groups);
+  const groupsOk = format !== "groups" || (count >= groups * 2 && qualified <= perGroup);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -110,7 +115,7 @@ function NewTournament({ teams }: { teams: TeamWithPlayers[] }) {
     try {
       const t = await api<Tournament>("/api/tournaments", {
         method: "POST",
-        json: { name, game, format, best_of: bestOf, team_id: teamId || null, participants: names, seeding, starts_on: startsOn || null },
+        json: { name, game, format, best_of: bestOf, team_id: teamId || null, participants: names, seeding, starts_on: startsOn || null, groups, qualified },
       });
       toast(`${t.name} créé`);
       router.push(`/tournois/${t.id}`);
@@ -159,7 +164,7 @@ function NewTournament({ teams }: { teams: TeamWithPlayers[] }) {
       </div>
       <fieldset>
         <legend className="label">Format</legend>
-        <div className="grid gap-2">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
           {(Object.keys(FORMAT_INFO) as TournamentFormat[]).map((f) => (
             <button
               key={f}
@@ -209,12 +214,47 @@ function NewTournament({ teams }: { teams: TeamWithPlayers[] }) {
         <div className="mt-1 flex items-center justify-between text-xs text-gray-500">
           <span>
             {count} équipe{count > 1 ? "s" : ""}
-            {format === "single" && count > 2 && (count & (count - 1)) !== 0 ? `, ${byes(count)} exemptée${byes(count) > 1 ? "s" : ""} du premier tour` : ""}
+            {bracket && count > 2 && (count & (count - 1)) !== 0 ? `, ${byes(count)} exemptée${byes(count) > 1 ? "s" : ""} du premier tour` : ""}
           </span>
           <span>max {MAX_PARTICIPANTS}</span>
         </div>
       </div>
-      {format === "single" && (
+      {format === "groups" && (
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="label" htmlFor="tn-groups">
+              Poules
+            </label>
+            <select id="tn-groups" className="input" value={groups} onChange={(e) => setGroups(Number(e.target.value))}>
+              {[2, 3, 4, 5, 6, 7, 8].map((n) => (
+                <option key={n} value={n}>
+                  {n} poules
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="label" htmlFor="tn-qualified">
+              Qualifiés par poule
+            </label>
+            <select id="tn-qualified" className="input" value={qualified} onChange={(e) => setQualified(Number(e.target.value))}>
+              {[1, 2, 3, 4].map((n) => (
+                <option key={n} value={n}>
+                  {n === 1 ? "Le premier" : `Les ${n} premiers`}
+                </option>
+              ))}
+            </select>
+          </div>
+          <p className={`col-span-2 text-xs ${groupsOk ? "text-gray-500" : "text-amber-300"}`}>
+            {count < groups * 2
+              ? `Il faut au moins ${groups * 2} équipes pour ${groups} poules.`
+              : qualified > perGroup
+                ? `Une poule n'a que ${perGroup} équipes : ${perGroup} qualifiés au plus.`
+                : `Poules de ${perGroup}${count % groups ? ` ou ${perGroup + 1}` : ""} équipes, réparties en serpentin selon l'ordre de la liste. ${groups * qualified} équipes en phase finale.`}
+          </p>
+        </div>
+      )}
+      {format !== "league" && (
         <fieldset>
           <legend className="label">Têtes de série</legend>
           <div className="flex gap-4 text-sm">
@@ -231,7 +271,7 @@ function NewTournament({ teams }: { teams: TeamWithPlayers[] }) {
           </div>
         </fieldset>
       )}
-      <button className="btn-primary w-full" disabled={saving || !name.trim() || count < 2}>
+      <button className="btn-primary w-full" disabled={saving || !name.trim() || count < 2 || !groupsOk}>
         {saving ? "Création…" : "Créer le tournoi"}
       </button>
     </form>
