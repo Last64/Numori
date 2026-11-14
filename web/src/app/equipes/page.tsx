@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Link2, Plus, Trash2, UserPlus, Users, X } from "lucide-react";
+import { Check, Copy, CopyPlus, Link2, Plus, Trash2, UserPlus, Users, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useId, useState } from "react";
 import { GameBadge } from "@/components/GameSelect";
@@ -52,7 +52,9 @@ function TeamsPage() {
   const creating = params.get("nouvelle") === "1" || (teams !== null && teams.length === 0);
   const selectedId = Number(params.get("equipe")) || teams?.[0]?.id;
   const selected = teams?.find((t) => t.id === selectedId) ?? teams?.[0];
-  const open = (id: number | "new") => router.replace(id === "new" ? `${pathname}?nouvelle=1` : `${pathname}?equipe=${id}`, { scroll: false });
+  const duplicateOf = teams?.find((t) => t.id === Number(params.get("depuis")));
+  const justCreated = params.get("creee") === "1";
+  const open = (id: number | "new", extra = "") => router.replace(id === "new" ? `${pathname}?nouvelle=1${extra}` : `${pathname}?equipe=${id}${extra}`, { scroll: false });
 
   async function run(fn: () => Promise<unknown>) {
     setError(null);
@@ -119,16 +121,21 @@ function TeamsPage() {
             {error && <p className="mb-4 rounded-md bg-red-500/10 px-3 py-2 text-sm text-red-400">{error}</p>}
             {creating ? (
               <NewTeam
-                key={teams ? "ready" : "loading"}
+                key={teams ? `ready-${duplicateOf?.id ?? 0}` : "loading"}
                 used={teams?.map((t) => t.color.toLowerCase()) ?? []}
-                onCancel={teams?.length ? () => open(selected?.id ?? teams[0].id) : undefined}
+                from={duplicateOf}
+                onCancel={teams?.length ? () => open(duplicateOf?.id ?? selected?.id ?? teams[0].id) : undefined}
                 onCreated={async (id) => {
                   await load();
-                  open(id);
+                  open(id, "&creee=1");
                 }}
               />
+            ) : justCreated && selected ? (
+              <TeamReady key={selected.id} team={selected} run={run} onDone={() => open(selected.id)} />
             ) : (
-              selected && <TeamDetail key={selected.id} team={selected} run={run} onDeleted={() => router.replace(pathname)} />
+              selected && (
+                <TeamDetail key={selected.id} team={selected} run={run} onDeleted={() => router.replace(pathname)} onDuplicate={() => open("new", `&depuis=${selected.id}`)} />
+              )
             )}
           </div>
         </div>
@@ -137,25 +144,54 @@ function TeamsPage() {
   );
 }
 
-/** Création guidée : nom, jeu, couleur, puis le roster d'un coup (un joueur par ligne) */
-function NewTeam({ used, onCancel, onCreated }: { used: string[]; onCancel?: () => void; onCreated: (id: number) => void }) {
+type RosterRow = { key: number; name: string; role: string; is_sub: boolean; discord_id: string; riot_id: string };
+let rowKey = 0;
+const emptyRow = (is_sub = false): RosterRow => ({ key: ++rowKey, name: "", role: "", is_sub, discord_id: "", riot_id: "" });
+const MAX_PLAYERS = 20;
+
+/** Création guidée : nom, jeu, couleur et roster en lignes, envoyés en une seule fois. `from` : équipe à dupliquer */
+function NewTeam({ used, from, onCancel, onCreated }: { used: string[]; from?: TeamWithPlayers; onCancel?: () => void; onCreated: (id: number) => void }) {
   const toast = useToast();
-  const [name, setName] = useState("");
-  const [gameId, setGameId] = useState(PLAYABLE[0].id);
+  const [name, setName] = useState(from ? `${from.name} (copie)` : "");
+  const [gameId, setGameId] = useState(from ? gameOfTeam(from.game).id : PLAYABLE[0].id);
   // une couleur qu'aucune équipe n'a encore, pour les distinguer sur le planning
   const [color, setColor] = useState(() => COLORS.find((c) => !used.includes(c)) ?? COLORS[used.length % COLORS.length]);
-  const [roster, setRoster] = useState("");
+  const [rows, setRows] = useState<RosterRow[]>(() =>
+    from?.players.length
+      ? [...from.players]
+          .sort((a, b) => a.is_sub - b.is_sub)
+          .map((p) => ({ key: ++rowKey, name: p.name, role: p.role ?? "", is_sub: !!p.is_sub, discord_id: p.discord_id ?? "", riot_id: p.riot_id ?? "" }))
+      : Array.from({ length: rosterTarget(PLAYABLE[0].name) ?? 5 }, () => emptyRow()),
+  );
+  const [paste, setPaste] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const game = getGame(gameId);
-  const lines = parseRoster(roster, game.roles);
+  const filled = rows.filter((r) => r.name.trim());
+  const names = filled.map((r) => r.name.trim().toLowerCase());
+  const duplicate = names.find((n, i) => names.indexOf(n) !== i);
+
+  const update = (key: number, patch: Partial<RosterRow>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
+
+  function pickGame(id: string) {
+    setGameId(id);
+    // tant que le roster est vide, le nombre de lignes suit le jeu
+    if (!rows.some((r) => r.name.trim())) setRows(Array.from({ length: rosterTarget(getGame(id).name) ?? 5 }, () => emptyRow()));
+  }
+
+  function importPaste() {
+    const parsed = parseRoster(paste ?? "", game.roles).filter((p) => !names.includes(p.name.toLowerCase()));
+    const next = [...filled, ...parsed.map((p) => ({ key: ++rowKey, ...p }))].slice(0, MAX_PLAYERS);
+    setRows(next.length ? next : [emptyRow()]);
+    setPaste(null);
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
     try {
-      const team = await api<TeamWithPlayers>("/api/teams", { method: "POST", json: { name, game: game.name, color } });
-      for (const p of lines) await api(`/api/teams/${team.id}/players`, { method: "POST", json: p });
-      toast(`${team.name} créée${lines.length ? ` avec ${lines.length} joueur${lines.length > 1 ? "s" : ""}` : ""}`);
+      const players = filled.map((r) => ({ name: r.name.trim(), role: r.role.trim(), is_sub: r.is_sub, discord_id: r.discord_id, riot_id: r.riot_id }));
+      const team = await api<TeamWithPlayers>("/api/teams", { method: "POST", json: { name, game: game.name, color, players } });
+      toast(`${team.name} créée${players.length ? ` avec ${players.length} joueur${players.length > 1 ? "s" : ""}` : ""}`);
       onCreated(team.id);
     } catch (err) {
       toast((err as Error).message, "error");
@@ -166,8 +202,10 @@ function NewTeam({ used, onCancel, onCreated }: { used: string[]; onCancel?: () 
   return (
     <form onSubmit={submit} className="card max-w-3xl space-y-6 p-5">
       <div>
-        <h2 className="text-lg font-semibold">Nouvelle équipe</h2>
-        <p className="text-sm text-gray-400">Le jeu choisit les rôles proposés, les maps et les stats suivies.</p>
+        <h2 className="text-lg font-semibold">{from ? `Dupliquer ${from.name}` : "Nouvelle équipe"}</h2>
+        <p className="text-sm text-gray-400">
+          {from ? "Même jeu et même roster de départ. Le planning n'est pas copié." : "Le jeu choisit les rôles proposés, les maps et les stats suivies."}
+        </p>
       </div>
 
       <div>
@@ -185,7 +223,7 @@ function NewTeam({ used, onCancel, onCreated }: { used: string[]; onCancel?: () 
               key={g.id}
               type="button"
               aria-pressed={gameId === g.id}
-              onClick={() => setGameId(g.id)}
+              onClick={() => pickGame(g.id)}
               className={`flex items-center gap-2 rounded-lg border p-3 text-left text-sm transition ${gameId === g.id ? "border-line-strong bg-raised" : "border-line hover:border-line-strong"}`}
               style={gameId === g.id ? { borderColor: g.color } : undefined}
             >
@@ -201,29 +239,80 @@ function NewTeam({ used, onCancel, onCreated }: { used: string[]; onCancel?: () 
         <ColorPicker value={color} onChange={setColor} />
       </fieldset>
 
-      <div>
-        <label className="label" htmlFor="team-roster">
-          Joueurs (optionnel)
-        </label>
-        <textarea
-          id="team-roster"
-          className="input min-h-28 font-mono text-sm"
-          value={roster}
-          onChange={(e) => setRoster(e.target.value)}
-          placeholder={`Un joueur par ligne : pseudo, rôle\nKairo, ${game.roles[0]}\nSora, ${game.roles[1] ?? game.roles[0]}\nIlan, remplaçant`}
-        />
-        {lines.length > 0 && (
-          <ul className="mt-2 flex flex-wrap gap-1.5 text-xs">
-            {lines.map((p) => (
-              <li key={p.name} className="rounded-md border border-line px-2 py-1">
-                {p.name}
-                {p.role && <span className="text-gray-500"> · {p.role}</span>}
-                {p.is_sub && <span className="text-violet"> · remplaçant</span>}
-              </li>
-            ))}
-          </ul>
+      <fieldset>
+        <div className="flex items-baseline gap-2">
+          <legend className="label flex-1">Joueurs (optionnel)</legend>
+          <button type="button" className="text-xs text-accent hover:underline" onClick={() => setPaste(paste === null ? "" : null)}>
+            {paste === null ? "Coller une liste" : "Fermer"}
+          </button>
+        </div>
+        {paste !== null && (
+          <div className="mb-3 rounded-md border border-line bg-sunken p-3">
+            <textarea
+              className="input min-h-24 font-mono text-sm"
+              value={paste}
+              onChange={(e) => setPaste(e.target.value)}
+              aria-label="Liste de joueurs"
+              autoFocus
+              placeholder={`Un joueur par ligne : pseudo, rôle\nKairo, ${game.roles[0]}\nSora, ${game.roles[1] ?? game.roles[0]}\nIlan, remplaçant`}
+            />
+            <div className="mt-2 flex justify-end">
+              <button type="button" className="btn-ghost py-1.5" onClick={importPaste} disabled={!parseRoster(paste, game.roles).length}>
+                Ajouter ces joueurs
+              </button>
+            </div>
+          </div>
         )}
-      </div>
+        <ul className="space-y-2">
+          {rows.map((r, i) => {
+            const known = !r.role || game.roles.includes(r.role);
+            return (
+              <li key={r.key} className="flex items-center gap-2">
+                <input
+                  className="input min-w-0 flex-1"
+                  value={r.name}
+                  onChange={(e) => update(r.key, { name: e.target.value })}
+                  placeholder={`Joueur ${i + 1}`}
+                  aria-label={`Pseudo du joueur ${i + 1}`}
+                  maxLength={40}
+                />
+                <select className="input w-36 shrink-0 sm:w-44" value={r.role} onChange={(e) => update(r.key, { role: e.target.value })} aria-label={`Rôle du joueur ${i + 1}`}>
+                  <option value="">Rôle</option>
+                  {!known && <option value={r.role}>{r.role}</option>}
+                  {game.roles.map((role) => (
+                    <option key={role} value={role}>
+                      {role}
+                    </option>
+                  ))}
+                </select>
+                <label className="flex shrink-0 items-center gap-1.5 text-xs text-gray-400">
+                  <input type="checkbox" checked={r.is_sub} onChange={(e) => update(r.key, { is_sub: e.target.checked })} className="accent-[#5b6ee1]" />
+                  <span className="hidden sm:inline">Remplaçant</span>
+                  <span className="sm:hidden">Remp.</span>
+                </label>
+                <button
+                  type="button"
+                  className="shrink-0 rounded-md p-1.5 text-gray-500 hover:bg-raised hover:text-red-400"
+                  aria-label={`Retirer la ligne ${i + 1}`}
+                  onClick={() => setRows((rs) => (rs.length > 1 ? rs.filter((x) => x.key !== r.key) : [emptyRow()]))}
+                >
+                  <X className="h-4 w-4" aria-hidden />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-2 flex items-center gap-3">
+          <button type="button" className="btn-ghost py-1.5" onClick={() => setRows((rs) => [...rs, emptyRow(rs.filter((r) => !r.is_sub).length >= (rosterTarget(game.name) ?? Infinity))])} disabled={rows.length >= MAX_PLAYERS}>
+            <UserPlus className="h-4 w-4" aria-hidden /> Joueur
+          </button>
+          <span className="text-xs text-muted">
+            {filled.filter((r) => !r.is_sub).length} titulaire{filled.filter((r) => !r.is_sub).length > 1 ? "s" : ""}, {filled.filter((r) => r.is_sub).length} remplaçant
+            {filled.filter((r) => r.is_sub).length > 1 ? "s" : ""}
+          </span>
+        </div>
+        {duplicate && <p className="mt-2 text-xs text-red-400">Deux joueurs ont le même pseudo.</p>}
+      </fieldset>
 
       <div className="flex gap-2 border-t border-line pt-4">
         {onCancel && (
@@ -231,7 +320,7 @@ function NewTeam({ used, onCancel, onCreated }: { used: string[]; onCancel?: () 
             Annuler
           </button>
         )}
-        <button className="btn-primary ml-auto" disabled={saving || !name.trim()}>
+        <button className="btn-primary ml-auto" disabled={saving || !name.trim() || !!duplicate}>
           {saving ? "Création…" : "Créer l'équipe"}
         </button>
       </div>
@@ -246,12 +335,89 @@ function parseRoster(text: string, roles: readonly string[]) {
     .split(/\r?\n/)
     .map((l) => l.split(/[,;\t]/).map((x) => x.trim()))
     .filter(([n]) => n && !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase()))
-    .slice(0, 20)
+    .slice(0, MAX_PLAYERS)
     .map(([n, ...rest]) => {
       const isSub = rest.some((r) => /^(remplaçant|remplacant|sub)$/i.test(r));
       const role = rest.find((r) => r && !/^(remplaçant|remplacant|sub)$/i.test(r)) ?? "";
       return { name: n.slice(0, 40), role: roles.find((x) => x.toLowerCase() === role.toLowerCase()) ?? role.slice(0, 30), is_sub: isSub, discord_id: "", riot_id: "" };
     });
+}
+
+/** Un seul message avec le lien perso de chaque joueur, à coller dans le Discord de l'équipe */
+async function copyPlayersMessage(teamId: number) {
+  const { team, links } = await api<{ team: string; links: { name: string; is_sub: boolean; url: string }[] }>(`/api/teams/${teamId}/links`);
+  if (!links.length) throw new Error("Ajoute d'abord des joueurs au roster");
+  const text = [
+    `Planning de ${team} sur Numori`,
+    "Chacun a son lien perso : il sert à répondre aux convocations et à remplir tes dispos de la semaine. Pas de compte à créer, le lien est valable 90 jours. Ne le partage pas.",
+    "",
+    ...links.map((l) => `${l.name}${l.is_sub ? " (remplaçant)" : ""} : ${l.url}`),
+  ].join("\n");
+  await navigator.clipboard.writeText(text);
+  return links.length;
+}
+
+/** Juste après la création : le salon des rappels et le message pour les joueurs, puis l'équipe */
+function TeamReady({ team, run, onDone }: { team: TeamWithPlayers; run: (fn: () => Promise<unknown>) => Promise<boolean>; onDone: () => void }) {
+  const toast = useToast();
+  const [channel, setChannel] = useState(team.discord_channel_id ?? "");
+  const [copied, setCopied] = useState(false);
+  return (
+    <section className="card max-w-3xl space-y-5 p-5">
+      <div>
+        <h2 className="text-lg font-semibold">{team.name} est créée</h2>
+        <p className="text-sm text-gray-400">Deux choses à régler pour que les joueurs soient prévenus. Tu pourras y revenir plus tard depuis la fiche de l&apos;équipe.</p>
+      </div>
+
+      <div className="rounded-md border border-line p-4">
+        <h3 className="font-medium">1. Le salon des rappels</h3>
+        <p className="mb-3 text-sm text-gray-400">Avant chaque événement, le bot y pinge les joueurs convoqués.</p>
+        <ChannelPicker value={channel} onChange={setChannel} />
+        {channel !== (team.discord_channel_id ?? "") && (
+          <div className="mt-3 flex justify-end">
+            <button
+              className="btn-primary"
+              onClick={async () => {
+                if (await run(() => api(`/api/teams/${team.id}`, { method: "PATCH", json: { discord_channel_id: channel } }))) toast("Salon enregistré");
+              }}
+            >
+              Enregistrer le salon
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="rounded-md border border-line p-4">
+        <h3 className="font-medium">2. Le message pour les joueurs</h3>
+        <p className="mb-3 text-sm text-gray-400">
+          {team.players.length
+            ? `Un message avec le lien perso des ${team.players.length} joueurs, à coller dans le Discord de l'équipe.`
+            : "Ajoute des joueurs au roster pour pouvoir leur envoyer leur lien."}
+        </p>
+        <button
+          className="btn-ghost"
+          disabled={!team.players.length}
+          onClick={async () => {
+            try {
+              const n = await copyPlayersMessage(team.id);
+              setCopied(true);
+              toast(`Message copié avec ${n} lien${n > 1 ? "s" : ""}`);
+            } catch (err) {
+              toast((err as Error).message, "error");
+            }
+          }}
+        >
+          {copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />} Copier le message pour les joueurs
+        </button>
+      </div>
+
+      <div className="flex justify-end border-t border-line pt-4">
+        <button className="btn-primary" onClick={onDone}>
+          Voir l&apos;équipe
+        </button>
+      </div>
+    </section>
+  );
 }
 
 function ColorPicker({ value, onChange }: { value: string; onChange: (c: string) => void }) {
@@ -294,7 +460,17 @@ function Section({ title, text, children, aside }: { title: string; text?: strin
   );
 }
 
-function TeamDetail({ team, run, onDeleted }: { team: TeamWithPlayers; run: (fn: () => Promise<unknown>) => Promise<boolean>; onDeleted: () => void }) {
+function TeamDetail({
+  team,
+  run,
+  onDeleted,
+  onDuplicate,
+}: {
+  team: TeamWithPlayers;
+  run: (fn: () => Promise<unknown>) => Promise<boolean>;
+  onDeleted: () => void;
+  onDuplicate: () => void;
+}) {
   const toast = useToast();
   const [name, setName] = useState(team.name);
   const [game, setGame] = useState(team.game ?? "");
@@ -329,17 +505,38 @@ function TeamDetail({ team, run, onDeleted }: { team: TeamWithPlayers; run: (fn:
         <a href="/dispos" className="btn-ghost py-1.5">
           Dispos
         </a>
+        <button className="btn-ghost py-1.5" onClick={onDuplicate} title="Même jeu et même roster de départ">
+          <CopyPlus className="h-4 w-4" aria-hidden /> Dupliquer
+        </button>
       </header>
 
       <Section
         title="Roster"
         text={`${starters.length}${target ? ` sur ${target}` : ""} titulaires, ${subs.length} remplaçant${subs.length > 1 ? "s" : ""}. Le lien de chaque joueur lui permet de donner ses dispos sans compte.`}
         aside={
-          target && starters.length < target ? (
-            <span className="rounded-md bg-amber-400/10 px-2 py-1 text-xs font-medium text-amber-300">
-              Il manque {target - starters.length} titulaire{target - starters.length > 1 ? "s" : ""}
-            </span>
-          ) : null
+          <div className="flex flex-wrap items-center gap-2">
+            {target && starters.length < target ? (
+              <span className="rounded-md bg-amber-400/10 px-2 py-1 text-xs font-medium text-amber-300">
+                Il manque {target - starters.length} titulaire{target - starters.length > 1 ? "s" : ""}
+              </span>
+            ) : null}
+            {team.players.length > 0 && (
+              <button
+                className="btn-ghost py-1.5 text-xs"
+                title="Un message avec le lien perso de chaque joueur, à coller dans le Discord de l'équipe"
+                onClick={async () => {
+                  try {
+                    const n = await copyPlayersMessage(team.id);
+                    toast(`Message copié avec ${n} lien${n > 1 ? "s" : ""}`);
+                  } catch (err) {
+                    toast((err as Error).message, "error");
+                  }
+                }}
+              >
+                <Copy className="h-3.5 w-3.5" aria-hidden /> Message pour les joueurs
+              </button>
+            )}
+          </div>
         }
       >
         {team.players.length === 0 ? (

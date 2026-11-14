@@ -24,8 +24,24 @@ const team = await (await req("/api/teams", { method: "POST", cookie: O, json: {
 for (const name of ["Un", "Deux"]) await req(`/api/teams/${team.id}/players`, { method: "POST", cookie: O, json: { name } });
 const players = (await (await req(`/api/teams/${team.id}`, { cookie: O })).json()).players;
 
+// création d'équipe avec son roster en une fois
+const stranger0 = () => {
+  const w = Number(db.prepare("INSERT INTO workspaces (name) VALUES ('Club voisin')").run().lastInsertRowid);
+  return session(Number(db.prepare("INSERT INTO users (workspace_id, email, name, role) VALUES (?, ?, 'Y', 'owner')").run(w, `y-${w}@tests.fr`).lastInsertRowid));
+};
+let r = await req("/api/teams", { method: "POST", cookie: O, json: { name: "Bravo", game: "Valorant", players: [{ name: "Kairo", role: "Duelist" }, { name: "Ilan", is_sub: true, discord_id: "123456789012345678" }] } });
+const bravo = await r.json();
+ok(r.status === 201 && bravo.players.length === 2 && bravo.players.some((p) => p.name === "Ilan" && p.is_sub === 1 && p.discord_id === "123456789012345678"), "team created with its roster in one request");
+r = await req("/api/teams", { method: "POST", cookie: O, json: { name: "Charlie", players: [{ name: "Kairo" }, { name: "kairo" }] } });
+ok(r.status === 400 && !db.prepare("SELECT 1 FROM teams WHERE name = 'Charlie'").get(), "duplicate player names: nothing created");
+ok((await req("/api/teams", { method: "POST", cookie: O, json: { name: "Delta", players: [{ role: "x" }] } })).status === 400, "player without a name refused");
+const links = await (await req(`/api/teams/${bravo.id}/links`, { cookie: O })).json();
+ok(links.links.length === 2 && links.links[0].name === "Kairo" && links.links.every((l) => l.url.includes("/mes-dispos?t=")), "all player links of a team, starters first");
+ok((await req(`/api/teams/${bravo.id}/links`, { cookie: stranger0() })).status === 404, "another club cannot read the links");
+await req(`/api/teams/${bravo.id}`, { method: "DELETE", cookie: O });
+
 // semaine type
-let r = await req("/api/templates", { method: "POST", cookie: O, json: { team_id: team.id, type: "TRAINING", title: "Aim", day: 1, start: "20:00", minutes: 120 } });
+r =await req("/api/templates", { method: "POST", cookie: O, json: { team_id: team.id, type: "TRAINING", title: "Aim", day: 1, start: "20:00", minutes: 120 } });
 ok(r.status === 201, "add a week template slot");
 ok((await req("/api/templates", { method: "POST", cookie: O, json: { team_id: team.id, type: "TRAINING", title: "x", day: 9, start: "25:00", minutes: 5 } })).status === 400, "invalid slot refused");
 let list = await (await req("/api/templates", { cookie: O })).json();
