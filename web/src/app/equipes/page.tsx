@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { managerWorkspace } from "@/lib/auth";
 import { listTeams } from "@/lib/queries";
 import TeamsClient from "./TeamsClient";
+import { plain } from "@/lib/plain";
 
 export default function Page() {
   return (
@@ -16,5 +17,5 @@ export default function Page() {
 async function Teams() {
   await connection();
   const ws = await managerWorkspace();
-  return <TeamsClient initial={ws ? listTeams(ws) : null} />;
+  return <TeamsClient initial={ws ? plain(listTeams(ws)) : null} />;
 }

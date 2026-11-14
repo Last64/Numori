@@ -6,6 +6,7 @@ import Planning from "@/components/Planning";
 import { managerWorkspace } from "@/lib/auth";
 import { onboardingProgress } from "@/lib/onboarding";
 import { ONBOARDING_HIDDEN_COOKIE } from "@/lib/onboardingCookie";
+import { plain } from "@/lib/plain";
 
 export const metadata: Metadata = { title: "Planning · Numori", robots: { index: false, follow: false } };
 
@@ -15,7 +16,7 @@ async function DynamicPlanning() {
   await connection();
   const ws = await managerWorkspace();
   const hidden = (await cookies()).get(ONBOARDING_HIDDEN_COOKIE)?.value === "1";
-  return <Planning onboarding={ws && !hidden ? onboardingProgress(ws) : null} />;
+  return <Planning onboarding={ws && !hidden ? plain(onboardingProgress(ws)) : null} />;
 }
 
 export default function Page() {

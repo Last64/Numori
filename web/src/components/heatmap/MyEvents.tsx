@@ -5,19 +5,9 @@ import { AvailabilityIcon, EventTypeIcon } from "@/components/icons";
 import { useToast } from "@/components/Toast";
 import { AVAILABILITY, type AvailabilityStatus, type EventType } from "@/lib/constants";
 import { AVAILABILITY_INFO } from "@/lib/labels";
+import type { PlayerEvent } from "@/lib/playerPage";
 
-type MyEvent = {
-  id: number;
-  type: EventType;
-  title: string;
-  start_at: string;
-  end_at: string;
-  opponent: string | null;
-  location: string | null;
-  mine: AvailabilityStatus | null;
-  present: number;
-  convened: boolean;
-};
+type MyEvent = Omit<PlayerEvent, "type" | "mine"> & { type: EventType; mine: AvailabilityStatus | null };
 
 const when = (e: MyEvent) => {
   const s = new Date(e.start_at);
@@ -27,9 +17,9 @@ const when = (e: MyEvent) => {
 };
 
 /** Les 3 prochaines semaines de l'équipe : le joueur répond présent, peut-être, absent ou remplaçant */
-export default function MyEvents({ token }: { token: string }) {
+export default function MyEvents({ token, initial }: { token: string; initial: MyEvent[] | null }) {
   const toast = useToast();
-  const [events, setEvents] = useState<MyEvent[] | null>(null);
+  const [events, setEvents] = useState<MyEvent[] | null>(initial);
 
   const load = useCallback(
     () =>
@@ -39,8 +29,9 @@ export default function MyEvents({ token }: { token: string }) {
     [token],
   );
   useEffect(() => {
+    if (initial) return;
     load().catch(() => setEvents([]));
-  }, [load]);
+  }, [load, initial]);
 
   async function answer(e: MyEvent, status: AvailabilityStatus) {
     setEvents((list) => list?.map((x) => (x.id === e.id ? { ...x, mine: status } : x)) ?? null);

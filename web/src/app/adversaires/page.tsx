@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import OpponentsPage from "@/components/pages/OpponentsPage";
 import { managerWorkspace } from "@/lib/auth";
 import { getOpponent, listOpponents } from "@/lib/opponents";
+import { plain } from "@/lib/plain";
 
 export const metadata: Metadata = { title: "Adversaires · Numori", robots: { index: false, follow: false } };
 
@@ -23,5 +24,5 @@ async function Opponents({ searchParams }: { searchParams: PageProps<"/adversair
   const list = listOpponents(ws);
   const nom = (await searchParams).nom;
   const name = typeof nom === "string" ? nom : (await searchParams).nouvelle === "1" ? null : (list[0]?.name ?? null);
-  return <OpponentsPage initial={list} initialDetail={name ? getOpponent(ws, name) : null} />;
+  return <OpponentsPage initial={plain(list)} initialDetail={name ? plain(getOpponent(ws, name)) : null} />;
 }

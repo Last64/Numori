@@ -3,7 +3,10 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import MesDispos from "@/components/heatmap/MesDispos";
 import { LogoMark } from "@/components/Logo";
-import { unsign } from "@/lib/auth";
+import { unsign, verifyPlayerToken } from "@/lib/auth";
+import { playerEvents, playerWeek } from "@/lib/playerPage";
+import { getPlayer } from "@/lib/slots";
+import { plain } from "@/lib/plain";
 
 export const metadata: Metadata = { title: "Mes dispos · Numori", robots: { index: false, follow: false } };
 
@@ -11,7 +14,12 @@ export const metadata: Metadata = { title: "Mes dispos · Numori", robots: { ind
 async function Dynamic({ searchParams }: { searchParams: PageProps<"/mes-dispos">["searchParams"] }) {
   await connection();
   const { t, choix, discord } = await searchParams;
-  if (typeof t === "string" && t) return <MesDispos token={t} />;
+  if (typeof t === "string" && t) {
+    // tout arrive avec la page : pas de « Chargement… » ni de blocs qui se poussent sur le téléphone
+    const id = verifyPlayerToken(t);
+    const player = id ? getPlayer(id, null) : null;
+    return <MesDispos token={t} initial={player ? plain(playerWeek(player)) : null} initialEvents={player ? plain(playerEvents(player)) : null} />;
+  }
 
   // retrouvé avec Discord, joueur dans plusieurs équipes : une liste signée de liens neufs
   let teams: { team: string; name: string; t: string }[] = [];

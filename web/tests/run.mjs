@@ -66,7 +66,7 @@ try {
     throw new Error("serveur de test absent");
   }
   // l'ordre compte : discord attend une base vide, security finit par saturer la limite d'actions
-  const all = ["discord", "spaces", "features", "competition", "security"];
+  const all = ["discord", "spaces", "features", "competition", "pages", "security"];
   const only = process.argv.slice(2).filter((s) => all.includes(s));
   for (const suite of only.length ? only : all) {
     console.log(`\n=== ${suite}`);

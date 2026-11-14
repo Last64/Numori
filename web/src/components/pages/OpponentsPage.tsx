@@ -110,7 +110,7 @@ export default function OpponentsPage({ initial, initialDetail }: { initial: Opp
               <Detail
                 key={normalize(selected)}
                 name={selected}
-                initial={initialDetail && initialDetail.key === normalize(selected).trim().replace(/s+/g, " ") ? initialDetail : null}
+                initial={initialDetail && initialDetail.key === normalize(selected).trim().replace(/\s+/g, " ") ? initialDetail : null}
                 onChanged={reload}
                 onDeleted={async () => {
                   await reload();

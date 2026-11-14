@@ -12,18 +12,20 @@ import MyEvents from "@/components/heatmap/MyEvents";
 import PhoneSetup from "@/components/heatmap/PhoneSetup";
 import SlotGrid, { type CellChange } from "@/components/heatmap/SlotGrid";
 import { useToast } from "@/components/Toast";
-import { shiftWeek, slotKey, weekStartOf, type Slot, type SlotStatus } from "@/lib/heatmap";
+import { shiftWeek, slotKey, weekStartOf, type SlotStatus } from "@/lib/heatmap";
+import type { PlayerEvent, PlayerWeek } from "@/lib/playerPage";
 
-type Mine = { week: string; calendar: string; player: { id: number; name: string; discord: boolean }; team: { name: string; color: string; game: string }; slots: Slot[] };
+type Mine = PlayerWeek;
 
 /**
  * Page d'un joueur, sans compte : un lien signé donné par le manager (page Équipes ou Dispos).
  * Il ne permet de voir et modifier que ses propres réponses et créneaux.
  */
-export default function MesDispos({ token }: { token: string }) {
+export default function MesDispos({ token, initial, initialEvents }: { token: string; initial: Mine | null; initialEvents: PlayerEvent[] | null }) {
   const toast = useToast();
   const [week, setWeek] = useState(() => weekStartOf(new Date()));
-  const [data, setData] = useState<Mine | null>(null);
+  // la semaine calculée par le serveur (heure UTC) peut différer de celle du navigateur autour de minuit dimanche
+  const [data, setData] = useState<Mine | null>(() => (initial && initial.week === weekStartOf(new Date()) ? initial : null));
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(
@@ -46,7 +48,15 @@ export default function MesDispos({ token }: { token: string }) {
     [token, week],
   );
   useEffect(() => {
+    if (data?.week === week) {
+      // déjà là : seulement retenir le lien pour l'appli installée
+      try {
+        localStorage.setItem(PLAYER_TOKEN_KEY, token);
+      } catch {}
+      return;
+    }
     load().catch(() => setError("Le site ne répond pas."));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- recharger seulement quand la semaine change
   }, [load]);
 
   const cells = useMemo(() => new Map((data?.slots ?? []).map((s) => [slotKey(s.day, s.slot), s.status as SlotStatus])), [data]);
@@ -105,7 +115,7 @@ export default function MesDispos({ token }: { token: string }) {
         data && (
           <>
           <DiscordLink token={token} linked={data.player.discord} />
-          <MyEvents token={token} />
+          <MyEvents token={token} initial={initialEvents} />
           <PhoneSetup token={token} />
           <div className="card flex flex-wrap items-center gap-3 p-4 text-sm">
             <p className="min-w-0 flex-1 basis-56 text-gray-300">Les événements de ton équipe dans ton agenda (Google, iPhone), mis à jour tout seuls.</p>

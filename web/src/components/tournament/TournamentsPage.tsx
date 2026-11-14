@@ -17,19 +17,20 @@ const PLAYABLE = GAMES.filter((g) => g.id !== "global");
 const byes = (n: number) => 2 ** Math.ceil(Math.log2(n)) - n;
 
 /** Liste des tournois et création */
-export default function TournamentsPage() {
-  const [list, setList] = useState<TournamentSummary[] | null>(null);
-  const [teams, setTeams] = useState<TeamWithPlayers[]>([]);
+export default function TournamentsPage({ initial, initialTeams }: { initial: TournamentSummary[] | null; initialTeams: TeamWithPlayers[] | null }) {
+  const [list, setList] = useState<TournamentSummary[] | null>(initial);
+  const [teams, setTeams] = useState<TeamWithPlayers[]>(initialTeams ?? []);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (initial) return;
     api<TournamentSummary[]>("/api/tournaments")
       .then(setList)
       .catch((err) => setError((err as Error).message));
     api<TeamWithPlayers[]>("/api/teams")
       .then(setTeams)
       .catch(() => {});
-  }, []);
+  }, [initial]);
 
   return (
     <>
