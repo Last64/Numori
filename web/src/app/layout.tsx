@@ -26,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   const fonts = [body, code].map((f) => f.variable).join(" ");
   return (
     <html lang="fr" className={`${fonts} h-full antialiased`}>
-      <body className="min-h-full flex flex-col lg:has-[.app-sidebar]:pl-60">
+      <body className="min-h-full flex flex-col">
         <ToastProvider>{children}</ToastProvider>
         <ServiceWorker />
       </body>

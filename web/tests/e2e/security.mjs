@@ -6,8 +6,10 @@ const SECRET = process.env.NUMORI_SECRET;
 let pass = 0, fail = 0;
 const ok = (c, m) => { c ? pass++ : fail++; console.log(c ? "OK  " : "FAIL", m); };
 for (let i = 0; i < 120; i++) { try { await fetch(B + "/login"); break; } catch { await new Promise((r) => setTimeout(r, 1000)); } }
+// une adresse à part : les suites précédentes ont pu remplir la limite d'écritures par minute de l'adresse locale
+const IP = `198.51.100.${1 + Math.floor(Math.random() * 250)}`;
 const req = (path, { method = "GET", cookie = "", json, headers = {} } = {}) =>
-  fetch(B + path, { method, redirect: "manual", headers: { "content-type": "application/json", cookie, ...headers }, body: json ? JSON.stringify(json) : undefined });
+  fetch(B + path, { method, redirect: "manual", headers: { "content-type": "application/json", "x-forwarded-for": IP, cookie, ...headers }, body: json ? JSON.stringify(json) : undefined });
 const cookieOf = (r) => (r.headers.getSetCookie?.() ?? []).map((c) => c.split(";")[0]).find((c) => c.startsWith("planning_session="));
 
 // en-têtes de sécurité

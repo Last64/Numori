@@ -165,3 +165,13 @@ time,
     background: var(--game);
   }
 }
+
+/*
+ * Place pour le menu de l'espace manager sur grand écran.
+ * Next garde les pages déjà visitées cachées en mémoire (display: none) : un menu caché ne doit pas décaler la page affichée.
+ */
+@media (min-width: 64rem) {
+  body:has(.app-sidebar:not([style*="display: none"])) {
+    padding-left: 15rem;
+  }
+}

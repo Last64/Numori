@@ -108,7 +108,7 @@ export default function Nav() {
   const panel = (
     <div className="flex h-full flex-col gap-5 overflow-y-auto p-3">
       <div className="flex items-center justify-between px-1 pt-1">
-        <Logo href="/" />
+        <Logo href="/planning" />
         <button className="text-gray-400 hover:text-white lg:hidden" onClick={() => setOpen(false)} aria-label="Fermer le menu">
           <X className="h-5 w-5" aria-hidden />
         </button>
@@ -166,7 +166,7 @@ export default function Nav() {
         <button className="rounded-md p-1.5 text-gray-300 hover:bg-raised" onClick={() => setOpen(true)} aria-label="Ouvrir le menu" aria-expanded={open}>
           <Menu className="h-5 w-5" aria-hidden />
         </button>
-        <Logo href="/" />
+        <Logo href="/planning" />
         <span className="ml-auto text-sm text-gray-400">{LINKS.find((l) => isActive(l.href))?.label ?? (isActive("/support") ? "Support" : "")}</span>
         <button className="rounded-md p-1.5 text-gray-300 hover:bg-raised" onClick={() => setSearching(true)} aria-label="Rechercher">
           <Search className="h-5 w-5" aria-hidden />
