@@ -1,0 +1,7 @@
+# Polices
+
+Copies locales des polices, pour que la construction du site ne dépende pas de Google Fonts (qui a déjà fait échouer des mises en ligne).
+Sous-ensemble latin seulement (le français est couvert, œ et € compris).
+
+- `inter-latin.woff2` : Inter, police variable (graisses 100 à 900). Licence SIL Open Font License 1.1, https://github.com/rsms/inter
+- `jetbrains-mono-latin.woff2` : JetBrains Mono, police variable (graisses 400 et 500 utilisées). Licence SIL Open Font License 1.1, https://github.com/JetBrains/JetBrainsMono

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { DiscordMark, GoogleMark } from "@/components/BrandMarks";
 import ClubData from "@/components/account/ClubData";
+import PublicPage from "@/components/account/PublicPage";
 import StaffNotifications from "@/components/account/StaffNotifications";
 import Nav from "@/components/Nav";
 import { useToast } from "@/components/Toast";
@@ -218,6 +219,7 @@ export default function AccessPage() {
             )}
           </section>
         )}
+        {data?.owner && data.workspace && <PublicPage />}
         {data?.owner && data.workspace && <ClubData clubName={data.workspace.name} />}
       </main>
     </>

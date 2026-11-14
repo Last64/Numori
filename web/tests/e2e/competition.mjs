@@ -93,4 +93,63 @@ ok(semis.every((m) => m.a && m.b), "playoff filled once the groups are finished"
 ok((await score(t.id, semis[0].id, 1, 1)).status === 400, "no draw in the playoff");
 ok((await req(`/api/tournaments/${t.id}`, { cookie: X.cookie })).status === 404, "another club cannot see the tournament");
 
+// ---- bourse aux scrims entre clubs
+const C = club("Club Trois"), L = club("Club LoL");
+const teamX = await (await req("/api/teams", { method: "POST", cookie: X.cookie, json: { name: "Xeno", game: "Valorant" } })).json();
+const teamC = await (await req("/api/teams", { method: "POST", cookie: C.cookie, json: { name: "Corsair", game: "Valorant" } })).json();
+await req("/api/teams", { method: "POST", cookie: L.cookie, json: { name: "Lumen", game: "League of Legends" } });
+const at = new Date(Date.now() + 2 * 86400e3);
+ok((await req("/api/scrims", { method: "POST", cookie: A.cookie, json: { team_id: team.id, start_at: new Date(Date.now() - 3600e3).toISOString() } })).status === 400, "scrim slot in the past refused");
+ok((await req("/api/scrims", { method: "POST", cookie: A.cookie, json: { team_id: teamX.id, start_at: at.toISOString() } })).status === 400, "cannot publish a slot for another club's team");
+r = await req("/api/scrims", { method: "POST", cookie: A.cookie, json: { team_id: team.id, start_at: at.toISOString(), minutes: 120, level: "Ascendant", format: "BO1", contact: "Discord : alpha" } });
+const offerId = (await r.json()).id;
+ok(r.status === 201 && offerId, "club A publishes a scrim slot");
+let bx = await (await req("/api/scrims", { cookie: X.cookie })).json();
+const seen = bx.open.find((o) => o.id === offerId);
+ok(seen && seen.club === "Club Compet" && seen.team === "Alpha" && seen.level === "Ascendant" && !JSON.stringify(seen).includes("workspace_id"), "another Valorant club sees the slot, without internal ids");
+ok(!(await (await req("/api/scrims", { cookie: L.cookie })).json()).open.some((o) => o.id === offerId), "a club without a Valorant team does not see it");
+ok(!(await (await req("/api/scrims", { cookie: A.cookie })).json()).open.some((o) => o.id === offerId), "the club does not see its own slot among the others");
+ok((await req(`/api/scrims/${offerId}`, { method: "POST", cookie: A.cookie, json: { team_id: team.id } })).status === 400, "a club cannot request its own slot");
+ok((await req(`/api/scrims/${offerId}`, { method: "POST", cookie: X.cookie, json: { team_id: teamC.id } })).status === 400, "cannot offer another club's team");
+ok((await req(`/api/scrims/${offerId}`, { method: "POST", cookie: X.cookie, json: { team_id: teamX.id, message: "Lineup complète", contact: "Discord : xeno" } })).status === 201, "club X offers its team");
+ok((await req(`/api/scrims/${offerId}`, { method: "POST", cookie: X.cookie, json: { team_id: teamX.id } })).status === 400, "same team cannot ask twice");
+await req(`/api/scrims/${offerId}`, { method: "POST", cookie: C.cookie, json: { team_id: teamC.id } });
+let mineA = (await (await req("/api/scrims", { cookie: A.cookie })).json()).mine.find((o) => o.id === offerId);
+ok(mineA.requests.length === 2 && mineA.requests[0].team === "Xeno" && mineA.requests[0].contact === "Discord : xeno", "the publishing club sees both requests");
+ok((await (await req("/api/scrims", { cookie: X.cookie })).json()).requests[0].contact === null, "the requesting club gets the contact only once accepted");
+const reqX = mineA.requests.find((x) => x.team === "Xeno").id;
+ok((await req(`/api/scrims/requests/${reqX}`, { method: "PATCH", cookie: X.cookie, json: { action: "accept" } })).status === 400, "only the publishing club can accept");
+ok((await req(`/api/scrims/requests/${reqX}`, { method: "PATCH", cookie: A.cookie, json: { action: "accept" } })).status === 200, "club A accepts Xeno");
+const evA = db.prepare("SELECT * FROM events WHERE team_id = ? AND opponent = 'Xeno'").get(team.id);
+const evX = db.prepare("SELECT * FROM events WHERE team_id = ? AND opponent = 'Alpha'").get(teamX.id);
+ok(evA && evX && evA.start_at === at.toISOString() && evA.type === "SCRIM" && evX.notes.includes("Discord : alpha"), "the scrim is in both clubs' planning, with each other's contact");
+mineA = (await (await req("/api/scrims", { cookie: A.cookie })).json()).mine.find((o) => o.id === offerId);
+ok(mineA.status === "TAKEN" && mineA.requests.find((x) => x.team === "Corsair").status === "DECLINED", "slot taken, the other request declined");
+bx = await (await req("/api/scrims", { cookie: X.cookie })).json();
+ok(bx.requests[0].status === "ACCEPTED" && bx.requests[0].contact === "Discord : alpha" && !bx.open.some((o) => o.id === offerId), "club X sees the acceptance and the contact; the slot is no longer open");
+ok((await req(`/api/scrims/${offerId}`, { method: "DELETE", cookie: A.cookie })).status === 404, "a taken slot cannot be withdrawn");
+ok((await req("/api/scrims", { cookie: "" })).status === 401, "scrims need a session");
+
+// ---- page publique du club
+const staffA = session(Number(db.prepare("INSERT INTO users (workspace_id, email, name, role) VALUES (?, ?, 'Coach', 'staff')").run(A.ws, `coach-${A.ws}@tests.fr`).lastInsertRowid));
+const mStart = new Date(Date.now() + 5 * 86400e3);
+await req("/api/events", { method: "POST", cookie: A.cookie, json: { team_id: team.id, type: "MATCH", title: "Ligue J4", opponent: "Rival Public", notes: "NOTE-SECRETE", start_at: mStart.toISOString(), end_at: new Date(mStart.getTime() + 7200e3).toISOString() } });
+await req(`/api/teams/${team.id}/players`, { method: "POST", cookie: A.cookie, json: { name: "PseudoVisible", discord_id: "123456789012345678" } });
+ok((await req("/api/workspace/public", { method: "PUT", cookie: staffA, json: { enabled: true, slug: "club-compet" } })).status === 403, "only the owner turns on the public page");
+ok((await req("/api/workspace/public", { method: "PUT", cookie: A.cookie, json: { enabled: true, slug: "Pas Bon!" } })).status === 400, "invalid address refused");
+ok((await req("/api/workspace/public", { method: "PUT", cookie: A.cookie, json: { enabled: true, slug: "admin" } })).status === 400, "reserved address refused");
+r = await req("/api/workspace/public", { method: "PUT", cookie: A.cookie, json: { enabled: true, slug: "club-compet", roster: false } });
+ok(r.status === 200 && (await r.json()).enabled, "owner turns the public page on");
+ok((await req("/api/workspace/public", { method: "PUT", cookie: X.cookie, json: { enabled: true, slug: "club-compet" } })).status === 400, "another club cannot take the same address");
+let page = await (await fetch(`${B}/club/club-compet`)).text();
+const visible = page.replace(/<script[\s\S]*?<\/script>/g, "");
+ok(visible.includes("Club Compet") && visible.includes("Alpha") && visible.includes("Rival Public"), "public page shows the club, its teams and official matches, without signing in");
+ok(!page.includes("Scrim vs Xeno") && !page.includes("NOTE-SECRETE") && !page.includes("123456789012345678") && !page.includes("PseudoVisible"), "no scrims, notes, Discord ids, or player names when not chosen");
+await req("/api/workspace/public", { method: "PUT", cookie: A.cookie, json: { enabled: true, slug: "club-compet", roster: true } });
+page = await (await fetch(`${B}/club/club-compet`)).text();
+ok(page.includes("PseudoVisible") && !page.includes("123456789012345678"), "player names shown once chosen, still no Discord ids");
+await req("/api/workspace/public", { method: "PUT", cookie: A.cookie, json: { enabled: false } });
+page = await (await fetch(`${B}/club/club-compet`)).text();
+ok(!page.replace(/<script[\s\S]*?<\/script>/g, "").includes("Rival Public") && page.includes("noindex"), "turned off: the page is gone and not indexed");
+
 console.log(`\n${pass} ok, ${fail} fail`);

@@ -32,6 +32,8 @@ const pages = [
   ["/support", "Support"],
   ["/acces", "Accès"],
   [new URL(link).pathname + new URL(link).search, "Joueur Pages"],
+  [new URL(link).pathname + new URL(link).search, "Mes stats"],
+  ["/scrims", "Publier un créneau"],
   // la page d'un match charge ses données dans le navigateur : on vérifie seulement qu'elle se dessine sans erreur
   [`/matchs/${ev.id}`, "<main"],
 ];

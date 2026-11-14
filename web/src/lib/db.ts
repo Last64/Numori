@@ -264,6 +264,9 @@ const ADDED_COLUMNS: [table: string, column: string, definition: string][] = [
   ["users", "session_version", "INTEGER NOT NULL DEFAULT 0"],
   // lien d'abonnement à l'agenda du club (secret, régénérable)
   ["workspaces", "calendar_key", "TEXT"],
+  // page publique du club (/club/<adresse>) : null = pas de page ; public_roster = afficher les pseudos des joueurs
+  ["workspaces", "public_slug", "TEXT"],
+  ["workspaces", "public_roster", "INTEGER NOT NULL DEFAULT 0"],
   // alerte « lineup incomplète » déjà envoyée au staff pour cet événement
   ["events", "lineup_alert_sent", "INTEGER NOT NULL DEFAULT 0"],
 ];
@@ -330,6 +333,36 @@ function migrate(conn: DatabaseSync) {
       updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
       UNIQUE (workspace_id, name_key)
     );
+    -- bourse aux scrims entre clubs : un club publie un créneau, les autres proposent une équipe
+    CREATE TABLE IF NOT EXISTS scrim_offers (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      workspace_id INTEGER NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+      team_id INTEGER NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+      game TEXT NOT NULL,
+      start_at TEXT NOT NULL,
+      end_at TEXT NOT NULL,
+      level TEXT,
+      format TEXT,
+      notes TEXT,
+      contact TEXT,
+      status TEXT NOT NULL DEFAULT 'OPEN',
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_scrim_offers_open ON scrim_offers(status, game, start_at);
+    CREATE INDEX IF NOT EXISTS idx_scrim_offers_ws ON scrim_offers(workspace_id);
+    CREATE TABLE IF NOT EXISTS scrim_requests (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      offer_id INTEGER NOT NULL REFERENCES scrim_offers(id) ON DELETE CASCADE,
+      workspace_id INTEGER NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+      team_id INTEGER NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+      message TEXT,
+      contact TEXT,
+      status TEXT NOT NULL DEFAULT 'PENDING',
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+      UNIQUE (offer_id, team_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_scrim_requests_ws ON scrim_requests(workspace_id);
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_workspaces_slug ON workspaces(public_slug);
   `);
 }
 

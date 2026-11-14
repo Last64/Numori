@@ -9,11 +9,12 @@ import { PLAYER_TOKEN_KEY } from "@/components/AppLauncher";
 import GameTheme from "@/components/GameTheme";
 import { LogoMark } from "@/components/Logo";
 import MyEvents from "@/components/heatmap/MyEvents";
+import MyStats from "@/components/heatmap/MyStats";
 import PhoneSetup from "@/components/heatmap/PhoneSetup";
 import SlotGrid, { type CellChange } from "@/components/heatmap/SlotGrid";
 import { useToast } from "@/components/Toast";
 import { shiftWeek, slotKey, weekStartOf, type SlotStatus } from "@/lib/heatmap";
-import type { PlayerEvent, PlayerWeek } from "@/lib/playerPage";
+import type { PlayerEvent, PlayerStats, PlayerWeek } from "@/lib/playerPage";
 
 type Mine = PlayerWeek;
 
@@ -21,7 +22,17 @@ type Mine = PlayerWeek;
  * Page d'un joueur, sans compte : un lien signé donné par le manager (page Équipes ou Dispos).
  * Il ne permet de voir et modifier que ses propres réponses et créneaux.
  */
-export default function MesDispos({ token, initial, initialEvents }: { token: string; initial: Mine | null; initialEvents: PlayerEvent[] | null }) {
+export default function MesDispos({
+  token,
+  initial,
+  initialEvents,
+  stats,
+}: {
+  token: string;
+  initial: Mine | null;
+  initialEvents: PlayerEvent[] | null;
+  stats: PlayerStats | null;
+}) {
   const toast = useToast();
   const [week, setWeek] = useState(() => weekStartOf(new Date()));
   // la semaine calculée par le serveur (heure UTC) peut différer de celle du navigateur autour de minuit dimanche
@@ -162,6 +173,7 @@ export default function MesDispos({ token, initial, initialEvents }: { token: st
             <SlotGrid key={week} value={cells} onPaint={paint} todayIndex={week === thisWeek ? (new Date().getDay() + 6) % 7 : undefined} />
             <p className="text-xs text-gray-500">Enregistré automatiquement. Le staff s&apos;en sert pour placer les scrims.</p>
           </div>
+          <MyStats stats={stats} />
           </>
         )
       )}

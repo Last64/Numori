@@ -3,6 +3,7 @@ import { gameOfTeam } from "./games";
 import { weekStartOf } from "./heatmap";
 import { getTeam, listEvents } from "./queries";
 import { playerSlots, type getPlayer } from "./slots";
+import { teamStats } from "./stats";
 
 /**
  * Ce que voit un joueur sur sa page (lien perso, sans compte) : sa grille de la semaine et les prochains événements.
@@ -43,3 +44,28 @@ export function playerEvents(player: Player) {
   }));
 }
 export type PlayerEvent = ReturnType<typeof playerEvents>[number];
+
+/**
+ * Les stats du joueur sur 90 jours : ses réponses, sa présence, ses performances, et les derniers résultats de l'équipe.
+ * Rien sur ses coéquipiers : chacun ne voit que ses propres chiffres.
+ */
+export function playerStats(player: Player) {
+  const team = getTeam(player.team_id, null)!;
+  const s = teamStats(team.id, team.workspace_id, 90);
+  const me = s?.players.find((p) => p.id === player.id);
+  if (!s || !me) return null;
+  return {
+    days: s.days,
+    events: me.events,
+    responded: me.responded,
+    responseRate: me.responseRate,
+    checked: me.checked,
+    presenceRate: me.presenceRate,
+    punctuality: me.punctuality,
+    unforeseen: me.unforeseen,
+    perf: me.perf,
+    team: s.totals,
+    recent: s.recent.slice(0, 5).map((r) => ({ id: r.id, title: r.title, start_at: r.start_at, outcome: r.result.outcome, scoreUs: r.result.scoreUs, scoreThem: r.result.scoreThem })),
+  };
+}
+export type PlayerStats = NonNullable<ReturnType<typeof playerStats>>;

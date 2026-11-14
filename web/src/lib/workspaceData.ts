@@ -27,6 +27,8 @@ export function exportWorkspace(ws: number) {
     strat_boards: q("SELECT * FROM boards WHERE workspace_id = ?", ws),
     tournaments: q("SELECT * FROM tournaments WHERE workspace_id = ?", ws),
     opponents: q("SELECT * FROM opponents WHERE workspace_id = ?", ws),
+    scrim_offers: q("SELECT * FROM scrim_offers WHERE workspace_id = ?", ws),
+    scrim_requests: q("SELECT * FROM scrim_requests WHERE workspace_id = ?", ws),
     support_tickets: q("SELECT * FROM support_tickets WHERE workspace_id = ?", ws),
     ticket_messages: q(`SELECT * FROM ticket_messages WHERE ticket_id IN (${inList(tickets)})`),
   };
@@ -38,7 +40,7 @@ export function deleteWorkspace(ws: number) {
   try {
     // les équipes emportent joueurs, événements, réponses, créneaux, semaine type et notifications des joueurs
     db().prepare("DELETE FROM teams WHERE workspace_id = ?").run(ws);
-    for (const table of ["boards", "tournaments", "opponents", "support_tickets", "invites", "users"]) {
+    for (const table of ["scrim_requests", "scrim_offers", "boards", "tournaments", "opponents", "support_tickets", "invites", "users"]) {
       db().prepare(`DELETE FROM ${table} WHERE workspace_id = ?`).run(ws);
     }
     db().prepare("DELETE FROM workspaces WHERE id = ?").run(ws);

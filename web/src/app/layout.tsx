@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import ServiceWorker from "@/components/ServiceWorker";
 import { ToastProvider } from "@/components/Toast";
 import { SITE_URL } from "@/lib/siteUrl";
 import "./globals.css";
 
 // interface et titres : Inter, lisible en petit ; horaires et scores : JetBrains Mono (chiffres de même largeur)
-const body = Inter({ variable: "--font-body", subsets: ["latin"] });
-const code = JetBrains_Mono({ variable: "--font-code", subsets: ["latin"], weight: ["400", "500"], preload: false });
+// fichiers dans app/fonts : la construction ne dépend plus de Google Fonts
+const body = localFont({ src: "./fonts/inter-latin.woff2", variable: "--font-body", weight: "100 900", display: "swap" });
+const code = localFont({ src: "./fonts/jetbrains-mono-latin.woff2", variable: "--font-code", weight: "400 500", display: "swap", preload: false, fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
