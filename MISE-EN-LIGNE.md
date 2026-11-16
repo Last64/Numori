@@ -110,13 +110,20 @@ Ajoute la nouvelle adresse de retour (garde celle de localhost si tu veux contin
 
 ### Mettre à jour Numori
 
-Sur ton PC : relance `pack.ps1` puis le `scp numori.tar.gz …` de l'étape 4. Sur le serveur :
+Sur ton PC, une seule commande (prépare l'archive, l'envoie, remplace le code et vérifie que le site répond) :
 
 ```bash
-cd ~/numori && tar -xzf ../numori.tar.gz && docker compose up -d --build
+powershell -ExecutionPolicy Bypass -File deploy.ps1
 ```
 
-Ta base (`data/`) et ton fichier `.env` ne sont pas touchés.
+L'ancien code est rangé dans `/root/numori-versions/` (les 3 dernières versions) avant que le nouveau arrive dans un dossier propre :
+aucun fichier d'une version précédente ne traîne. Si la nouvelle version pose problème :
+
+```bash
+powershell -ExecutionPolicy Bypass -File deploy.ps1 -Rollback
+```
+
+Ta base (`data/`) et ton fichier `.env` ne sont jamais touchés.
 
 ### Récupérer une sauvegarde sur ton PC
 
