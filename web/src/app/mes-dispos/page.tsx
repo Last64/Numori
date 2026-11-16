@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import LaunchLoader from "@/components/LaunchLoader";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import MesDispos from "@/components/heatmap/MesDispos";
@@ -57,7 +58,7 @@ async function Dynamic({ searchParams }: { searchParams: PageProps<"/mes-dispos"
         ) : (
           <>
             <h1 className="text-lg font-semibold">Mes dispos</h1>
-            <p className="text-sm text-gray-400">Ouvre le lien d'équipe posté par ton manager dans le salon Discord, puis choisis ton pseudo. Si tu as relié ton compte Discord, tu peux aussi retrouver ta page avec.</p>
+            <p className="text-sm text-gray-400">Ouvre le lien d&apos;équipe posté par ton manager dans le salon Discord, puis choisis ton pseudo. Si tu as relié ton compte Discord, tu peux aussi retrouver ta page avec.</p>
             {message && <p className="rounded-md bg-sunken p-3 text-sm text-gray-300">{message}</p>}
             <a href="/api/auth/discord/start?mode=recover" className="btn-primary w-full">
               Retrouver ma page avec Discord
@@ -72,7 +73,13 @@ async function Dynamic({ searchParams }: { searchParams: PageProps<"/mes-dispos"
 /** Lien personnel d'un joueur : /mes-dispos?t=<jeton signé> */
 export default function Page({ searchParams }: PageProps<"/mes-dispos">) {
   return (
-    <Suspense>
+    <Suspense
+      fallback={
+        <main className="relative flex-1">
+          <LaunchLoader label="Ouverture de ta page" />
+        </main>
+      }
+    >
       <Dynamic searchParams={searchParams} />
     </Suspense>
   );

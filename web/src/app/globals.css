@@ -200,3 +200,30 @@ time,
   .brand-loader-bar, .brand-loader-diag, .brand-loader-tip { animation: none; }
   .brand-loader-diag { stroke-dashoffset: 0; }
 }
+
+/*
+ * Chargement à l'ouverture d'une page (LaunchLoader), sans JavaScript : invisible pendant une seconde, puis il apparaît ;
+ * les 9 astuces (lib/tips.ts) se relaient toutes les 3 secondes : cycle de 27 s, chacune visible 1/9 du temps.
+ * Si on change le nombre d'astuces, adapter 27s et les pourcentages (100 / nombre d'astuces).
+ */
+@keyframes launch-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes launch-tip {
+  0% { opacity: 0; }
+  1.5%, 9.6% { opacity: 1; }
+  11.11%, 100% { opacity: 0; }
+}
+.launch-loader {
+  opacity: 0;
+  animation: launch-in 0.3s ease-out 1s forwards;
+}
+.launch-tip {
+  opacity: 0;
+  animation: launch-tip 27s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .launch-tip { animation: none; }
+  .launch-tip:first-child { opacity: 1; }
+}

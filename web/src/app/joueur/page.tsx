@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import LaunchLoader from "@/components/LaunchLoader";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import PlayerSpace from "@/components/heatmap/PlayerSpace";
@@ -17,7 +18,13 @@ const MESSAGES: Record<string, string> = {
 /** Espace joueur : connexion avec Discord, toutes ses équipes sur une page */
 export default function Page({ searchParams }: PageProps<"/joueur">) {
   return (
-    <Suspense>
+    <Suspense
+      fallback={
+        <main className="relative flex-1">
+          <LaunchLoader label="Ouverture de ton espace" />
+        </main>
+      }
+    >
       <Space searchParams={searchParams} />
     </Suspense>
   );
