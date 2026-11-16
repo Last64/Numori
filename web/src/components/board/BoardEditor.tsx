@@ -7,7 +7,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import BoardCanvas from "@/components/board/BoardCanvas";
 import DraftEditor from "@/components/board/DraftEditor";
 import GameTheme from "@/components/GameTheme";
-import Nav from "@/components/Nav";
 import { useToast } from "@/components/Toast";
 import { api } from "@/lib/api";
 import {
@@ -657,7 +656,6 @@ export default function BoardEditor({ id }: { id: number }) {
 function Shell({ game, children }: { game?: BoardGame; children: React.ReactNode }) {
   return (
     <>
-      <Nav />
       <GameTheme game={game} />
       <main className="mx-auto w-full max-w-7xl flex-1 space-y-3 p-4 sm:p-6">{children}</main>
     </>

@@ -1,3 +1,4 @@
+import PageSkeleton from "@/components/PageSkeleton";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -15,7 +16,7 @@ async function DynamicMatch({ params }: { params: Promise<{ id: string }> }) {
 /** Page d'un match, d'un scrim ou de tout autre événement : /matchs/12 */
 export default function Page({ params }: PageProps<"/matchs/[id]">) {
   return (
-    <Suspense>
+    <Suspense fallback={<PageSkeleton />}>
       <DynamicMatch params={params} />
     </Suspense>
   );

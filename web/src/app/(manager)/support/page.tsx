@@ -1,3 +1,4 @@
+import PageSkeleton from "@/components/PageSkeleton";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -14,7 +15,7 @@ async function Dynamic() {
 /** Centre de support : tickets, guides et état des services (la vue est dans l'adresse) */
 export default function Page() {
   return (
-    <Suspense>
+    <Suspense fallback={<PageSkeleton />}>
       <Dynamic />
     </Suspense>
   );

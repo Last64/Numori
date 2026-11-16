@@ -1,3 +1,4 @@
+import PageSkeleton from "@/components/PageSkeleton";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -11,7 +12,7 @@ export const metadata: Metadata = { title: "Tournois · Numori", robots: { index
 
 export default function Page() {
   return (
-    <Suspense>
+    <Suspense fallback={<PageSkeleton />}>
       <Tournaments />
     </Suspense>
   );

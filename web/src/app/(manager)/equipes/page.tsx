@@ -1,3 +1,4 @@
+import PageSkeleton from "@/components/PageSkeleton";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { managerWorkspace } from "@/lib/auth";
@@ -7,7 +8,7 @@ import { plain } from "@/lib/plain";
 
 export default function Page() {
   return (
-    <Suspense>
+    <Suspense fallback={<PageSkeleton />}>
       <Teams />
     </Suspense>
   );

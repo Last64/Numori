@@ -8,7 +8,6 @@ import SlotGrid, { type CellChange } from "@/components/heatmap/SlotGrid";
 import type { WeekEvent } from "@/components/heatmap/SlotSuggestions";
 import TeamHeatmap from "@/components/heatmap/TeamHeatmap";
 import GameTheme from "@/components/GameTheme";
-import Nav from "@/components/Nav";
 import { useToast } from "@/components/Toast";
 import { api } from "@/lib/api";
 import type { EventType } from "@/lib/constants";
@@ -115,7 +114,6 @@ export default function DisposPage() {
   return (
     <>
       <GameTheme game={teams.find((t) => t.id === teamId) ? gameOfTeam(teams.find((t) => t.id === teamId)!.game).id : null} />
-      <Nav />
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 p-4 sm:p-6">
         <div className="flex flex-wrap items-center gap-3">
           <div>

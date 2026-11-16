@@ -7,7 +7,6 @@ import { DiscordMark, GoogleMark } from "@/components/BrandMarks";
 import ClubData from "@/components/account/ClubData";
 import PublicPage from "@/components/account/PublicPage";
 import StaffNotifications from "@/components/account/StaffNotifications";
-import Nav from "@/components/Nav";
 import { useToast } from "@/components/Toast";
 import { api } from "@/lib/api";
 import { ROLE_LABEL, type Invite, type PublicUser, type Role } from "@/lib/accountModel";
@@ -75,7 +74,6 @@ export default function AccessPage() {
 
   return (
     <>
-      <Nav />
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 p-4 sm:p-6">
         <div>
           <h1 className="font-display text-2xl font-semibold">Accès</h1>

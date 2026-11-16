@@ -1,3 +1,4 @@
+import PageSkeleton from "@/components/PageSkeleton";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
@@ -21,7 +22,7 @@ async function DynamicPlanning() {
 
 export default function Page() {
   return (
-    <Suspense>
+    <Suspense fallback={<PageSkeleton />}>
       <DynamicPlanning />
     </Suspense>
   );

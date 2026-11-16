@@ -1,3 +1,4 @@
+import PageSkeleton from "@/components/PageSkeleton";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import BoardEditor from "@/components/board/BoardEditor";
@@ -12,7 +13,7 @@ async function Editor({ params }: { params: Promise<{ id: string }> }) {
 /** Éditeur d'un tableau de strat : /strats/3 */
 export default function Page({ params }: PageProps<"/strats/[id]">) {
   return (
-    <Suspense>
+    <Suspense fallback={<PageSkeleton />}>
       <Editor params={params} />
     </Suspense>
   );

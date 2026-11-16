@@ -20,7 +20,8 @@ const csp = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
-  ...(isDev ? [] : ["upgrade-insecure-requests"]),
+  // NUMORI_LOCAL_HTTP=1 : copie de production testée sur le PC en http (sinon les scripts passent en https et échouent)
+  ...(isDev || process.env.NUMORI_LOCAL_HTTP ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
 
 const nextConfig: NextConfig = {

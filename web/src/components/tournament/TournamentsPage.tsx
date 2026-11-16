@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { GameBadge } from "@/components/GameSelect";
-import Nav from "@/components/Nav";
 import { useToast } from "@/components/Toast";
 import { api } from "@/lib/api";
 import { GAMES, gameOfTeam, getGame } from "@/lib/games";
@@ -34,7 +33,6 @@ export default function TournamentsPage({ initial, initialTeams }: { initial: To
 
   return (
     <>
-      <Nav />
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 p-4 sm:p-6">
         <div>
           <h1 className="font-display text-2xl font-semibold">Tournois</h1>

@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import GameTheme from "@/components/GameTheme";
-import Nav from "@/components/Nav";
 import { api } from "@/lib/api";
 import { BOARD_GAMES, type Board, type BoardGame, type BoardSummary } from "@/lib/boardModel";
 import { gameOfTeam } from "@/lib/games";
@@ -57,7 +56,6 @@ export default function BoardsPage() {
 
   return (
     <>
-      <Nav />
       <GameTheme game={game} />
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 p-4 sm:p-6">
         <div>

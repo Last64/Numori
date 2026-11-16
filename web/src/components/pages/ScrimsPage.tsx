@@ -3,7 +3,6 @@
 import { Check, Send, X } from "lucide-react";
 import { useState } from "react";
 import { GameBadge } from "@/components/GameSelect";
-import Nav from "@/components/Nav";
 import { useToast } from "@/components/Toast";
 import { api } from "@/lib/api";
 import { gameOfTeam, getGame } from "@/lib/games";
@@ -50,7 +49,6 @@ export default function ScrimsPage({ initial, teams }: { initial: Board; teams: 
 
   return (
     <>
-      <Nav />
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 p-4 sm:p-6">
         <div>
           <h1 className="font-display text-2xl font-semibold">Scrims</h1>

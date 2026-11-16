@@ -2,7 +2,6 @@
 
 import { Activity, BookOpen, Inbox, Plus, type LucideIcon } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import Nav from "@/components/Nav";
 import ResourcesPanel from "@/components/support/ResourcesPanel";
 import StatusPanel from "@/components/support/StatusPanel";
 import { NewTicketForm, TicketsInbox } from "@/components/support/TicketsPanel";
@@ -39,7 +38,6 @@ export default function SupportPage() {
 
   return (
     <>
-      <Nav />
       <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
           <div className="min-w-0">

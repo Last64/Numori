@@ -7,7 +7,6 @@ import { useEffect, useState } from "react";
 import { GameBadge } from "@/components/GameSelect";
 import GameTheme from "@/components/GameTheme";
 import Logo from "@/components/Logo";
-import Nav from "@/components/Nav";
 import { useToast } from "@/components/Toast";
 import { api } from "@/lib/api";
 import { getGame } from "@/lib/games";
@@ -323,7 +322,6 @@ function SharePanel({ t, patch }: { t: Tournament; patch: (json: Record<string, 
 function Shell({ game, children }: { game?: string; children: React.ReactNode }) {
   return (
     <>
-      <Nav />
       <GameTheme game={game} />
       <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 sm:p-6">{children}</main>
     </>

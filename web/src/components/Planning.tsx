@@ -8,7 +8,6 @@ import EventCard from "@/components/EventCard";
 import EventModal from "@/components/EventModal";
 import GameSelect from "@/components/GameSelect";
 import GameTheme from "@/components/GameTheme";
-import Nav from "@/components/Nav";
 import Onboarding from "@/components/Onboarding";
 import AgendaModal from "@/components/planning/AgendaModal";
 import WeekTemplateModal from "@/components/planning/WeekTemplateModal";
@@ -136,7 +135,6 @@ export default function Planning({ onboarding }: { onboarding: OnboardingProgres
   return (
     <>
       <GameTheme game={gameId} />
-      <Nav />
       <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-5 p-4 sm:p-6">
         <Onboarding initial={onboarding} />
         <div className="flex flex-wrap items-center gap-3">

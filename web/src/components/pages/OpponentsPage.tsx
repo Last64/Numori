@@ -4,7 +4,6 @@ import { ExternalLink, Plus, Search, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import Nav from "@/components/Nav";
 import { useToast } from "@/components/Toast";
 import { api } from "@/lib/api";
 import { EVENT_TYPE_INFO } from "@/lib/labels";
@@ -47,7 +46,6 @@ export default function OpponentsPage({ initial, initialDetail }: { initial: Opp
 
   return (
     <>
-      <Nav />
       <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[19rem_minmax(0,1fr)]">
           <div className="min-w-0">

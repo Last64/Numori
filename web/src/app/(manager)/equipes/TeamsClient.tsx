@@ -4,7 +4,6 @@ import { Check, Copy, CopyPlus, Link2, Plus, Trash2, UserPlus, Users, X } from "
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useId, useState } from "react";
 import { GameBadge } from "@/components/GameSelect";
-import Nav from "@/components/Nav";
 import { useToast } from "@/components/Toast";
 import { api } from "@/lib/api";
 import type { Player } from "@/lib/db";
@@ -74,7 +73,6 @@ function TeamsPage({ initial }: { initial: TeamWithPlayers[] | null }) {
 
   return (
     <>
-      <Nav />
       <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
         {params.get("discord") && DISCORD_MESSAGES[params.get("discord")!] && (
           <p className="mb-5 rounded-lg border border-line bg-surface p-4 text-sm text-gray-300">{DISCORD_MESSAGES[params.get("discord")!]}</p>

@@ -10,7 +10,6 @@ import LinkedBoards from "@/components/board/LinkedBoards";
 import { isBoardGame } from "@/lib/boardModel";
 import HeadToHead from "@/components/match/HeadToHead";
 import PlayerStatsTable from "@/components/match/PlayerStatsTable";
-import Nav from "@/components/Nav";
 import RosterMeter from "@/components/RosterMeter";
 import { useToast } from "@/components/Toast";
 import { api } from "@/lib/api";
@@ -94,7 +93,6 @@ export default function MatchPage({ id }: { id: number }) {
   if (error) {
     return (
       <>
-        <Nav />
         <main className="mx-auto w-full max-w-5xl flex-1 p-6">
           <p className="card p-8 text-center text-gray-300">{error}</p>
         </main>
@@ -104,7 +102,6 @@ export default function MatchPage({ id }: { id: number }) {
   if (!event) {
     return (
       <>
-        <Nav />
         <main className="flex flex-1 items-center justify-center p-6 text-gray-500">Chargement…</main>
       </>
     );
@@ -136,7 +133,6 @@ export default function MatchPage({ id }: { id: number }) {
   return (
     <>
       <GameTheme game={event.game} />
-      <Nav />
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-5 p-4 sm:p-6">
         <a href="/planning" className="text-sm text-gray-400 hover:text-white">
           Retour au planning

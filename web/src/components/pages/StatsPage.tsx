@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { GameBadge } from "@/components/GameSelect";
 import GameTheme from "@/components/GameTheme";
-import Nav from "@/components/Nav";
 import { ResultBadge } from "@/components/ScrimLog";
 import { api } from "@/lib/api";
 import { gameOfTeam, getGame } from "@/lib/games";
@@ -49,7 +48,6 @@ export default function StatsPage() {
   return (
     <>
       <GameTheme game={teams.find((t) => t.id === teamId) ? gameOfTeam(teams.find((t) => t.id === teamId)!.game).id : null} />
-      <Nav />
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 p-4 sm:p-6">
         <div className="flex flex-wrap items-end gap-3">
           <div>
