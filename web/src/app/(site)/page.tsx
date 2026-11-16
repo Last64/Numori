@@ -1,3 +1,4 @@
+import { Bell, CalendarDays, ChartColumn, ClipboardList, Crosshair, LayoutGrid, Shield, Smartphone, Trophy } from "lucide-react";
 import Link from "next/link";
 import { EventTypeIcon } from "@/components/icons";
 import { CtaBand } from "@/components/site/blocks";
@@ -16,22 +17,28 @@ const GAMES = [
 const AUDIENCE = [
   {
     title: "Le manager et le staff",
+    color: "#5b6ee1",
+    icon: ClipboardList,
     text: "Un seul planning pour toutes les équipes du club. Tu convoques, tu vois qui a répondu, tu notes les résultats. Plus besoin de relancer chaque joueur en message privé.",
   },
   {
     title: "Les joueurs",
+    color: "#4f9e72",
+    icon: Smartphone,
     text: "Aucun compte à créer : un lien d'équipe dans le salon, ils choisissent leur pseudo. Ils répondent aux convocations, donnent leurs dispos et reçoivent un ping avant chaque événement.",
   },
   {
     title: "Le club",
+    color: "#cf9440",
+    icon: Shield,
     text: "Plusieurs équipes et plusieurs jeux dans le même espace, plusieurs membres du staff, et une page publique pour montrer les équipes et les résultats.",
   },
 ];
 
 const SETUP = [
-  { title: "Crée ton équipe", text: "Avec Google ou Discord, puis le nom, le jeu et le roster : titulaires et remplaçants." },
-  { title: "Relie Discord", text: "Invite le bot sur ton serveur et choisis le salon des rappels." },
-  { title: "Poste le lien d'équipe", text: "Un seul lien dans le salon : chaque joueur choisit son pseudo et arrive sur sa page." },
+  { title: "Crée ton équipe", color: "#5b6ee1", text: "Avec Google ou Discord, puis le nom, le jeu et le roster : titulaires et remplaçants." },
+  { title: "Relie Discord", color: "#5865f2", text: "Invite le bot sur ton serveur et choisis le salon des rappels." },
+  { title: "Poste le lien d'équipe", color: "#4f9e72", text: "Un seul lien dans le salon : chaque joueur choisit son pseudo et arrive sur sa page." },
 ];
 
 const PER_GAME = [
@@ -93,6 +100,8 @@ const TABS: FeatureTab[] = [
   {
     id: "planning",
     label: "Planning",
+    color: "#5b6ee1",
+    icon: <CalendarDays className="h-5 w-5" />,
     title: "Le planning de tout le club",
     text: "Toutes les équipes sur une seule semaine, filtrable par jeu et par équipe. Chaque événement garde ce qu'il faut savoir avant de jouer.",
     points: [
@@ -119,6 +128,8 @@ const TABS: FeatureTab[] = [
   {
     id: "dispos",
     label: "Dispos",
+    color: "#4f9e72",
+    icon: <LayoutGrid className="h-5 w-5" />,
     title: "Les dispos de la semaine, et le bon créneau",
     text: "Chaque joueur remplit sa grille de la semaine. Tu vois d'un coup d'œil où la lineup est complète, et Numori propose les meilleurs créneaux pour caler un scrim.",
     points: [
@@ -131,6 +142,8 @@ const TABS: FeatureTab[] = [
   {
     id: "joueurs",
     label: "Joueurs",
+    color: "#4a9a93",
+    icon: <Smartphone className="h-5 w-5" />,
     title: "La page du joueur, sans compte",
     text: "Un lien d'équipe posté dans le salon : chaque joueur choisit son pseudo et arrive sur sa page, sur téléphone ou ordinateur.",
     points: [
@@ -145,6 +158,8 @@ const TABS: FeatureTab[] = [
   {
     id: "discord",
     label: "Discord",
+    color: "#5865f2",
+    icon: <Bell className="h-5 w-5" />,
     title: "Le rappel sur Discord",
     text: "Une heure avant chaque événement, le bot poste un message dans le salon de l'équipe. Pas de commande à apprendre.",
     points: [
@@ -157,6 +172,8 @@ const TABS: FeatureTab[] = [
   {
     id: "resultats",
     label: "Résultats",
+    color: "#d0595f",
+    icon: <ChartColumn className="h-5 w-5" />,
     title: "Résultats et stats",
     text: "Après un match ou un scrim, tu notes le score. Les stats s'additionnent sur la durée, par joueur et par équipe.",
     points: [
@@ -170,6 +187,8 @@ const TABS: FeatureTab[] = [
   {
     id: "strats",
     label: "Strats",
+    color: "#cf9440",
+    icon: <Crosshair className="h-5 w-5" />,
     title: "Tableaux de strat",
     text: "Prépare tes exécutions avant le scrim et partage-les à l'équipe.",
     points: ["Maps Valorant et CS2 : positions des joueurs, utilitaires, flèches et trajets.", "Draft LoL : bans et picks des deux côtés.", "Export en image, à poster sur Discord."],
@@ -187,6 +206,8 @@ const TABS: FeatureTab[] = [
   {
     id: "competition",
     label: "Compétition",
+    color: "#8a75c2",
+    icon: <Trophy className="h-5 w-5" />,
     title: "Pour la compétition",
     text: "Des outils pour trouver des scrims, organiser des tournois et connaître tes adversaires.",
     points: [
@@ -218,7 +239,9 @@ export default function Home() {
     <>
       <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6 sm:pt-20">
         <div className="max-w-3xl">
-          <h1 className="font-display text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">Planifie tes scrims. Tes joueurs répondent. Le bot les ping.</h1>
+          <h1 className="font-display text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
+            Planifie tes scrims. Tes joueurs répondent. <span className="text-accent">Le bot les ping.</span>
+          </h1>
           <p className="mt-5 max-w-2xl text-lg text-gray-400">
             Numori est le planning des clubs et des équipes esport : matchs, scrims et entraînements de toutes tes équipes, les dispos des joueurs, les
             convocations et les rappels sur Discord, puis les résultats et les stats.
@@ -234,14 +257,18 @@ export default function Home() {
           <p className="mt-4 text-sm text-gray-500">Gratuit. Prêt en cinq minutes. Les joueurs n&apos;ont pas de compte à créer.</p>
           <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-400" aria-label="Jeux pris en charge">
             {GAMES.map((g) => (
-              <li key={g.name} className="flex items-center gap-2">
+              <li
+                key={g.name}
+                className="flex items-center gap-2 rounded-md border px-2.5 py-1 font-medium"
+                style={{ color: g.color, borderColor: `color-mix(in oklab, ${g.color} 35%, transparent)`, background: `color-mix(in oklab, ${g.color} 10%, transparent)` }}
+              >
                 <span className="h-2 w-2 rounded-[2px]" style={{ background: g.color }} aria-hidden />
                 {g.name}
               </li>
             ))}
           </ul>
         </div>
-        <figure className="mt-12">
+        <figure className="mt-12 rounded-xl border border-accent/25 bg-accent/10 p-2 sm:p-4">
           <Shot
             src="/screens/accueil-planning.webp"
             sizes="(min-width: 1200px) 1104px, calc(100vw - 32px)"
@@ -250,7 +277,7 @@ export default function Home() {
             priority
             alt="Semaine de trois équipes sur le planning Numori : scrims, matchs et entraînements, avec l'heure, l'adversaire et le nombre de joueurs prêts"
           />
-          <figcaption className="mt-3 text-sm text-gray-500">
+          <figcaption className="mt-3 px-1 text-sm text-gray-400">
             La semaine de trois équipes : chaque bloc indique le type, l&apos;heure, l&apos;adversaire et combien de joueurs ont confirmé.
           </figcaption>
         </figure>
@@ -260,8 +287,15 @@ export default function Home() {
         <h2 className="font-display text-3xl font-semibold tracking-tight">Pour qui</h2>
         <div className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line md:grid-cols-3">
           {AUDIENCE.map((a) => (
-            <div key={a.title} className="bg-surface p-5">
-              <h3 className="font-semibold">{a.title}</h3>
+            <div key={a.title} className="border-t-2 bg-surface p-5" style={{ borderTopColor: a.color }}>
+              <span
+                className="flex h-10 w-10 items-center justify-center rounded-lg"
+                style={{ background: `color-mix(in oklab, ${a.color} 24%, transparent)`, color: a.color }}
+                aria-hidden
+              >
+                <a.icon className="h-5 w-5" />
+              </span>
+              <h3 className="mt-4 font-semibold">{a.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-gray-400">{a.text}</p>
             </div>
           ))}
@@ -280,7 +314,9 @@ export default function Home() {
         <ol className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line md:grid-cols-3">
           {SETUP.map((s, i) => (
             <li key={s.title} className="bg-surface p-5">
-              <span className="font-mono text-sm text-accent">0{i + 1}</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-full font-mono text-sm font-semibold text-ink" style={{ background: s.color }}>
+                {i + 1}
+              </span>
               <h3 className="mt-2 font-semibold">{s.title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-gray-400">{s.text}</p>
             </li>
@@ -303,8 +339,7 @@ export default function Home() {
             <tbody className="divide-y divide-line">
               {PER_GAME.map((g) => (
                 <tr key={g.name}>
-                  <td className="whitespace-nowrap px-4 py-3 font-medium">
-                    <span className="mr-2 inline-block h-2 w-2 rounded-[2px] align-middle" style={{ background: g.color }} aria-hidden />
+                  <td className="whitespace-nowrap border-l-2 px-4 py-3 font-medium" style={{ borderLeftColor: g.color, color: g.color }}>
                     {g.name}
                   </td>
                   <td className="px-4 py-3 text-gray-400">{g.options}</td>
