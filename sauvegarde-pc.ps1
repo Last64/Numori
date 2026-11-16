@@ -12,9 +12,13 @@ New-Item -ItemType Directory -Force $dest | Out-Null
 function Note($msg) { "$(Get-Date -Format 'yyyy-MM-dd HH:mm') $msg" | Add-Content -Path $log -Encoding utf8 }
 
 try {
-  # nom de la sauvegarde la plus récente sur le serveur
-  $latest = (& ssh.exe @sshOpts $server "ls -1 /root/numori/data/backups/planning-*.db 2>/dev/null | sort | tail -n 1").Trim()
-  if (-not $latest) { Note "Aucune sauvegarde trouvée sur le serveur"; exit 1 }
+  # nom de la sauvegarde la plus récente sur le serveur ; au réveil du PC le réseau peut mettre un moment : jusqu'à 5 essais
+  $latest = $null
+  for ($i = 1; $i -le 5 -and -not $latest; $i++) {
+    $out = & ssh.exe @sshOpts $server "ls -1 /root/numori/data/backups/planning-*.db 2>/dev/null | sort | tail -n 1"
+    if ($out) { $latest = "$out".Trim() } elseif ($i -lt 5) { Start-Sleep -Seconds 60 }
+  }
+  if (-not $latest) { Note "Serveur injoignable ou aucune sauvegarde trouvée (5 essais)"; exit 1 }
   $name = Split-Path $latest -Leaf
   $target = Join-Path $dest $name
   if (Test-Path $target) { Note "$name déjà copiée"; exit 0 }
