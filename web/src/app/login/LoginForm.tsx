@@ -117,6 +117,15 @@ export default function LoginForm({ providers }: { providers: Providers }) {
           <p className="text-xs text-gray-500">Le mot de passe est pour le staff invité : il se choisit depuis le lien d&apos;invitation.</p>
         </div>
 
+        {providers.discord && (
+          <p className="mt-4 text-center text-sm text-gray-400">
+            Tu es joueur ?{" "}
+            <a href="/joueur" className="text-accent hover:underline">
+              Espace joueur
+            </a>
+          </p>
+        )}
+
         {providers.sitePassword && (
           <div className="mt-4 text-center text-xs text-gray-500">
             {showSite ? (

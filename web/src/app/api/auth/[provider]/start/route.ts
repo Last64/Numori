@@ -19,7 +19,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/auth/[provid
   const requested = sp.get("mode");
   const mode: OAuthMode = isOAuthMode(requested) ? requested : "login";
   // les modes joueur et bot n'existent que chez Discord
-  if (provider !== "discord" && (mode === "player" || mode === "recover" || mode === "bot")) return back("/login?erreur=service");
+  if (provider !== "discord" && (mode === "player" || mode === "recover" || mode === "bot" || mode === "playerlogin")) return back("/login?erreur=service");
 
   const session = await getSession();
   if (mode === "link" && session?.kind !== "user") return back("/login?erreur=session");

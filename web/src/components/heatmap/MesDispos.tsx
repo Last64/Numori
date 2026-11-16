@@ -197,6 +197,9 @@ function EraseMyData({ token, name, team, onErased }: { token: string; name: str
   const toast = useToast();
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-xs text-muted">
+      <a href="/joueur" className="hover:text-foreground">
+        Espace joueur (toutes tes équipes)
+      </a>
       <a href="/confidentialite" className="hover:text-foreground">
         Mes données
       </a>

@@ -196,4 +196,24 @@ ok(join2 !== join1, "changing the link gives a new one");
 jpage = await (await fetch(`${B}/equipe/${jt}`)).text();
 ok(jpage.includes("Lien introuvable") && !jpage.includes("SansDiscord"), "the old link no longer works");
 
+// ---- espace joueur : connexion Discord, toutes ses équipes (ici deux clubs), une seule grille de dispos
+const signed = (payload) => `${Buffer.from(payload).toString("base64url")}.${crypto.createHmac("sha256", SECRET).update(payload).digest("base64url")}`;
+const DID = "223456789012345678";
+db.prepare("UPDATE players SET discord_id = ? WHERE team_id = ? AND name = 'Etranger'").run(DID, otherTeam.id);
+const pcookie = `numori_player=${signed(`player:${DID}:${Date.now() + 3600e3}`)}`;
+ok((await fetch(`${B}/api/joueur/slots`)).status === 401, "player space needs a Discord sign-in");
+ok((await fetch(`${B}/api/joueur/slots`, { headers: { cookie: `numori_player=${signed(`player:${DID}:${Date.now() - 1000}`)}` } })).status === 401, "expired player session refused");
+ok((await fetch(`${B}/api/joueur/slots`, { headers: { cookie: pcookie.replace(/.$/, "x") } })).status === 401, "tampered player session refused");
+let ps = await (await fetch(`${B}/api/joueur/slots`, { headers: { cookie: pcookie } })).json();
+ok(ps.teams === 2, "both teams of this Discord account found, across two clubs");
+r = await fetch(`${B}/api/joueur/slots`, { method: "PUT", headers: { cookie: pcookie, "content-type": "application/json", origin: B }, body: JSON.stringify({ week: ps.week, cells: [{ day: 2, slot: 3, status: "YES" }] }) });
+ok(r.status === 200, "shared grid saved");
+ok(db.prepare("SELECT count(*) n FROM availability_slots WHERE player_id IN (?, ?) AND day = 2 AND slot = 3").get(ad, et).n === 2, "one change applied to every team");
+const spage = await (await fetch(`${B}/joueur`, { headers: { cookie: pcookie } })).text();
+ok(spage.includes("Alpha") && spage.includes("Autre") && spage.includes("Club Compet") && spage.includes("Club Espion"), "player space lists each team and its club");
+ok(!(await (await fetch(`${B}/joueur`)).text()).includes("Club Compet"), "without sign-in, the page only offers to connect");
+const pl = await fetch(`${B}/api/auth/discord/start?mode=playerlogin`, { redirect: "manual" });
+const plu = new URL(pl.headers.get("location") ?? "http://x");
+ok(plu.host === "discord.com" && plu.searchParams.get("scope") === "identify", "player sign-in asks Discord for identity only");
+
 console.log(`\n${pass} ok, ${fail} fail`);

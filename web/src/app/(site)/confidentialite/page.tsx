@@ -103,7 +103,8 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     body: (
       <p>
         Un cookie pour rester connecté, un cookie temporaire (10 minutes) pendant une connexion avec Google ou Discord, et un cookie
-        qui retient si le guide de démarrage est masqué. Pas de
+        qui retient si le guide de démarrage est masqué. Un joueur qui ouvre l&apos;espace joueur avec Discord reçoit un cookie de
+        connexion (90 jours) qui ne contient que son identifiant Discord, signé. Pas de
         publicité, pas de mesure d&apos;audience, pas de pistage. Les joueurs n&apos;ont pas de compte : leur lien perso contient un jeton
         signé qui ne donne accès qu&apos;à leurs propres réponses, et le téléphone le garde pour rouvrir l&apos;appli.
       </p>

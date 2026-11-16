@@ -14,6 +14,7 @@ import {
 } from "@/lib/accounts";
 import { createPlayerToken, sign, startSession, unsign, verifyPlayerToken } from "@/lib/auth";
 import { db, type Player } from "@/lib/db";
+import { startPlayerSession } from "@/lib/playerSpace";
 import { blockedFor, recordFailure } from "@/lib/rateLimit";
 import { SITE_URL } from "@/lib/siteUrl";
 import { OAUTH_COOKIE, discordBotGuild, fetchProfile, isProvider, type OAuthMode } from "@/lib/oauth";
@@ -73,6 +74,18 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/auth/[provid
       return back("ok");
     } catch {
       return back("erreur");
+    }
+  }
+
+  // espace joueur : connexion avec Discord, sans mot de passe ; la page montre les équipes où ce compte est inscrit
+  if (st.mode === "playerlogin") {
+    if (cancelled) return to("/joueur?discord=annule");
+    try {
+      const me = await fetchProfile(provider, sp.get("code")!, st.verifier);
+      await startPlayerSession(me.id);
+      return to("/joueur");
+    } catch {
+      return to("/joueur?discord=erreur");
     }
   }
 

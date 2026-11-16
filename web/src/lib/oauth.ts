@@ -39,8 +39,8 @@ export function pkce() {
  * - recover : un joueur retrouve son lien perso grâce à son compte Discord ;
  * - bot : le staff ajoute le bot Numori à son serveur (Discord renvoie le serveur choisi).
  */
-export type OAuthMode = "login" | "link" | "player" | "recover" | "bot";
-export const isOAuthMode = (v: unknown): v is OAuthMode => v === "login" || v === "link" || v === "player" || v === "recover" || v === "bot";
+export type OAuthMode = "login" | "link" | "player" | "recover" | "bot" | "playerlogin";
+export const isOAuthMode = (v: unknown): v is OAuthMode => v === "login" || v === "link" || v === "player" || v === "recover" || v === "bot" || v === "playerlogin";
 
 /** Voir les salons, envoyer des messages et des embeds */
 export const BOT_PERMISSIONS = 1024 + 2048 + 16384;
@@ -64,7 +64,7 @@ export function authorizeUrl(p: Provider, state: string, challenge: string, mode
     redirect_uri: redirectUri(p),
     response_type: "code",
     // un joueur n'a besoin que de son identifiant ; l'adresse e-mail sert seulement aux comptes
-    scope: mode === "bot" ? "bot" : mode === "player" || mode === "recover" ? "identify" : "identify email",
+    scope: mode === "bot" ? "bot" : mode === "player" || mode === "recover" || mode === "playerlogin" ? "identify" : "identify email",
     state,
   };
   if (mode === "bot") params.permissions = String(BOT_PERMISSIONS);
