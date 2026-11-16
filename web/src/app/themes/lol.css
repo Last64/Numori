@@ -1,0 +1,31 @@
+/*
+ * DA League of Legends : appliquée quand une page est filtrée sur LoL (<html data-game="lol">).
+ * Bleu très sombre, or Hextech, texte crème ; titres en Cinzel (police libre aux capitales classiques, proche de celle du jeu).
+ *
+ * Variables disponibles : voir le haut de valorant.css (mêmes noms pour tous les jeux).
+ * Pour aller plus loin, écris tes règles sous [data-game="lol"].
+ */
+[data-game="lol"] {
+  --background: #010a13;
+  --surface: #0a1422;
+  --raised: #111d2e;
+  --sunken: #050e18;
+  --line: #1e2a38;
+  --line-strong: #463714;
+
+  --foreground: #f0e6d2;
+  --muted: #a09b8c;
+  --subtle: #78746a;
+
+  --accent: #c8aa6e;
+  --accent-strong: #dcc08a;
+  --ink: #010a13;
+
+  --game: #c8aa6e;
+  --font-title: var(--font-lol), var(--font-body);
+}
+
+[data-game="lol"] :is(h1, h2, .font-display) {
+  font-family: var(--font-title);
+  letter-spacing: 0.02em;
+}

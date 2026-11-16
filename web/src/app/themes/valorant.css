@@ -1,0 +1,40 @@
+/*
+ * DA Valorant : appliquée quand une page est filtrée sur Valorant (<html data-game="valorant">).
+ * Bleu nuit, rouge Valorant, blanc cassé ; titres en Barlow Condensed (police libre proche du DIN condensé du jeu).
+ *
+ * Tu peux changer librement les valeurs ci-dessous. Variables disponibles :
+ *   --background   fond de la page          --surface      fond des cartes
+ *   --raised       survol, éléments levés   --sunken       champs de saisie
+ *   --line         bordures                 --line-strong  bordures au survol
+ *   --foreground   texte principal          --muted        texte secondaire   --subtle  texte discret
+ *   --accent       boutons principaux, liens --accent-strong survol des boutons  --ink     texte posé sur l'accent
+ *   --game         liseré et badge du jeu    --font-title   police des titres
+ * Pour aller plus loin, écris tes règles sous [data-game="valorant"] (ex. : [data-game="valorant"] .card { ... }).
+ * Reste lisible : vérifie que --ink sur --accent et --foreground sur --background gardent un bon contraste.
+ */
+[data-game="valorant"] {
+  --background: #0f1923;
+  --surface: #16222d;
+  --raised: #1d2a36;
+  --sunken: #0c141c;
+  --line: #24323e;
+  --line-strong: #34444f;
+
+  --foreground: #ece8e1;
+  --muted: #a3abb2;
+  --subtle: #76808a;
+
+  --accent: #ff4655;
+  --accent-strong: #ff5f6c;
+  --ink: #0f1923;
+
+  --game: #ff4655;
+  --font-title: var(--font-valorant), var(--font-body);
+}
+
+/* titres en capitales espacées, comme dans le jeu */
+[data-game="valorant"] :is(h1, h2, .font-display) {
+  font-family: var(--font-title);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}

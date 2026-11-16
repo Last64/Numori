@@ -29,25 +29,16 @@
   /* couleur sobre du jeu, pour le badge et le liseré gauche des blocs */
   --game: #6b7280;
 
+  /* police des titres : Inter par défaut, celle du jeu sur une page filtrée (app/themes) */
+  --font-title: var(--font-body);
+
   /* rayons et espacements */
   --radius-sm: 4px;
   --radius: 6px;
   --radius-lg: 8px;
 }
 
-/* chaque jeu ne change que sa couleur d'identification, jamais le reste de l'interface */
-[data-game="valorant"] {
-  --game: #d4545f;
-}
-[data-game="lol"] {
-  --game: #c3a265;
-}
-[data-game="cs2"] {
-  --game: #d1923a;
-}
-[data-game="rocketleague"] {
-  --game: #4b88d6;
-}
+/* la DA de chaque jeu (couleurs, police des titres) est dans app/themes/<jeu>.css */
 
 @theme inline {
   --color-background: var(--background);
@@ -66,7 +57,7 @@
   --color-game: var(--game);
   --font-sans: var(--font-body);
   --font-mono: var(--font-code);
-  --font-display: var(--font-body);
+  --font-display: var(--font-title);
   --radius-lg: var(--radius-lg);
   --radius-md: var(--radius);
 }

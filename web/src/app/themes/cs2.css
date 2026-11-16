@@ -1,0 +1,32 @@
+/*
+ * DA Counter-Strike 2 : appliquée quand une page est filtrée sur CS2 (<html data-game="cs2">).
+ * Gris anthracite, orange CS, texte gris clair ; titres en Rajdhani (police libre anguleuse, dans l'esprit de l'interface du jeu).
+ *
+ * Variables disponibles : voir le haut de valorant.css (mêmes noms pour tous les jeux).
+ * Pour aller plus loin, écris tes règles sous [data-game="cs2"].
+ */
+[data-game="cs2"] {
+  --background: #121418;
+  --surface: #1a1d22;
+  --raised: #22262c;
+  --sunken: #0e1013;
+  --line: #2a2f36;
+  --line-strong: #3a4048;
+
+  --foreground: #e8e8e6;
+  --muted: #a0a4a8;
+  --subtle: #747a80;
+
+  --accent: #de9b35;
+  --accent-strong: #e9ad52;
+  --ink: #121418;
+
+  --game: #de9b35;
+  --font-title: var(--font-cs2), var(--font-body);
+}
+
+[data-game="cs2"] :is(h1, h2, .font-display) {
+  font-family: var(--font-title);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
