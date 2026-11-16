@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Link2 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import EventModal from "@/components/EventModal";
 import { GameBadge } from "@/components/GameSelect";
 import SlotGrid, { type CellChange } from "@/components/heatmap/SlotGrid";
@@ -27,25 +27,29 @@ const fmtWeek = (week: string) => {
 };
 
 /** Grille hebdomadaire : vue consolidée pour le staff, et saisie des dispos joueur par joueur */
-export default function DisposPage() {
+export default function DisposPage({ initialTeams = null, initialGrid = null }: { initialTeams?: TeamWithPlayers[] | null; initialGrid?: Grid | null }) {
   const toast = useToast();
-  const [teams, setTeams] = useState<TeamWithPlayers[]>([]);
-  const [teamId, setTeamId] = useState<number>();
+  const [teams, setTeams] = useState<TeamWithPlayers[]>(initialTeams ?? []);
+  const [teamId, setTeamId] = useState<number | undefined>(initialTeams?.[0]?.id);
   const [week, setWeek] = useState(() => weekStartOf(new Date()));
-  const [grid, setGrid] = useState<Grid | null>(null);
+  // la grille calculée par le serveur (heure UTC) ne sert que si elle tombe sur la même semaine que le navigateur
+  const [grid, setGrid] = useState<Grid | null>(() => (initialGrid && initialGrid.week === weekStartOf(new Date()) ? initialGrid : null));
+  /** grille déjà là pour (équipe, semaine) : pas besoin de la redemander au premier affichage */
+  const preloaded = useRef(grid && initialTeams?.[0] ? `${initialTeams[0].id}:${grid.week}` : null);
   const [mode, setMode] = useState<"team" | "player">("team");
   const [playerId, setPlayerId] = useState<number>();
   const [error, setError] = useState<string | null>(null);
   const [schedule, setSchedule] = useState<{ start: Date; end: Date; type: EventType } | null>(null);
 
   useEffect(() => {
+    if (initialTeams) return;
     api<TeamWithPlayers[]>("/api/teams")
       .then((t) => {
         setTeams(t);
         setTeamId((id) => id ?? t[0]?.id);
       })
       .catch((err) => setError((err as Error).message));
-  }, []);
+  }, [initialTeams]);
 
   const load = useCallback(async () => {
     if (!teamId) return;
@@ -58,6 +62,10 @@ export default function DisposPage() {
   }, [teamId, week]);
   useEffect(() => {
     if (!teamId) return;
+    if (`${teamId}:${week}` === preloaded.current) {
+      preloaded.current = null;
+      return;
+    }
     api<Grid>(`/api/slots?teamId=${teamId}&week=${week}`)
       .then((g) => {
         setGrid(g);

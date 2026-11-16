@@ -37,24 +37,27 @@ function countdown(ms: number) {
   return `dans ${Math.round(h / 24)} jours`;
 }
 
-export default function MatchPage({ id }: { id: number }) {
+type ImportInfo = { configured: boolean; lastAttempt: { at: string; ok: boolean; message: string | null } | null };
+export type MatchInitial = { event: EventWithDetails; teams: TeamWithPlayers[]; importInfo: ImportInfo | null; history: HeadToHeadData | null };
+
+export default function MatchPage({ id, initial = null }: { id: number; initial?: MatchInitial | null }) {
   const toast = useToast();
-  const [event, setEvent] = useState<EventWithDetails | null>(null);
-  const [teams, setTeams] = useState<TeamWithPlayers[]>([]);
+  const [event, setEvent] = useState<EventWithDetails | null>(initial?.event ?? null);
+  const [teams, setTeams] = useState<TeamWithPlayers[]>(initial?.teams ?? []);
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [editing, setEditing] = useState<null | "infos" | "suivi">(null);
   const [mapIndex, setMapIndex] = useState<number | "all">("all");
-  const [importInfo, setImportInfo] = useState<{ configured: boolean; lastAttempt: { at: string; ok: boolean; message: string | null } | null } | null>(null);
+  const [importInfo, setImportInfo] = useState<ImportInfo | null>(initial?.importInfo ?? null);
   const [importing, setImporting] = useState(false);
-  const [history, setHistory] = useState<HeadToHeadData | null>(null);
+  const [history, setHistory] = useState<HeadToHeadData | null>(initial?.history ?? null);
 
   const load = useCallback(
     () =>
       Promise.all([
         api<EventWithDetails>(`/api/events/${id}`),
         api<TeamWithPlayers[]>("/api/teams"),
-        api<NonNullable<typeof importInfo>>(`/api/events/${id}/import`).catch(() => null),
+        api<ImportInfo>(`/api/events/${id}/import`).catch(() => null),
         api<HeadToHeadData | null>(`/api/events/${id}/history`).catch(() => null),
       ]).then(([e, t, imp, h]) => {
         setEvent(e);
@@ -67,7 +70,8 @@ export default function MatchPage({ id }: { id: number }) {
   );
 
   useEffect(() => {
-    load().catch((err) => setError((err as Error).message));
+    // déjà là si la page est arrivée avec ses données : on ne recharge qu'au rafraîchissement suivant
+    if (!initial) load().catch((err) => setError((err as Error).message));
     // horloge (début, fin du match) et rafraîchissement des stats
     const tick = setInterval(() => setNow(Date.now()), 15_000);
     const refresh = setInterval(() => load().catch(() => {}), REFRESH_MS);
@@ -75,7 +79,7 @@ export default function MatchPage({ id }: { id: number }) {
       clearInterval(tick);
       clearInterval(refresh);
     };
-  }, [load]);
+  }, [load, initial]);
 
   async function runImport() {
     setImporting(true);

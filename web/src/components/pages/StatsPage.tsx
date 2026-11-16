@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GameBadge } from "@/components/GameSelect";
 import GameTheme from "@/components/GameTheme";
 import { ResultBadge } from "@/components/ScrimLog";
@@ -15,24 +15,31 @@ const pct = (v: number | null) => (v === null ? "—" : `${v} %`);
 const rateColor = (v: number | null) => (v === null ? "#64748b" : v >= 60 ? "#4f9e72" : v >= 45 ? "#cf9440" : "#d0595f");
 
 /** Tableau de bord : résultats de l'équipe et assiduité des joueurs */
-export default function StatsPage() {
-  const [teams, setTeams] = useState<TeamWithPlayers[]>([]);
-  const [teamId, setTeamId] = useState<number>();
+export default function StatsPage({ initialTeams = null, initialStats = null }: { initialTeams?: TeamWithPlayers[] | null; initialStats?: TeamStats | null }) {
+  const [teams, setTeams] = useState<TeamWithPlayers[]>(initialTeams ?? []);
+  const [teamId, setTeamId] = useState<number | undefined>(initialTeams?.[0]?.id);
   const [days, setDays] = useState(90);
-  const [stats, setStats] = useState<TeamStats | null>(null);
+  const [stats, setStats] = useState<TeamStats | null>(initialStats);
   const [error, setError] = useState<string | null>(null);
+  /** stats de la première équipe sur 90 jours, arrivées avec la page : pas besoin de les redemander au premier affichage */
+  const preloaded = useRef(initialStats && initialTeams?.[0] ? `${initialTeams[0].id}:90` : null);
 
   useEffect(() => {
+    if (initialTeams) return;
     api<TeamWithPlayers[]>("/api/teams")
       .then((t) => {
         setTeams(t);
         setTeamId((id) => id ?? t[0]?.id);
       })
       .catch((err) => setError((err as Error).message));
-  }, []);
+  }, [initialTeams]);
 
   useEffect(() => {
     if (!teamId) return;
+    if (`${teamId}:${days}` === preloaded.current) {
+      preloaded.current = null;
+      return;
+    }
     api<TeamStats>(`/api/stats?teamId=${teamId}&days=${days}`)
       .then((s) => {
         setStats(s);

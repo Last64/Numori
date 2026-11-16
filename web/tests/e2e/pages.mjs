@@ -24,6 +24,7 @@ const ev = await api("/api/events", "POST", { team_id: team.id, type: "SCRIM", t
 await api("/api/opponents/file", "PUT", { name: "Rival Pages", notes: "note" });
 await api("/api/tournaments", "POST", { name: "Tournoi Pages", game: "valorant", format: "double", team_id: team.id, participants: ["X", "Y", "Z"] });
 const link = (await api(`/api/players/${team.players[0].id}/dispo-link`)).url;
+await api("/api/boards", "POST", { title: "Board Pages", game: "valorant", kind: "map", map: "Ascent", side: "ATK" });
 
 const pages = [
   ["/planning", "Pour bien démarrer"],
@@ -36,8 +37,10 @@ const pages = [
   [new URL(link).pathname + new URL(link).search, "Joueur Pages"],
   [new URL(link).pathname + new URL(link).search, "Mes stats"],
   ["/scrims", "Publier un créneau"],
-  // la page d'un match charge ses données dans le navigateur : on vérifie seulement qu'elle se dessine sans erreur
-  [`/matchs/${ev.id}`, "<main"],
+  ["/dispos", "Joueur Pages"],
+  ["/stats", "Equipe Pages"],
+  ["/strats", "Board Pages"],
+  [`/matchs/${ev.id}`, "Rival Pages"],
 ];
 for (const [path, text] of pages) {
   const res = await fetch(B + path, { headers: { cookie } });

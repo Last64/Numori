@@ -11,23 +11,25 @@ import type { TeamWithPlayers } from "@/lib/queries";
 const GAMES = Object.keys(BOARD_GAMES) as BoardGame[];
 
 /** Liste des tableaux de strat (Valorant, LoL, CS2) et des drafts LoL, et création */
-export default function BoardsPage() {
+export default function BoardsPage({ initialBoards = null, initialTeams = null }: { initialBoards?: BoardSummary[] | null; initialTeams?: TeamWithPlayers[] | null }) {
   const router = useRouter();
-  const [boards, setBoards] = useState<BoardSummary[] | null>(null);
-  const [teams, setTeams] = useState<TeamWithPlayers[]>([]);
+  const [boards, setBoards] = useState<BoardSummary[] | null>(initialBoards);
+  const [teams, setTeams] = useState<TeamWithPlayers[]>(initialTeams ?? []);
   const [game, setGame] = useState<BoardGame>("valorant");
   const [form, setForm] = useState({ kind: "map", title: "", map: BOARD_GAMES.valorant.maps[0], side: "ATK", team_id: "" });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  // les tableaux et les équipes arrivent avec la page ; sinon (page ouverte sans eux) on les demande
   useEffect(() => {
+    if (initialBoards && initialTeams) return;
     api<BoardSummary[]>("/api/boards")
       .then(setBoards)
       .catch((err) => setError((err as Error).message));
     api<TeamWithPlayers[]>("/api/teams")
       .then(setTeams)
       .catch(() => {});
-  }, []);
+  }, [initialBoards, initialTeams]);
 
   function changeGame(g: BoardGame) {
     setGame(g);
