@@ -1,5 +1,6 @@
 "use client";
 
+import BrandLoader from "@/components/BrandLoader";
 import { Trophy } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -127,6 +128,7 @@ function NewTournament({ teams }: { teams: TeamWithPlayers[] }) {
   return (
     <form onSubmit={submit} className="card h-fit space-y-4 p-5">
       <h2 className="font-semibold">Nouveau tournoi</h2>
+      {saving && <BrandLoader overlay label="Création du tournoi" />}
       <div>
         <label className="label" htmlFor="tn-name">
           Nom

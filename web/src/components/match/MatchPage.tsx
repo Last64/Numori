@@ -1,5 +1,6 @@
 "use client";
 
+import BrandLoader from "@/components/BrandLoader";
 import { Ban, ChartColumn, Compass, Pencil, Play, Target, Zap } from "lucide-react";
 import { EventTypeIcon } from "@/components/icons";
 import { useCallback, useEffect, useState } from "react";
@@ -106,7 +107,7 @@ export default function MatchPage({ id, initial = null }: { id: number; initial?
   if (!event) {
     return (
       <>
-        <main className="flex flex-1 items-center justify-center p-6 text-gray-500">Chargement…</main>
+        <BrandLoader label="Chargement du match" />
       </>
     );
   }
@@ -137,6 +138,7 @@ export default function MatchPage({ id, initial = null }: { id: number; initial?
   return (
     <>
       <GameTheme game={event.game} />
+      {importing && <BrandLoader overlay label="Import des stats Valorant" />}
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-5 p-4 sm:p-6">
         <a href="/planning" className="text-sm text-gray-400 hover:text-white">
           Retour au planning

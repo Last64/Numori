@@ -1,5 +1,6 @@
 "use client";
 
+import BrandLoader from "@/components/BrandLoader";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { DiscordMark } from "@/components/BrandMarks";
@@ -107,7 +108,7 @@ export default function MesDispos({
         </div>
       </main>
     );
-  if (!data && !error) return <main className="flex flex-1 items-center justify-center p-6 text-gray-500">Chargement…</main>;
+  if (!data && !error) return <BrandLoader label="Ouverture de ta page" />;
 
   return (
     <main className="relative mx-auto w-full max-w-3xl flex-1 space-y-5 p-4 sm:p-6">
