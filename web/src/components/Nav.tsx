@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, ChartColumn, ChevronDown, Crosshair, Handshake, KeyRound, LayoutGrid, LifeBuoy, LogOut, Menu, Search, Swords, Trophy, Users, X } from "lucide-react";
+import { CalendarDays, ChartColumn, ChevronDown, Crosshair, Handshake, House, KeyRound, LayoutGrid, LifeBuoy, LogOut, Menu, Search, Swords, Trophy, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
@@ -175,6 +175,7 @@ export default function Nav() {
         <nav className="space-y-0.5" aria-label="Aide">
           {item("/support", "Support", LifeBuoy, supportCount)}
           {item("/acces", "Accès", KeyRound)}
+          {item("/", "Accueil du site", House)}
         </nav>
       </div>
       <div className="mt-auto border-t border-line pt-3">
