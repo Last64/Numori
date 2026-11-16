@@ -60,7 +60,7 @@ export const FORMAT_INFO: Record<TournamentFormat, { label: string; hint: string
   groups: { label: "Poules puis phase finale", hint: "Plusieurs poules, puis les premiers de chaque poule jouent un tableau à élimination." },
 };
 export const isFormat = (v: unknown): v is TournamentFormat => typeof v === "string" && v in FORMAT_INFO;
-export const BEST_OF = [1, 3, 5] as const;
+export const BEST_OF = [1, 3, 5, 7] as const;
 export const MAX_PARTICIPANTS = 64;
 
 /** Ordre des têtes de série pour un tableau de `size` places : 1 contre 8, 4 contre 5, 2 contre 7… */

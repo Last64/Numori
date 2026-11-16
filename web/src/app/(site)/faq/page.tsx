@@ -26,7 +26,7 @@ const FAQ = [
   },
   {
     q: "À quoi sert le bot Discord ?",
-    a: "À pinger les joueurs convoqués avant chaque événement, avec l'heure, l'adversaire et les maps. Tout le reste se fait sur le site.",
+    a: "À envoyer un ping aux joueurs convoqués avant chaque événement, avec l'heure, l'adversaire et les maps. Tout le reste se fait sur le site.",
   },
   {
     q: "Le rappel arrive combien de temps avant ?",

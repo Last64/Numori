@@ -65,7 +65,7 @@ export type GameConfig = {
   mvp: string;
 };
 
-const FORMATS = ["BO1", "BO3", "BO5"] as const;
+const FORMATS = ["BO1", "BO3", "BO5", "BO7"] as const;
 
 export const GAMES = [
   {

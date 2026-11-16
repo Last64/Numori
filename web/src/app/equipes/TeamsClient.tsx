@@ -375,7 +375,7 @@ function TeamReady({ team, run, onDone }: { team: TeamWithPlayers; run: (fn: () 
 
       <div className="rounded-md border border-line p-4">
         <h3 className="font-medium">1. Le salon des rappels</h3>
-        <p className="mb-3 text-sm text-gray-400">Avant chaque événement, le bot y pinge les joueurs convoqués.</p>
+        <p className="mb-3 text-sm text-gray-400">Avant chaque événement, le bot y ping les joueurs convoqués.</p>
         <ChannelPicker value={channel} onChange={setChannel} />
         {channel !== (team.discord_channel_id ?? "") && (
           <div className="mt-3 flex justify-end">
@@ -603,7 +603,7 @@ function TeamDetail({
 
       <Section
         title="Discord"
-        text="Avant chaque événement, le bot pinge les joueurs convoqués dans ce salon (heure, adversaire, maps). Le webhook sert aux annonces et aux appels aux remplaçants envoyés depuis le site."
+        text="Avant chaque événement, le bot ping les joueurs convoqués dans ce salon (heure, adversaire, maps). Le webhook sert aux annonces et aux appels aux remplaçants envoyés depuis le site."
         aside={
           <div className="flex gap-1.5 text-xs">
             <Chip ok={!!team.discord_channel_id}>Salon</Chip>
@@ -730,7 +730,7 @@ function PlayerRow({ player, roles, riot, run }: { player: Player; roles: readon
           className={`input w-44 px-2 py-1 font-mono text-xs ${player.discord_id ? "" : "border-dashed"}`}
           placeholder="ID Discord"
           inputMode="numeric"
-          title="Pour qu'il soit pingé avant les événements : sur Discord, Paramètres, Avancés, Mode développeur ; puis clic droit sur le joueur, Copier l'identifiant"
+          title="Pour qu'il reçoive un ping avant les événements : sur Discord, Paramètres, Avancés, Mode développeur ; puis clic droit sur le joueur, Copier l'identifiant"
           value={discordId}
           aria-label={`ID Discord de ${player.name}`}
           onChange={(e) => setDiscordId(e.target.value.replace(/\D/g, ""))}
@@ -850,7 +850,7 @@ function ChannelPicker({ value, onChange }: { value: string; onChange: (id: stri
     return (
       <div className="rounded-md border border-line bg-sunken p-3 text-sm">
         <p className="text-gray-300">
-          {setup.guild ? `Le bot n'est plus sur le serveur « ${setup.guild.name} ».` : "Pour que le bot pinge tes joueurs, ajoute-le d'abord au serveur Discord de ton club."}
+          {setup.guild ? `Le bot n'est plus sur le serveur « ${setup.guild.name} ».` : "Pour que le bot ping tes joueurs, ajoute-le d'abord au serveur Discord de ton club."}
         </p>
         {setup.addUrl ? (
           <a href={setup.addUrl} className="btn-primary mt-3">

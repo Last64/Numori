@@ -19,7 +19,7 @@ const when = (start: string, end: string) => {
   const t = (d: Date) => d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
   return `${day.charAt(0).toUpperCase()}${day.slice(1)}, ${t(s)} - ${t(new Date(end))}`;
 };
-const FORMATS = ["BO1", "BO2", "BO3", "2 maps", "3 maps", "24 rounds", "2 games", "3 games"];
+const FORMATS = ["BO1", "BO2", "BO3", "BO5", "BO7", "2 maps", "3 maps", "24 rounds", "2 games", "3 games"];
 
 /** Bourse aux scrims : les créneaux des autres clubs, les siens, et ses demandes */
 export default function ScrimsPage({ initial, teams }: { initial: Board; teams: TeamWithPlayers[] }) {

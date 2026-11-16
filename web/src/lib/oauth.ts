@@ -35,7 +35,7 @@ export function pkce() {
 /**
  * Pourquoi on passe par Google ou Discord :
  * - login / link : se connecter, ou ajouter ce moyen de connexion à son compte ;
- * - player : un joueur relie son compte Discord depuis sa page perso (pour être pingé) ;
+ * - player : un joueur relie son compte Discord depuis sa page perso (pour recevoir les pings) ;
  * - recover : un joueur retrouve son lien perso grâce à son compte Discord ;
  * - bot : le staff ajoute le bot Numori à son serveur (Discord renvoie le serveur choisi).
  */

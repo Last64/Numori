@@ -3,7 +3,7 @@ import * as api from "./api.js";
 import { reminderMessage, SITE_URL } from "./format.js";
 
 /**
- * Le bot ne fait qu'une chose : avant chaque événement, il pinge les joueurs convoqués dans le salon de l'équipe
+ * Le bot ne fait qu'une chose : avant chaque événement, il envoie un ping aux joueurs convoqués dans le salon de l'équipe
  * (heure, type, adversaire, maps…). Il sert tous les clubs : chaque équipe indique son salon sur le site.
  * Tout le reste (planning, dispos, strats) se fait sur le site.
  */

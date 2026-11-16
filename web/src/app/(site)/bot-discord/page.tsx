@@ -4,7 +4,7 @@ import { DiscordPreview } from "@/components/site/previews";
 
 export const metadata: Metadata = {
   title: "Bot Discord · Numori",
-  description: "Avant chaque scrim ou match, le bot pinge les joueurs convoqués sur Discord : heure, adversaire et maps.",
+  description: "Avant chaque scrim ou match, le bot ping les joueurs convoqués sur Discord : heure, adversaire et maps.",
 };
 
 const ROLE = [
@@ -16,7 +16,7 @@ const ROLE = [
 const SETUP = [
   "Sur la page Équipes du site, ouvre ton équipe et clique sur « ajouter le bot Numori » pour l'inviter sur ton serveur.",
   "Copie l'identifiant du salon de l'équipe (mode développeur de Discord, clic droit sur le salon) et colle-le dans la fiche de l'équipe.",
-  "Pour chaque joueur, colle son identifiant Discord dans le roster : c'est lui qui sera pingé.",
+  "Pour chaque joueur, colle son identifiant Discord dans le roster : c'est lui qui recevra le ping.",
 ];
 
 export default function BotPage() {
@@ -24,7 +24,7 @@ export default function BotPage() {
     <>
       <PageHeader
         title="Bot Discord"
-        intro="Le site sert à tout organiser. Le bot ne fait qu'une chose : pinger les joueurs avant chaque événement."
+        intro="Le site sert à tout organiser. Le bot ne fait qu'une chose : envoyer un ping aux joueurs avant chaque événement."
       />
 
       <section className="mx-auto mt-10 grid max-w-6xl gap-x-10 gap-y-6 px-4 sm:grid-cols-3 sm:px-6">

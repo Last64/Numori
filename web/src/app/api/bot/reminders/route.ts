@@ -9,7 +9,7 @@ import { getTeam, dueReminders } from "@/lib/queries";
 
 /**
  * Pour le bot (tous les clubs) : les événements qui commencent bientôt et dont le rappel n'est pas parti.
- * Chaque rappel est posté dans le salon relié à l'équipe, avec les joueurs convoqués à pinger.
+ * Chaque rappel est posté dans le salon relié à l'équipe, avec les joueurs convoqués à mentionner.
  */
 export async function GET(req: NextRequest) {
   if (!(await isBot())) return unauthorized();

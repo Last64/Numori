@@ -10,7 +10,7 @@ const STEPS: { key: keyof Progress; title: string; text: string; href: string }[
   { key: "team", title: "Crée ta première équipe", text: "Nom, jeu et couleur.", href: "/equipes?nouvelle=1" },
   { key: "players", title: "Ajoute les joueurs", text: "Le roster de l'équipe, titulaires et remplaçants.", href: "/equipes" },
   { key: "bot", title: "Ajoute le bot à ton serveur Discord", text: "Dans la partie Discord de l'équipe.", href: "/equipes" },
-  { key: "channel", title: "Choisis le salon des rappels", text: "Le bot y pingera les joueurs convoqués.", href: "/equipes" },
+  { key: "channel", title: "Choisis le salon des rappels", text: "Le bot y enverra un ping aux joueurs convoqués.", href: "/equipes" },
   { key: "discord", title: "Envoie leur lien perso aux joueurs", text: "Ils y relient leur Discord et donnent leurs dispos.", href: "/equipes" },
   { key: "event", title: "Planifie un premier événement", text: "Un scrim, un match ou un entraînement.", href: "/planning" },
 ];

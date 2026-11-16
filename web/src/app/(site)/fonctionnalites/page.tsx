@@ -21,7 +21,7 @@ const FEATURES = [
 const STEPS = [
   { title: "Crée tes équipes", text: "Nom, jeu, couleur, puis les joueurs et le staff avec leur rôle." },
   { title: "Remplis le planning", text: "Type, horaire, adversaire, lieu ou lien, et tes notes." },
-  { title: "Relie le bot", text: "Ajoute le bot à ton serveur et colle l'identifiant du salon de l'équipe. Les joueurs sont pingés avant chaque événement." },
+  { title: "Relie le bot", text: "Ajoute le bot à ton serveur et colle l'identifiant du salon de l'équipe. Les joueurs reçoivent un ping avant chaque événement." },
 ];
 
 export default function FeaturesPage() {
