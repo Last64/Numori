@@ -23,22 +23,22 @@ const AUDIENCE = [
   },
   {
     title: "Les joueurs",
-    color: "#4f9e72",
+    color: "#5b6ee1",
     icon: Smartphone,
     text: "Aucun compte à créer : un lien d'équipe dans le salon, ils choisissent leur pseudo. Ils répondent aux convocations, donnent leurs dispos et reçoivent un ping avant chaque événement.",
   },
   {
     title: "Le club",
-    color: "#cf9440",
+    color: "#5b6ee1",
     icon: Shield,
     text: "Plusieurs équipes et plusieurs jeux dans le même espace, plusieurs membres du staff, et une page publique pour montrer les équipes et les résultats.",
   },
 ];
 
 const SETUP = [
-  { title: "Crée ton équipe", color: "#5b6ee1", text: "Avec Google ou Discord, puis le nom, le jeu et le roster : titulaires et remplaçants." },
-  { title: "Relie Discord", color: "#5865f2", text: "Invite le bot sur ton serveur et choisis le salon des rappels." },
-  { title: "Poste le lien d'équipe", color: "#4f9e72", text: "Un seul lien dans le salon : chaque joueur choisit son pseudo et arrive sur sa page." },
+  { title: "Crée ton équipe", color: "#f2b544", text: "Avec Google ou Discord, puis le nom, le jeu et le roster : titulaires et remplaçants." },
+  { title: "Relie Discord", color: "#f2b544", text: "Invite le bot sur ton serveur et choisis le salon des rappels." },
+  { title: "Poste le lien d'équipe", color: "#f2b544", text: "Un seul lien dans le salon : chaque joueur choisit son pseudo et arrive sur sa page." },
 ];
 
 const PER_GAME = [
@@ -128,7 +128,7 @@ const TABS: FeatureTab[] = [
   {
     id: "dispos",
     label: "Dispos",
-    color: "#4f9e72",
+    color: "#5b6ee1",
     icon: <LayoutGrid className="h-5 w-5" />,
     title: "Les dispos de la semaine, et le bon créneau",
     text: "Chaque joueur remplit sa grille de la semaine. Tu vois d'un coup d'œil où la lineup est complète, et Numori propose les meilleurs créneaux pour caler un scrim.",
@@ -142,7 +142,7 @@ const TABS: FeatureTab[] = [
   {
     id: "joueurs",
     label: "Joueurs",
-    color: "#4a9a93",
+    color: "#5b6ee1",
     icon: <Smartphone className="h-5 w-5" />,
     title: "La page du joueur, sans compte",
     text: "Un lien d'équipe posté dans le salon : chaque joueur choisit son pseudo et arrive sur sa page, sur téléphone ou ordinateur.",
@@ -158,7 +158,7 @@ const TABS: FeatureTab[] = [
   {
     id: "discord",
     label: "Discord",
-    color: "#5865f2",
+    color: "#5b6ee1",
     icon: <Bell className="h-5 w-5" />,
     title: "Le rappel sur Discord",
     text: "Une heure avant chaque événement, le bot poste un message dans le salon de l'équipe. Pas de commande à apprendre.",
@@ -172,7 +172,7 @@ const TABS: FeatureTab[] = [
   {
     id: "resultats",
     label: "Résultats",
-    color: "#d0595f",
+    color: "#5b6ee1",
     icon: <ChartColumn className="h-5 w-5" />,
     title: "Résultats et stats",
     text: "Après un match ou un scrim, tu notes le score. Les stats s'additionnent sur la durée, par joueur et par équipe.",
@@ -182,12 +182,12 @@ const TABS: FeatureTab[] = [
       "Présence et ponctualité notées après coup, pour voir qui est fiable.",
       "Bilan par map et contre chaque adversaire.",
     ],
-    visual: <Shot src="/screens/accueil-match.webp" sizes={HALF} width={2400} height={1300} alt="Page d'un match terminé : victoire 2 à 1, score par map et statistiques de chaque joueur" />,
+    visual: <Shot src="/screens/accueil-match.webp" sizes={HALF} width={2400} height={1296} alt="Page d'un match terminé : victoire 2 à 1, score par map et statistiques de chaque joueur" />,
   },
   {
     id: "strats",
     label: "Strats",
-    color: "#cf9440",
+    color: "#5b6ee1",
     icon: <Crosshair className="h-5 w-5" />,
     title: "Tableaux de strat",
     text: "Prépare tes exécutions avant le scrim et partage-les à l'équipe.",
@@ -206,7 +206,7 @@ const TABS: FeatureTab[] = [
   {
     id: "competition",
     label: "Compétition",
-    color: "#8a75c2",
+    color: "#5b6ee1",
     icon: <Trophy className="h-5 w-5" />,
     title: "Pour la compétition",
     text: "Des outils pour trouver des scrims, organiser des tournois et connaître tes adversaires.",
@@ -287,7 +287,7 @@ export default function Home() {
         <h2 className="font-display text-3xl font-semibold tracking-tight">Pour qui</h2>
         <div className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line md:grid-cols-3">
           {AUDIENCE.map((a) => (
-            <div key={a.title} className="border-t-2 bg-surface p-5" style={{ borderTopColor: a.color }}>
+            <div key={a.title} className="border-t-2 border-t-mark bg-surface p-5">
               <span
                 className="flex h-10 w-10 items-center justify-center rounded-lg"
                 style={{ background: `color-mix(in oklab, ${a.color} 24%, transparent)`, color: a.color }}
@@ -314,7 +314,7 @@ export default function Home() {
         <ol className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line md:grid-cols-3">
           {SETUP.map((s, i) => (
             <li key={s.title} className="bg-surface p-5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full font-mono text-sm font-semibold text-ink" style={{ background: s.color }}>
+              <span className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold" style={{ background: s.color, color: "#0f1115" }}>
                 {i + 1}
               </span>
               <h3 className="mt-2 font-semibold">{s.title}</h3>

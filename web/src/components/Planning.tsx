@@ -258,11 +258,11 @@ export default function Planning({ onboarding }: { onboarding: OnboardingProgres
                   key={day.toISOString()}
                   onClick={() => newEventOn(day)}
                   className={`group flex min-h-44 cursor-pointer flex-col gap-2 rounded-lg border p-2 transition ${
-                    isToday ? "border-accent/50 bg-accent/[0.04]" : "border-line bg-surface/60 hover:border-line-strong"
+                    isToday ? "border-mark/50 bg-mark/[0.05]" : "border-line bg-surface/60 hover:border-line-strong"
                   }`}
                 >
                   <div className="flex items-center justify-between px-1">
-                    <span className={`text-sm font-semibold first-letter:uppercase ${isToday ? "text-accent" : ""}`}>{fmtDayShort(day)}</span>
+                    <span className={`text-sm font-semibold first-letter:uppercase ${isToday ? "text-mark" : ""}`}>{fmtDayShort(day)}</span>
                     <span className="text-xs text-gray-500 opacity-0 group-hover:opacity-100">+ ajouter</span>
                   </div>
                   {eventsOn(day).map((e) => (
@@ -293,10 +293,10 @@ export default function Planning({ onboarding }: { onboarding: OnboardingProgres
                     setView("day");
                   }}
                   className={`min-h-24 cursor-pointer space-y-1 overflow-hidden rounded-lg border p-1.5 transition ${
-                    isToday ? "border-accent/50 bg-accent/[0.04]" : "border-line bg-surface/60 hover:border-line-strong"
+                    isToday ? "border-mark/50 bg-mark/[0.05]" : "border-line bg-surface/60 hover:border-line-strong"
                   } ${inMonth ? "" : "opacity-40"}`}
                 >
-                  <div className={`text-xs ${isToday ? "font-bold text-accent" : "text-gray-400"}`}>{day.getDate()}</div>
+                  <div className={`text-xs ${isToday ? "font-bold text-mark" : "text-gray-400"}`}>{day.getDate()}</div>
                   {dayEvents.slice(0, 3).map((e) => (
                     <EventCard key={e.id} event={e} roster={rosterOf(e)} compact onClick={() => open(e)} />
                   ))}

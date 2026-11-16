@@ -47,7 +47,7 @@ export default function FeatureTabs({ tabs }: { tabs: FeatureTab[] }) {
                   if (e.key === "ArrowLeft") select(i - 1);
                 }}
                 className={`-mb-px flex items-center gap-2 rounded-t-md border-b-2 px-3.5 py-2.5 text-sm font-medium transition-colors ${on ? "text-foreground" : "border-transparent text-gray-400 hover:text-white"}`}
-                style={on ? { borderColor: t.color, background: `color-mix(in oklab, ${t.color} 12%, transparent)` } : undefined}
+                style={on ? { borderColor: "var(--mark)", background: `color-mix(in oklab, ${t.color} 12%, transparent)` } : undefined}
               >
                 <span className="h-2 w-2 rounded-[2px]" style={{ background: t.color }} aria-hidden />
                 {t.label}

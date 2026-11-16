@@ -2,13 +2,13 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } from "disc
 
 // mêmes types et couleurs que web/src/lib/labels.ts
 export const EVENT_TYPES = {
-  MATCH: { label: "Match officiel", color: 0xd0595f },
-  TOURNAMENT: { label: "Tournoi / Qualif", color: 0xc4607a },
-  SCRIM: { label: "Scrim", color: 0xcf9440 },
-  TRAINING: { label: "Entraînement", color: 0x4f9e72 },
-  VOD_REVIEW: { label: "VOD review / Théorie", color: 0x5b84c9 },
-  PHYSICAL: { label: "Prépa physique", color: 0x4a9a93 },
-  MEETING: { label: "Réunion", color: 0x8a75c2 },
+  MATCH: { label: "Match officiel", color: 0xd9589c },
+  TOURNAMENT: { label: "Tournoi / Qualif", color: 0x9b7be0 },
+  SCRIM: { label: "Scrim", color: 0x2fb3a3 },
+  TRAINING: { label: "Entraînement", color: 0x6aa84f },
+  VOD_REVIEW: { label: "VOD review / Théorie", color: 0x4bb7d8 },
+  PHYSICAL: { label: "Prépa physique", color: 0xa3c45a },
+  MEETING: { label: "Réunion", color: 0x8a93c2 },
   OTHER: { label: "Autre", color: 0x64748b },
 };
 

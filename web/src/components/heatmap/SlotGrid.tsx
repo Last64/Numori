@@ -108,7 +108,7 @@ export default function SlotGrid({
       >
         <div />
         {DAYS.map((d, i) => (
-          <div key={d} className={`pb-1 text-center text-[11px] font-semibold uppercase ${i === todayIndex ? "text-accent" : "text-gray-400"}`}>
+          <div key={d} className={`pb-1 text-center text-[11px] font-semibold uppercase ${i === todayIndex ? "text-mark" : "text-gray-400"}`}>
             {d}
           </div>
         ))}
@@ -131,7 +131,7 @@ export default function SlotGrid({
                   style={
                     info
                       ? { background: `color-mix(in oklab, ${info.color} 33%, var(--surface))`, borderColor: `color-mix(in oklab, ${info.color} 60%, var(--surface))` }
-                      : { background: "var(--sunken)", borderColor: day === todayIndex ? "var(--accent)" : "var(--line)" }
+                      : { background: "var(--sunken)", borderColor: day === todayIndex ? "var(--mark)" : "var(--line)" }
                   }
                 />
               );

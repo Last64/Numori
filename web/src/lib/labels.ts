@@ -1,13 +1,14 @@
 import type { AvailabilityStatus, EventType } from "./constants";
 
+// couleurs des types choisies hors des couleurs des jeux (rouge Valorant, or LoL, orange CS2, bleu Rocket League)
 export const EVENT_TYPE_INFO: Record<EventType, { label: string; color: string }> = {
-  MATCH: { label: "Match officiel", color: "#d0595f" },
-  TOURNAMENT: { label: "Tournoi / Qualif", color: "#c4607a" },
-  SCRIM: { label: "Scrim", color: "#cf9440" },
-  TRAINING: { label: "Entraînement", color: "#4f9e72" },
-  VOD_REVIEW: { label: "VOD review / Théorie", color: "#5b84c9" },
-  PHYSICAL: { label: "Prépa physique", color: "#4a9a93" },
-  MEETING: { label: "Réunion", color: "#8a75c2" },
+  MATCH: { label: "Match officiel", color: "#d9589c" },
+  TOURNAMENT: { label: "Tournoi / Qualif", color: "#9b7be0" },
+  SCRIM: { label: "Scrim", color: "#2fb3a3" },
+  TRAINING: { label: "Entraînement", color: "#6aa84f" },
+  VOD_REVIEW: { label: "VOD review / Théorie", color: "#4bb7d8" },
+  PHYSICAL: { label: "Prépa physique", color: "#a3c45a" },
+  MEETING: { label: "Réunion", color: "#8a93c2" },
   OTHER: { label: "Autre", color: "#64748b" },
 };
 

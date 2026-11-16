@@ -29,6 +29,9 @@
   /* couleur sobre du jeu, pour le badge et le liseré gauche des blocs */
   --game: #6b7280;
 
+  /* jaune du logo : second ton de la marque, pour les repères (aujourd'hui, étapes, nouveautés) ; le bleu reste pour les actions */
+  --mark: #f2b544;
+
   /* police des titres : Inter par défaut, celle du jeu sur une page filtrée (app/themes) */
   --font-title: var(--font-body);
 
@@ -52,6 +55,7 @@
   --color-subtle: var(--subtle);
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
+  --color-mark: var(--mark);
   --color-ink: var(--ink);
   --color-violet: var(--second);
   --color-game: var(--game);
