@@ -100,12 +100,13 @@ export default function DisposPage() {
     }
   }
 
+  /** le lien d'équipe : chaque joueur y choisit son pseudo et remplit lui-même ses dispos */
   async function copyLink() {
-    if (!player) return;
+    if (!teamId) return;
     try {
-      const { url } = await api<{ url: string }>(`/api/players/${player.id}/dispo-link`);
+      const { url } = await api<{ url: string }>(`/api/teams/${teamId}/join-link`);
       await navigator.clipboard.writeText(url);
-      toast(`Lien de ${player.name} copié (valable 90 jours)`);
+      toast("Lien d'équipe copié : poste-le dans le salon de l'équipe");
     } catch (err) {
       toast((err as Error).message, "error");
     }
@@ -208,8 +209,8 @@ export default function DisposPage() {
                 <button className="btn-ghost py-1.5" onClick={copyPrevious}>
                   Reprendre la semaine dernière
                 </button>
-                <button className="btn-ghost py-1.5" onClick={copyLink} title="Lien à envoyer au joueur pour qu'il remplisse lui-même">
-                  <Link2 className="h-4 w-4" aria-hidden /> Lien perso
+                <button className="btn-ghost py-1.5" onClick={copyLink} title="Le lien à poster dans le salon : chaque joueur remplit lui-même ses dispos">
+                  <Link2 className="h-4 w-4" aria-hidden /> Lien d&apos;équipe
                 </button>
               </div>
             </div>

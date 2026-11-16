@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, CopyPlus, Link2, Plus, Trash2, UserPlus, Users, X } from "lucide-react";
+import { Check, Copy, CopyPlus, Plus, Trash2, UserPlus, Users, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useId, useState } from "react";
 import { GameBadge } from "@/components/GameSelect";
@@ -700,23 +700,11 @@ function Chip({ ok, children }: { ok: boolean; children: React.ReactNode }) {
 const initials = (name: string) => name.replace(/[^\p{L}\p{N}]/gu, "").slice(0, 2).toUpperCase() || "?";
 
 function PlayerRow({ player, roles, riot, run }: { player: Player; roles: readonly string[]; riot: boolean; run: (fn: () => Promise<unknown>) => Promise<boolean> }) {
-  const toast = useToast();
   const listId = useId();
   const [role, setRole] = useState(player.role ?? "");
   const [riotId, setRiotId] = useState(player.riot_id ?? "");
   const [discordId, setDiscordId] = useState(player.discord_id ?? "");
   const patch = (json: Record<string, unknown>) => run(() => api(`/api/players/${player.id}`, { method: "PATCH", json }));
-
-  /** le joueur ouvre ce lien sans compte : il répond aux événements et remplit sa grille de la semaine */
-  async function copyLink() {
-    try {
-      const { url } = await api<{ url: string }>(`/api/players/${player.id}/dispo-link`);
-      await navigator.clipboard.writeText(url);
-      toast(`Lien de ${player.name} copié, envoie-le lui (valable 90 jours)`);
-    } catch (err) {
-      toast((err as Error).message, "error");
-    }
-  }
 
   return (
     <tr>
@@ -776,9 +764,6 @@ function PlayerRow({ player, roles, riot, run }: { player: Player; roles: readon
       </td>
       <td className="py-2 text-right">
         <span className="inline-flex gap-1">
-          <button className="rounded-md p-1.5 text-gray-400 hover:bg-raised hover:text-white" title="Copier son lien perso" aria-label={`Copier le lien de ${player.name}`} onClick={copyLink}>
-            <Link2 className="h-4 w-4" aria-hidden />
-          </button>
           <button
             className="rounded-md p-1.5 text-gray-500 hover:bg-raised hover:text-red-400"
             aria-label={`Retirer ${player.name}`}

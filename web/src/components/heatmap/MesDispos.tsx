@@ -47,7 +47,7 @@ export default function MesDispos({
           try {
             if (localStorage.getItem(PLAYER_TOKEN_KEY) === token) localStorage.removeItem(PLAYER_TOKEN_KEY);
           } catch {}
-          return setError("Ce lien n'est plus valable. Demande un nouveau lien à ton manager.");
+          return setError("Ce lien n'est plus valable. Ouvre à nouveau le lien d'équipe posté par ton manager.");
         }
         if (!res.ok) return setError(`Erreur ${res.status}`);
         setData(await res.json());

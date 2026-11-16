@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   openGraph: { siteName: "Numori", locale: "fr_FR", type: "website" },
   // appli installée sur iPhone (« Sur l'écran d'accueil »)
   appleWebApp: { capable: true, title: "Numori", statusBarStyle: "black" },
-  icons: { apple: "/pwa-icon/180" },
+  icons: { icon: { url: "/icon.svg", type: "image/svg+xml" }, apple: "/pwa-icon/180" },
 };
 
 export const viewport: Viewport = { themeColor: "#0f1115" };

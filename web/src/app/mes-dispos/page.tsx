@@ -32,7 +32,7 @@ async function Dynamic({ searchParams }: { searchParams: PageProps<"/mes-dispos"
   }
   const message =
     discord === "inconnu"
-      ? "Ce compte Discord n'est relié à aucun joueur. Demande ton lien perso à ton manager."
+      ? "Ce compte Discord n'est relié à aucun joueur. Ouvre le lien d'équipe posté par ton manager."
       : discord === "erreur"
         ? "Discord n'a pas répondu, réessaie."
         : null;
@@ -57,7 +57,7 @@ async function Dynamic({ searchParams }: { searchParams: PageProps<"/mes-dispos"
         ) : (
           <>
             <h1 className="text-lg font-semibold">Mes dispos</h1>
-            <p className="text-sm text-gray-400">Ouvre le lien perso envoyé par ton manager. Si tu as relié ton compte Discord, tu peux aussi retrouver ta page avec.</p>
+            <p className="text-sm text-gray-400">Ouvre le lien d'équipe posté par ton manager dans le salon Discord, puis choisis ton pseudo. Si tu as relié ton compte Discord, tu peux aussi retrouver ta page avec.</p>
             {message && <p className="rounded-md bg-sunken p-3 text-sm text-gray-300">{message}</p>}
             <a href="/api/auth/discord/start?mode=recover" className="btn-primary w-full">
               Retrouver ma page avec Discord

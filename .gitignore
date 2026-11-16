@@ -20,3 +20,6 @@ numori.tar.gz
 # outils de l'Ã©diteur
 .claude/
 *.tsbuildinfo
+
+# fichiers du logo générés pour le portail Discord et les réseaux
+numori-logo/

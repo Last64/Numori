@@ -77,7 +77,7 @@ export default function AccessPage() {
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 p-4 sm:p-6">
         <div>
           <h1 className="font-display text-2xl font-semibold">Accès</h1>
-          <p className="text-sm text-gray-400">Qui peut entrer dans l&apos;espace de ton club, et comment. Les joueurs n&apos;ont pas besoin de compte : ils utilisent leur lien perso.</p>
+          <p className="text-sm text-gray-400">Qui peut entrer dans l&apos;espace de ton club, et comment. Les joueurs n&apos;ont pas besoin de compte : ils passent par le lien d&apos;équipe (fiche de l&apos;équipe, partie Discord).</p>
         </div>
         {data?.workspace && <ClubName name={data.workspace.name} editable={data.owner} onSave={(name) => act(() => api("/api/access", { method: "PATCH", json: { workspaceName: name } }), "Nom du club enregistré")} />}
         {error && <p className="text-sm text-red-400">{error}</p>}

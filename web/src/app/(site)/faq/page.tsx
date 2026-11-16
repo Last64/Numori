@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 const FAQ = [
   {
     q: "Mes joueurs doivent-ils créer un compte ?",
-    a: "Non. Seul le manager se connecte. Chaque joueur reçoit un lien perso vers le site, copié depuis la page Équipes : il y répond aux événements et remplit ses créneaux.",
+    a: "Non. Le manager poste un lien d'équipe dans le salon Discord ; chaque joueur clique, choisit son pseudo et arrive sur sa page pour répondre aux événements et remplir ses créneaux. Un espace joueur avec Discord existe aussi, pour ceux qui jouent dans plusieurs équipes.",
   },
   {
     q: "Je gère plusieurs équipes sur plusieurs jeux, ça marche ?",
