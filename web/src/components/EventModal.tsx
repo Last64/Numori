@@ -72,6 +72,8 @@ export default function EventModal({
   /** joueurs convoqués ; null = les titulaires (réglage par défaut) */
   const [convened, setConvened] = useState<number[] | null>(event?.convened ?? null);
   const [tab, setTab] = useState<"infos" | "strat" | "suivi">(event ? (initialTab ?? "infos") : "infos");
+  /** création rapide : l'essentiel d'abord, le reste (titre, lieu, options du jeu, convoqués, notes, strat) sur demande */
+  const [more, setMore] = useState(!!event);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   /** nombre de semaines au total (1 = pas de répétition), seulement à la création */
@@ -209,6 +211,7 @@ export default function EventModal({
           </button>
         </div>
 
+        {more && (
         <div className="flex rounded-lg border border-line bg-background p-1" role="tablist">
           {(
             [
@@ -230,6 +233,7 @@ export default function EventModal({
             </button>
           ))}
         </div>
+        )}
 
         {tab === "infos" && (
           <div className="animate-slide space-y-5">
@@ -285,10 +289,12 @@ export default function EventModal({
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="col-span-2">
-            <label className="label">Titre (optionnel)</label>
-            <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={EVENT_TYPE_INFO[type].label} />
-          </div>
+          {more && (
+            <div className="col-span-2">
+              <label className="label">Titre (optionnel)</label>
+              <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={EVENT_TYPE_INFO[type].label} />
+            </div>
+          )}
           <div className="col-span-2 sm:col-span-2">
             <label className="label">Jour</label>
             <input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} required />
@@ -307,11 +313,13 @@ export default function EventModal({
               <input className="input" value={opponent} onChange={(e) => setOpponent(e.target.value)} placeholder="Nom de l'équipe adverse" />
             </div>
           )}
-          <div className={isCompetitive(type) ? "col-span-2 sm:col-span-4" : "col-span-2"}>
-            <label className="label">Lieu ou lien</label>
-            <input className="input" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Discord vocal, salle, lien du lobby…" />
-          </div>
-          {!event && (
+          {more && (
+            <div className={isCompetitive(type) ? "col-span-2 sm:col-span-4" : "col-span-2"}>
+              <label className="label">Lieu ou lien</label>
+              <input className="input" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Discord vocal, salle, lien du lobby…" />
+            </div>
+          )}
+          {!event && more && (
             <div className="col-span-2">
               <label className="label" htmlFor="repeat-weeks">
                 Répéter
@@ -328,8 +336,14 @@ export default function EventModal({
           )}
         </div>
 
+        {!more && (
+          <button type="button" className="w-full rounded-md border border-dashed border-line py-2 text-sm text-gray-400 transition hover:border-line-strong hover:text-white" onClick={() => setMore(true)}>
+            Plus d&apos;options : {[isCompetitive(type) && fields.length ? "maps et format" : fields.length ? "options du jeu" : null, "convoqués", "lieu", "notes", "répétition", "strat"].filter(Boolean).join(", ")}
+          </button>
+        )}
+
         {/* champs du jeu et du type : ils changent avec une petite transition */}
-        {fields.length > 0 && (
+        {more && fields.length > 0 && (
           <section key={`${gameId}-${type}`} className="animate-slide space-y-2 rounded-lg border border-line p-3" style={{ background: `color-mix(in oklab, ${game.color} 4%, var(--surface))` }}>
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-gray-400">
               <GameBadge game={game} /> {EVENT_TYPE_INFO[type].label} · options
@@ -338,7 +352,7 @@ export default function EventModal({
           </section>
         )}
 
-        {team && team.players.length > 0 && (
+        {more && team && team.players.length > 0 && (
           <section>
             <div className="mb-1.5 flex items-center gap-2">
               <span className="label mb-0 flex-1">Convoqués</span>
@@ -375,10 +389,12 @@ export default function EventModal({
           </section>
         )}
 
-        <div>
-          <label className="label">{type === "VOD_REVIEW" || type === "MEETING" ? "Notes tactiques" : "Notes"}</label>
-          <textarea className="input min-h-20" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Stratégie, objectifs, points à travailler…" />
-        </div>
+        {more && (
+          <div>
+            <label className="label">{type === "VOD_REVIEW" || type === "MEETING" ? "Notes tactiques" : "Notes"}</label>
+            <textarea className="input min-h-20" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Stratégie, objectifs, points à travailler…" />
+          </div>
+        )}
           </div>
         )}
 

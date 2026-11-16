@@ -1,9 +1,9 @@
 "use client";
 
-import { CalendarDays, ChartColumn, Crosshair, Handshake, KeyRound, LayoutGrid, LifeBuoy, LogOut, Menu, Search, Swords, Trophy, Users, X } from "lucide-react";
+import { CalendarDays, ChartColumn, ChevronDown, Crosshair, Handshake, KeyRound, LayoutGrid, LifeBuoy, LogOut, Menu, Search, Swords, Trophy, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import Logo from "@/components/Logo";
 import SearchPalette from "@/components/SearchPalette";
 import { api } from "@/lib/api";
@@ -22,6 +22,20 @@ const COMPETITION = [
   { href: "/strats", label: "Strats", icon: Crosshair },
 ];
 const LINKS = [...MAIN, ...COMPETITION, { href: "/acces", label: "Accès" }];
+const COMPETITION_KEY = "numori_nav_competition";
+const noSubscribe = () => () => {};
+const readCompetitionPref = () => {
+  try {
+    return localStorage.getItem(COMPETITION_KEY);
+  } catch {
+    return null;
+  }
+};
+const writeCompetitionPref = (open: boolean) => {
+  try {
+    localStorage.setItem(COMPETITION_KEY, open ? "1" : "0");
+  } catch {}
+};
 
 /** Prévient le menu qu'un ticket a changé (le compteur du support se met à jour) */
 export const notifySupportChanged = () => window.dispatchEvent(new Event("support:changed"));
@@ -41,6 +55,19 @@ export default function Nav() {
       .then(setMe)
       .catch(() => {});
   }, []);
+
+  // groupe « Compétition » replié au départ ; ouvert sur une de ses pages, et retenu une fois ouvert
+  const inCompetition = COMPETITION.some((l) => pathname === l.href || pathname.startsWith(l.href + "/"));
+  const stored = useSyncExternalStore(noSubscribe, readCompetitionPref, () => null);
+  const [toggled, setToggled] = useState<boolean | null>(null);
+  const competitionOpen = toggled ?? (inCompetition || stored === "1");
+  useEffect(() => {
+    if (inCompetition) writeCompetitionPref(true);
+  }, [inCompetition]);
+  const toggleCompetition = () => {
+    setToggled(!competitionOpen);
+    writeCompetitionPref(!competitionOpen);
+  };
 
   // Ctrl+K (ou Cmd+K) partout, et « / » quand on n'est pas déjà en train d'écrire
   useEffect(() => {
@@ -127,10 +154,21 @@ export default function Nav() {
         {MAIN.map((l) => item(l.href, l.label, l.icon))}
       </nav>
       <div>
-        <div className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500">Compétition</div>
-        <nav className="space-y-0.5" aria-label="Compétition">
-          {COMPETITION.map((l) => item(l.href, l.label, l.icon))}
-        </nav>
+        <button
+          type="button"
+          onClick={toggleCompetition}
+          aria-expanded={competitionOpen}
+          className="mb-1 flex w-full items-center gap-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 hover:text-gray-300"
+        >
+          Compétition
+          <ChevronDown className={`h-3.5 w-3.5 transition-transform ${competitionOpen ? "" : "-rotate-90"}`} aria-hidden />
+          {!competitionOpen && <span className="ml-auto font-normal normal-case tracking-normal">Scrims, tournois…</span>}
+        </button>
+        {competitionOpen && (
+          <nav className="space-y-0.5" aria-label="Compétition">
+            {COMPETITION.map((l) => item(l.href, l.label, l.icon))}
+          </nav>
+        )}
       </div>
       <div>
         <div className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500">Aide</div>

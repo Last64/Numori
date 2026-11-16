@@ -6,13 +6,11 @@ import { useEffect, useState } from "react";
 import type { OnboardingProgress as Progress } from "@/lib/onboarding";
 import { ONBOARDING_HIDDEN_COOKIE } from "@/lib/onboardingCookie";
 
-const STEPS: { key: keyof Progress; title: string; text: string; href: string }[] = [
-  { key: "team", title: "Crée ta première équipe", text: "Nom, jeu et couleur.", href: "/equipes?nouvelle=1" },
-  { key: "players", title: "Ajoute les joueurs", text: "Le roster de l'équipe, titulaires et remplaçants.", href: "/equipes" },
-  { key: "bot", title: "Ajoute le bot à ton serveur Discord", text: "Dans la partie Discord de l'équipe.", href: "/equipes" },
-  { key: "channel", title: "Choisis le salon des rappels", text: "Le bot y enverra un ping aux joueurs convoqués.", href: "/equipes" },
-  { key: "discord", title: "Envoie leur lien perso aux joueurs", text: "Ils y relient leur Discord et donnent leurs dispos.", href: "/equipes" },
-  { key: "event", title: "Planifie un premier événement", text: "Un scrim, un match ou un entraînement.", href: "/planning" },
+// trois étapes : l'équipe et son roster, Discord (bot et salon), puis le lien d'équipe posté dans le salon
+const STEPS: { key: string; done: (p: Progress) => boolean; title: string; text: string; href: string }[] = [
+  { key: "roster", done: (p) => p.team && p.players, title: "Crée ton équipe et son roster", text: "Nom, jeu, puis les joueurs : titulaires et remplaçants.", href: "/equipes?nouvelle=1" },
+  { key: "discord", done: (p) => p.bot && p.channel, title: "Relie Discord", text: "Ajoute le bot à ton serveur et choisis le salon des rappels.", href: "/equipes" },
+  { key: "link", done: (p) => p.link, title: "Poste le lien d'équipe", text: "Un seul lien dans le salon : chaque joueur choisit son pseudo.", href: "/equipes" },
 ];
 const HIDE_KEY = "numori_onboarding_hidden";
 
@@ -38,9 +36,9 @@ export default function Onboarding({ initial }: { initial: Progress | null }) {
     } catch {}
   }, []);
   if (hidden || !progress) return null;
-  const done = STEPS.filter((s) => progress[s.key]).length;
+  const done = STEPS.filter((s) => s.done(progress)).length;
   if (done === STEPS.length) return null;
-  const next = STEPS.find((s) => !progress[s.key]);
+  const next = STEPS.find((s) => !s.done(progress));
   return (
     <section className="card p-4" aria-label="Pour bien démarrer">
       <div className="flex flex-wrap items-center gap-3">
@@ -63,9 +61,9 @@ export default function Onboarding({ initial }: { initial: Progress | null }) {
           Masquer
         </button>
       </div>
-      <ol className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <ol className="mt-3 grid gap-2 sm:grid-cols-3">
         {STEPS.map((s, i) => {
-          const ok = progress[s.key];
+          const ok = s.done(progress);
           const current = s === next;
           return (
             <li key={s.key}>

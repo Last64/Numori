@@ -267,6 +267,8 @@ const ADDED_COLUMNS: [table: string, column: string, definition: string][] = [
   // page publique du club (/club/<adresse>) : null = pas de page ; public_roster = afficher les pseudos des joueurs
   ["workspaces", "public_slug", "TEXT"],
   ["workspaces", "public_roster", "INTEGER NOT NULL DEFAULT 0"],
+  // lien d'équipe (/equipe/<jeton>) : un seul lien posté dans le salon, chaque joueur choisit son pseudo
+  ["teams", "join_token", "TEXT"],
   // alerte « lineup incomplète » déjà envoyée au staff pour cet événement
   ["events", "lineup_alert_sent", "INTEGER NOT NULL DEFAULT 0"],
 ];
@@ -363,6 +365,7 @@ function migrate(conn: DatabaseSync) {
     );
     CREATE INDEX IF NOT EXISTS idx_scrim_requests_ws ON scrim_requests(workspace_id);
     CREATE UNIQUE INDEX IF NOT EXISTS idx_workspaces_slug ON workspaces(public_slug);
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_teams_join ON teams(join_token);
   `);
 }
 

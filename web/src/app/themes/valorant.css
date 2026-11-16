@@ -9,10 +9,10 @@
  *   --foreground   texte principal          --muted        texte secondaire   --subtle  texte discret
  *   --accent       boutons principaux, liens --accent-strong survol des boutons  --ink     texte posé sur l'accent
  *   --game         liseré et badge du jeu    --font-title   police des titres
- * Pour aller plus loin, écris tes règles sous [data-game="valorant"] (ex. : [data-game="valorant"] .card { ... }).
+ * Pour aller plus loin, écris tes règles sous :root[data-game="valorant"] (ex. : :root[data-game="valorant"] .card { ... }).
  * Reste lisible : vérifie que --ink sur --accent et --foreground sur --background gardent un bon contraste.
  */
-[data-game="valorant"] {
+:root[data-game="valorant"] {
   --background: #0f1923;
   --surface: #16222d;
   --raised: #1d2a36;
@@ -33,8 +33,13 @@
 }
 
 /* titres en capitales espacées, comme dans le jeu */
-[data-game="valorant"] :is(h1, h2, .font-display) {
+:root[data-game="valorant"] :is(h1, h2, .font-display) {
   font-family: var(--font-title);
   text-transform: uppercase;
   letter-spacing: 0.04em;
+}
+
+/* un bloc d'un jeu dans une page qui n'est pas filtrée (fiche d'équipe, formulaire) : seulement la couleur du jeu */
+[data-game="valorant"] {
+  --game: #ff4655;
 }

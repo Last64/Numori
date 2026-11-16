@@ -5,6 +5,8 @@ import { DatabaseSync } from "node:sqlite";
 const B = process.env.NUMORI_URL;
 const SECRET = process.env.NUMORI_SECRET;
 let pass = 0, fail = 0;
+// une adresse à part : les suites précédentes ont pu remplir la limite d’appels par minute de l’adresse locale
+{ const IP = `192.0.2.${1 + Math.floor(Math.random() * 250)}`; const f0 = globalThis.fetch; globalThis.fetch = (u, o = {}) => f0(u, { ...o, headers: { "x-forwarded-for": IP, ...(o.headers ?? {}) } }); }
 const ok = (c, m) => { c ? pass++ : fail++; console.log(c ? "OK  " : "FAIL", m); };
 const db = new DatabaseSync(process.env.NUMORI_DB);
 const session = (uid) => {

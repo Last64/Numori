@@ -10,7 +10,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/", "/login", "/planning", "/dispos", "/stats", "/strats", "/adversaires", "/scrims", "/equipes", "/matchs/", "/mes-dispos", "/support", "/tournois", "/t/", "/acces", "/invitation/", "/app", "/pwa-icon/"],
+      disallow: ["/api/", "/login", "/planning", "/dispos", "/stats", "/strats", "/adversaires", "/scrims", "/equipes", "/matchs/", "/mes-dispos", "/support", "/tournois", "/t/", "/acces", "/invitation/", "/equipe/", "/app", "/pwa-icon/"],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };

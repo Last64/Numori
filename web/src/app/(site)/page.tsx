@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { EventTypeIcon } from "@/components/icons";
 import { CtaBand } from "@/components/site/blocks";
+import FeatureTabs, { type FeatureTab } from "@/components/site/FeatureTabs";
 import { DiscordPreview } from "@/components/site/previews";
 import { EVENT_TYPES } from "@/lib/constants";
 import { EVENT_TYPE_INFO } from "@/lib/labels";
@@ -19,7 +20,7 @@ const AUDIENCE = [
   },
   {
     title: "Les joueurs",
-    text: "Aucun compte à créer : un lien perso suffit. Ils répondent aux convocations, remplissent leurs dispos et reçoivent un ping sur Discord avant chaque événement.",
+    text: "Aucun compte à créer : un lien d'équipe dans le salon, ils choisissent leur pseudo. Ils répondent aux convocations, donnent leurs dispos et reçoivent un ping avant chaque événement.",
   },
   {
     title: "Le club",
@@ -28,29 +29,9 @@ const AUDIENCE = [
 ];
 
 const SETUP = [
-  { title: "Crée ton espace", text: "Avec Google ou Discord. L'espace du club est prêt tout de suite." },
-  { title: "Ajoute une équipe", text: "Nom, jeu, couleur, puis le roster : titulaires, remplaçants et rôles." },
-  { title: "Relie le bot", text: "Invite-le sur ton serveur Discord et choisis le salon des rappels." },
-  { title: "Envoie les liens perso", text: "Chaque joueur reçoit le sien : il répond et remplit ses dispos." },
-];
-
-const COMPETITION = [
-  {
-    title: "Scrims entre clubs",
-    text: "Publie un créneau libre (jeu, horaire, niveau, format) : les autres clubs qui jouent au même jeu le voient et proposent une équipe. Tu acceptes, le scrim s'ajoute au planning des deux clubs.",
-  },
-  {
-    title: "Tournois",
-    text: "Élimination simple ou double, championnat, ou poules puis phase finale. Les scores font avancer l'arbre, et une page publique se partage aux équipes.",
-  },
-  {
-    title: "Fiches adversaires",
-    text: "Tous les matchs contre une équipe réunis : bilan, résultats par map, prochaine rencontre, et tes notes sur leurs joueurs et leur style.",
-  },
-  {
-    title: "Page publique du club",
-    text: "numori.fr/club/ton-club : équipes, prochains matchs officiels et derniers résultats. Les scrims, les notes et les identifiants restent privés.",
-  },
+  { title: "Crée ton équipe", text: "Avec Google ou Discord, puis le nom, le jeu et le roster : titulaires et remplaçants." },
+  { title: "Relie Discord", text: "Invite le bot sur ton serveur et choisis le salon des rappels." },
+  { title: "Poste le lien d'équipe", text: "Un seul lien dans le salon : chaque joueur choisit son pseudo et arrive sur sa page." },
 ];
 
 const PER_GAME = [
@@ -62,7 +43,7 @@ const PER_GAME = [
 
 const FAQ = [
   { q: "Combien ça coûte ?", a: "Rien pour le moment. Si des formules payantes arrivent, elles seront annoncées à l'avance et rien ne sera facturé sans ton accord." },
-  { q: "Les joueurs doivent-ils créer un compte ?", a: "Non. Chaque joueur a un lien perso qui ne donne accès qu'à ses propres réponses. Il peut le retrouver avec Discord s'il le perd." },
+  { q: "Les joueurs doivent-ils créer un compte ?", a: "Non. Ils ouvrent le lien d'équipe, choisissent leur pseudo et arrivent sur leur page. Ceux qui ont relié Discord le confirment avec Discord, pour que personne ne réponde à leur place." },
   { q: "Faut-il apprendre des commandes Discord ?", a: "Non. Le bot ne fait qu'envoyer un ping aux joueurs avant les événements. Tout le reste se fait sur le site, ordinateur ou téléphone." },
 ];
 
@@ -106,27 +87,131 @@ function Shot({
   );
 }
 const SHOT_WIDTHS = [400, 800, 1200, 1600];
+const HALF = "(min-width: 1200px) 530px, (min-width: 1024px) 45vw, calc(100vw - 32px)";
 
-/** Une fonctionnalité : titre, explication, liste de détails concrets, et la capture qui la montre */
-function Feature({ title, text, points, visual, flip = false }: { title: string; text: string; points: string[]; visual: React.ReactNode; flip?: boolean }) {
-  return (
-    <section className="mx-auto mt-24 grid max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:gap-14">
-      <div className={flip ? "lg:order-2" : ""}>
-        <h2 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h2>
-        <p className="mt-3 text-gray-400">{text}</p>
-        <ul className="mt-5 space-y-2.5 text-sm">
-          {points.map((p) => (
-            <li key={p} className="flex gap-3 text-gray-300">
-              <span className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-[1px] bg-accent" aria-hidden />
-              <span>{p}</span>
-            </li>
+const TABS: FeatureTab[] = [
+  {
+    id: "planning",
+    label: "Planning",
+    title: "Le planning de tout le club",
+    text: "Toutes les équipes sur une seule semaine, filtrable par jeu et par équipe. Chaque événement garde ce qu'il faut savoir avant de jouer.",
+    points: [
+      "Vues jour, semaine, mois et liste ; un clic sur un jour pour ajouter, sur un événement pour modifier.",
+      "Création rapide : équipe, type, jour, heure et adversaire. Maps, format (BO1 à BO7), convoqués et notes en option.",
+      "Semaine type : tes entraînements réguliers posés en une fois.",
+      "Alerte au staff si la lineup est incomplète avant un match.",
+      "Abonnement d'agenda (Google, iPhone) mis à jour tout seul, pour le staff comme pour les joueurs.",
+    ],
+    visual: (
+      <div className="rounded-lg border border-line bg-surface p-5">
+        <div className="text-sm font-medium text-gray-300">Types d&apos;événements</div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {EVENT_TYPES.map((type) => (
+            <span key={type} className="flex items-center gap-2 rounded-md border border-line px-3 py-1.5 text-sm text-gray-300">
+              <EventTypeIcon type={type} className="h-4 w-4" /> {EVENT_TYPE_INFO[type].label}
+            </span>
           ))}
-        </ul>
+        </div>
+        <p className="mt-5 border-t border-line pt-4 text-sm text-gray-400">Ctrl K pour retrouver n&apos;importe quel scrim, adversaire, note ou joueur.</p>
       </div>
-      <div className={flip ? "lg:order-1" : ""}>{visual}</div>
-    </section>
-  );
-}
+    ),
+  },
+  {
+    id: "dispos",
+    label: "Dispos",
+    title: "Les dispos de la semaine, et le bon créneau",
+    text: "Chaque joueur remplit sa grille de la semaine. Tu vois d'un coup d'œil où la lineup est complète, et Numori propose les meilleurs créneaux pour caler un scrim.",
+    points: [
+      "Grille de 18 h à minuit, par demi-heure : dispo, peut-être ou absent.",
+      "« Comme la semaine dernière » : les joueurs reprennent leur grille en un clic.",
+      "Créneaux suggérés : d'abord ceux où toute la lineup est là, puis ceux qui dépendent d'un incertain, en évitant les événements déjà prévus.",
+    ],
+    visual: <Shot src="/screens/accueil-dispos.webp" sizes={HALF} width={2400} height={1068} alt="Grille des dispos d'une équipe avec les créneaux suggérés : mardi 20 h à 22 h, lineup complète" />,
+  },
+  {
+    id: "joueurs",
+    label: "Joueurs",
+    title: "La page du joueur, sans compte",
+    text: "Un lien d'équipe posté dans le salon : chaque joueur choisit son pseudo et arrive sur sa page, sur téléphone ou ordinateur.",
+    points: [
+      "Ses prochains événements : disponible, incertain, absent ou dispo en remplaçant.",
+      "Ses dispos de la semaine, et l'abonnement à l'agenda de l'équipe.",
+      "Notifications sur le téléphone pour chaque convocation (appli installable).",
+      "Ses propres stats : taux de réponse, présence, ponctualité et performances.",
+      "Il peut relier son Discord pour recevoir les pings, ou effacer ses données lui-même.",
+    ],
+    visual: <Shot src="/screens/accueil-joueur.webp" sizes="320px" width={780} height={1300} className="mx-auto max-w-xs" alt="Page d'un joueur sur téléphone : prochains événements avec les boutons présent, incertain et absent" />,
+  },
+  {
+    id: "discord",
+    label: "Discord",
+    title: "Le rappel sur Discord",
+    text: "Une heure avant chaque événement, le bot poste un message dans le salon de l'équipe. Pas de commande à apprendre.",
+    points: [
+      "Les joueurs convoqués sont mentionnés, avec l'heure, l'adversaire, les maps et le format.",
+      "Ceux qui n'ont pas encore répondu sont listés, pour les relancer.",
+      "Depuis le site, tu peux aussi envoyer une annonce ou un appel aux remplaçants dans le salon.",
+    ],
+    visual: <DiscordPreview />,
+  },
+  {
+    id: "resultats",
+    label: "Résultats",
+    title: "Résultats et stats",
+    text: "Après un match ou un scrim, tu notes le score. Les stats s'additionnent sur la durée, par joueur et par équipe.",
+    points: [
+      "Score par map ou par game, sides, et stats de chaque joueur selon le jeu.",
+      "Pour Valorant, les stats des joueurs s'importent toutes seules après le match.",
+      "Présence et ponctualité notées après coup, pour voir qui est fiable.",
+      "Bilan par map et contre chaque adversaire.",
+    ],
+    visual: <Shot src="/screens/accueil-match.webp" sizes={HALF} width={2400} height={1300} alt="Page d'un match terminé : victoire 2 à 1, score par map et statistiques de chaque joueur" />,
+  },
+  {
+    id: "strats",
+    label: "Strats",
+    title: "Tableaux de strat",
+    text: "Prépare tes exécutions avant le scrim et partage-les à l'équipe.",
+    points: ["Maps Valorant et CS2 : positions des joueurs, utilitaires, flèches et trajets.", "Draft LoL : bans et picks des deux côtés.", "Export en image, à poster sur Discord."],
+    visual: (
+      <Shot
+        src="/screens/accueil-strat.webp"
+        sizes="(min-width: 1200px) 420px, (min-width: 1024px) 40vw, calc(100vw - 32px)"
+        width={1200}
+        height={1200}
+        className="mx-auto max-w-md"
+        alt="Tableau de strat CS2 sur Mirage : positions des joueurs, smokes et trajets vers le site B"
+      />
+    ),
+  },
+  {
+    id: "competition",
+    label: "Compétition",
+    title: "Pour la compétition",
+    text: "Des outils pour trouver des scrims, organiser des tournois et connaître tes adversaires.",
+    points: [
+      "Scrims entre clubs : publie un créneau libre, les clubs qui jouent au même jeu proposent une équipe ; tu acceptes, le scrim s'ajoute au planning des deux clubs.",
+      "Tournois : élimination simple ou double, championnat, ou poules puis phase finale, avec une page publique.",
+      "Fiches adversaires : bilan, résultats par map, prochaine rencontre et tes notes.",
+      "Page publique du club : équipes, prochains matchs officiels et derniers résultats. Scrims, notes et identifiants restent privés.",
+    ],
+    visual: (
+      <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line text-sm sm:grid-cols-2">
+        {[
+          ["Scrims", "Créneau publié, demandes reçues, scrim ajouté aux deux plannings"],
+          ["Tournois", "4 formats, BO1 à BO7, arbre mis à jour avec les scores"],
+          ["Adversaires", "Bilan et maps contre chaque équipe"],
+          ["Page du club", "numori.fr/club/ton-club"],
+        ].map(([t, d]) => (
+          <div key={t} className="bg-surface p-4">
+            <div className="font-medium">{t}</div>
+            <div className="mt-1 text-gray-400">{d}</div>
+          </div>
+        ))}
+      </div>
+    ),
+  },
+];
 
 export default function Home() {
   return (
@@ -183,138 +268,24 @@ export default function Home() {
         </div>
       </section>
 
-      <Feature
-        title="Le planning de tout le club"
-        text="Toutes les équipes sur une seule semaine, filtrable par jeu et par équipe. Chaque événement garde ce qu'il faut savoir avant de jouer."
-        points={[
-          "Vues jour, semaine, mois et liste ; un clic sur un jour pour ajouter, sur un événement pour modifier.",
-          "Adversaire, maps, format (BO1 à BO7), lieu ou lien, notes, et les options propres au jeu.",
-          "Semaine type : tes entraînements réguliers posés en une fois.",
-          "Convocation des joueurs, et alerte au staff si la lineup est incomplète avant un match.",
-          "Abonnement d'agenda (Google, iPhone) mis à jour tout seul, pour le staff comme pour les joueurs.",
-        ]}
-        visual={
-          <div className="rounded-lg border border-line bg-surface p-5">
-            <div className="text-sm font-medium text-gray-300">Types d&apos;événements</div>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {EVENT_TYPES.map((type) => (
-                <span key={type} className="flex items-center gap-2 rounded-md border border-line px-3 py-1.5 text-sm text-gray-300">
-                  <EventTypeIcon type={type} className="h-4 w-4" /> {EVENT_TYPE_INFO[type].label}
-                </span>
-              ))}
-            </div>
-            <p className="mt-5 border-t border-line pt-4 text-sm text-gray-400">
-              Ctrl K pour retrouver n&apos;importe quel scrim, adversaire, note ou joueur.
-            </p>
-          </div>
-        }
-      />
-
-      <Feature
-        flip
-        title="Les dispos de la semaine, et le bon créneau"
-        text="Chaque joueur remplit sa grille de la semaine. Tu vois d'un coup d'œil où la lineup est complète, et Numori propose les meilleurs créneaux pour caler un scrim."
-        points={[
-          "Grille de 18 h à minuit, par demi-heure : dispo, peut-être ou absent.",
-          "« Comme la semaine dernière » : les joueurs reprennent leur grille en un clic.",
-          "Créneaux suggérés : d'abord ceux où toute la lineup est là, puis ceux qui dépendent d'un incertain, en évitant les événements déjà prévus.",
-        ]}
-        visual={
-          <Shot
-            src="/screens/accueil-dispos.webp"
-            sizes="(min-width: 1200px) 530px, (min-width: 1024px) 45vw, calc(100vw - 32px)"
-            width={2400}
-            height={1068}
-            alt="Grille des dispos d'une équipe avec les créneaux suggérés : mardi 20 h à 22 h, lineup complète"
-          />
-        }
-      />
-
-      <Feature
-        title="La page du joueur, sans compte"
-        text="Un lien perso, ouvert sur téléphone ou ordinateur. Le joueur y trouve tout ce qui le concerne, et rien d'autre."
-        points={[
-          "Ses prochains événements : disponible, incertain, absent ou dispo en remplaçant.",
-          "Ses dispos de la semaine, et l'abonnement à l'agenda de l'équipe.",
-          "Notifications sur le téléphone pour chaque convocation (appli installable).",
-          "Ses propres stats : taux de réponse, présence, ponctualité et performances.",
-          "Il peut relier son Discord pour recevoir les pings, ou effacer ses données lui-même.",
-        ]}
-        visual={
-          <Shot
-            src="/screens/accueil-joueur.webp"
-            sizes="320px"
-            width={780}
-            height={1300}
-            className="mx-auto max-w-xs"
-            alt="Page d'un joueur sur téléphone : prochains événements avec les boutons présent, incertain et absent"
-          />
-        }
-      />
-
-      <Feature
-        flip
-        title="Le rappel sur Discord"
-        text="Une heure avant chaque événement, le bot poste un message dans le salon de l'équipe. Pas de commande à apprendre."
-        points={[
-          "Les joueurs convoqués sont mentionnés, avec l'heure, l'adversaire, les maps et le format.",
-          "Ceux qui n'ont pas encore répondu sont listés, pour les relancer.",
-          "Depuis le site, tu peux aussi envoyer une annonce ou un appel aux remplaçants dans le salon.",
-        ]}
-        visual={<DiscordPreview />}
-      />
-
-      <Feature
-        title="Résultats et stats"
-        text="Après un match ou un scrim, tu notes le score. Les stats s'additionnent sur la durée, par joueur et par équipe."
-        points={[
-          "Score par map ou par game, sides, et stats de chaque joueur selon le jeu.",
-          "Pour Valorant, les stats des joueurs s'importent toutes seules après le match.",
-          "Présence et ponctualité notées après coup, pour voir qui est fiable.",
-          "Bilan par map et contre chaque adversaire.",
-        ]}
-        visual={
-          <Shot
-            src="/screens/accueil-match.webp"
-            sizes="(min-width: 1200px) 530px, (min-width: 1024px) 45vw, calc(100vw - 32px)"
-            width={2400}
-            height={1300}
-            alt="Page d'un match terminé : victoire 2 à 1, score par map et statistiques de chaque joueur"
-          />
-        }
-      />
-
-      <Feature
-        flip
-        title="Tableaux de strat"
-        text="Prépare tes exécutions avant le scrim et partage-les à l'équipe."
-        points={[
-          "Maps Valorant et CS2 : positions des joueurs, utilitaires, flèches et trajets.",
-          "Draft LoL : bans et picks des deux côtés.",
-          "Export en image, à poster sur Discord.",
-        ]}
-        visual={
-          <Shot
-            src="/screens/accueil-strat.webp"
-            sizes="(min-width: 1200px) 420px, (min-width: 1024px) 40vw, calc(100vw - 32px)"
-            width={1200}
-            height={1200}
-            className="mx-auto max-w-md"
-            alt="Tableau de strat CS2 sur Mirage : positions des joueurs, smokes et trajets vers le site B"
-          />
-        }
-      />
+      <section className="mx-auto mt-24 max-w-6xl px-4 sm:px-6">
+        <h2 className="font-display text-3xl font-semibold tracking-tight">Ce que fait Numori</h2>
+        <div className="mt-6">
+          <FeatureTabs tabs={TABS} />
+        </div>
+      </section>
 
       <section className="mx-auto mt-24 max-w-6xl px-4 sm:px-6">
-        <h2 className="font-display text-3xl font-semibold tracking-tight">Pour la compétition</h2>
-        <div className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2">
-          {COMPETITION.map((c) => (
-            <div key={c.title} className="border-t border-line pt-4">
-              <h3 className="font-semibold">{c.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-gray-400">{c.text}</p>
-            </div>
+        <h2 className="font-display text-3xl font-semibold tracking-tight">Mise en route</h2>
+        <ol className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line md:grid-cols-3">
+          {SETUP.map((s, i) => (
+            <li key={s.title} className="bg-surface p-5">
+              <span className="font-mono text-sm text-accent">0{i + 1}</span>
+              <h3 className="mt-2 font-semibold">{s.title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-gray-400">{s.text}</p>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
 
       <section className="mx-auto mt-24 max-w-6xl px-4 sm:px-6">
@@ -345,19 +316,6 @@ export default function Home() {
           </table>
         </div>
         <p className="mt-3 text-sm text-gray-500">Un autre jeu ? Crée l&apos;équipe quand même : le planning, les dispos et le bot marchent pour tous les jeux.</p>
-      </section>
-
-      <section className="mx-auto mt-24 max-w-6xl px-4 sm:px-6">
-        <h2 className="font-display text-3xl font-semibold tracking-tight">Mise en route</h2>
-        <ol className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-          {SETUP.map((s, i) => (
-            <li key={s.title} className="bg-surface p-5">
-              <span className="font-mono text-sm text-accent">0{i + 1}</span>
-              <h3 className="mt-2 font-semibold">{s.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-gray-400">{s.text}</p>
-            </li>
-          ))}
-        </ol>
       </section>
 
       <section className="mx-auto mt-24 max-w-6xl px-4 sm:px-6">

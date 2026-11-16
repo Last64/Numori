@@ -4,9 +4,9 @@
  * L'orange de l'équipe adverse est gardé pour --second (badges « remplaçant »).
  *
  * Variables disponibles : voir le haut de valorant.css (mêmes noms pour tous les jeux).
- * Pour aller plus loin, écris tes règles sous [data-game="rocketleague"].
+ * Pour aller plus loin, écris tes règles sous :root[data-game="rocketleague"].
  */
-[data-game="rocketleague"] {
+:root[data-game="rocketleague"] {
   --background: #0a1628;
   --surface: #0f1f37;
   --raised: #162a47;
@@ -27,8 +27,13 @@
   --font-title: var(--font-rocketleague), var(--font-body);
 }
 
-[data-game="rocketleague"] :is(h1, h2, .font-display) {
+:root[data-game="rocketleague"] :is(h1, h2, .font-display) {
   font-family: var(--font-title);
   font-style: italic;
   letter-spacing: 0.01em;
+}
+
+/* un bloc d'un jeu dans une page qui n'est pas filtrée (fiche d'équipe, formulaire) : seulement la couleur du jeu */
+[data-game="rocketleague"] {
+  --game: #1f8ef1;
 }

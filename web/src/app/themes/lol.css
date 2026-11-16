@@ -3,9 +3,9 @@
  * Bleu très sombre, or Hextech, texte crème ; titres en Cinzel (police libre aux capitales classiques, proche de celle du jeu).
  *
  * Variables disponibles : voir le haut de valorant.css (mêmes noms pour tous les jeux).
- * Pour aller plus loin, écris tes règles sous [data-game="lol"].
+ * Pour aller plus loin, écris tes règles sous :root[data-game="lol"].
  */
-[data-game="lol"] {
+:root[data-game="lol"] {
   --background: #010a13;
   --surface: #0a1422;
   --raised: #111d2e;
@@ -25,7 +25,12 @@
   --font-title: var(--font-lol), var(--font-body);
 }
 
-[data-game="lol"] :is(h1, h2, .font-display) {
+:root[data-game="lol"] :is(h1, h2, .font-display) {
   font-family: var(--font-title);
   letter-spacing: 0.02em;
+}
+
+/* un bloc d'un jeu dans une page qui n'est pas filtrée (fiche d'équipe, formulaire) : seulement la couleur du jeu */
+[data-game="lol"] {
+  --game: #c8aa6e;
 }

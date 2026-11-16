@@ -4,6 +4,8 @@ import { DatabaseSync } from "node:sqlite";
 const B = process.env.NUMORI_URL;
 const SECRET = process.env.NUMORI_SECRET;
 let pass = 0, fail = 0;
+// une adresse à part : les suites précédentes ont pu remplir la limite d’appels par minute de l’adresse locale
+{ const IP = `198.51.100.${1 + Math.floor(Math.random() * 250)}`; const f0 = globalThis.fetch; globalThis.fetch = (u, o = {}) => f0(u, { ...o, headers: { "x-forwarded-for": IP, ...(o.headers ?? {}) } }); }
 const ok = (c, m) => { c ? pass++ : fail++; console.log(c ? "OK  " : "FAIL", m); };
 const db = new DatabaseSync(process.env.NUMORI_DB);
 const req = (path, { method = "GET", cookie = "", json } = {}) =>
@@ -164,5 +166,34 @@ ok((await fetch(`${B}/api/me?t=${encodeURIComponent(pt)}`, { method: "DELETE", h
 ok(!db.prepare("SELECT 1 FROM players WHERE id = ?").get(pv.id) && db.prepare("SELECT count(*) n FROM availability_slots WHERE player_id = ?").get(pv.id).n === 0, "profile and slots are gone");
 ok((await fetch(`${B}/api/me/slots?t=${encodeURIComponent(pt)}`)).status === 401, "the link no longer works");
 ok((await fetch(`${B}/conditions`)).status === 200, "terms page");
+
+// ---- lien d'équipe : un seul lien, chaque joueur choisit son pseudo
+await req(`/api/teams/${team.id}/players`, { method: "POST", cookie: A.cookie, json: { name: "SansDiscord" } });
+await req(`/api/teams/${team.id}/players`, { method: "POST", cookie: A.cookie, json: { name: "AvecDiscord", discord_id: "223456789012345678" } });
+ok((await req(`/api/teams/${team.id}/join-link`, { cookie: X.cookie })).status === 404, "another club cannot get the team link");
+ok((await req(`/api/teams/${team.id}/join-link`)).status === 401, "team link needs a session");
+const join1 = (await (await req(`/api/teams/${team.id}/join-link`, { cookie: A.cookie })).json()).url;
+const join1b = (await (await req(`/api/teams/${team.id}/join-link`, { cookie: A.cookie })).json()).url;
+ok(/\/equipe\/[A-Za-z0-9_-]{20,}$/.test(join1) && join1 === join1b, "team link created once and stable");
+const jt = join1.split("/equipe/")[1];
+let jpage = await (await fetch(`${B}/equipe/${jt}`)).text();
+ok(jpage.includes("SansDiscord") && jpage.includes("AvecDiscord") && !jpage.includes("223456789012345678"), "team page lists player names, never Discord ids");
+const sd = db.prepare("SELECT id FROM players WHERE name = 'SansDiscord' AND team_id = ?").get(team.id).id;
+const ad = db.prepare("SELECT id FROM players WHERE name = 'AvecDiscord' AND team_id = ?").get(team.id).id;
+let jr = await fetch(`${B}/api/join/${jt}?p=${sd}`, { redirect: "manual" });
+const loc = jr.headers.get("location") ?? "";
+ok(jr.status === 303 && loc.startsWith("/mes-dispos?t=p"), "player without Discord goes straight to their page");
+ok((await fetch(`${B}/api/me/slots?t=${encodeURIComponent(new URL(loc, B).searchParams.get("t"))}`)).status === 200, "the page opened from the team link works");
+jr = await fetch(`${B}/api/join/${jt}?p=${ad}`, { redirect: "manual" });
+ok(jr.status === 303 && jr.headers.get("location").includes("/api/auth/discord/start?mode=recover"), "player with Discord must confirm with Discord");
+const otherTeam = await (await req("/api/teams", { method: "POST", cookie: X.cookie, json: { name: "Autre", game: "Valorant" } })).json();
+await req(`/api/teams/${otherTeam.id}/players`, { method: "POST", cookie: X.cookie, json: { name: "Etranger" } });
+const et = db.prepare("SELECT id FROM players WHERE team_id = ?").get(otherTeam.id).id;
+jr = await fetch(`${B}/api/join/${jt}?p=${et}`, { redirect: "manual" });
+ok(jr.status === 303 && jr.headers.get("location").startsWith("/equipe/"), "a player from another team cannot be picked");
+const join2 = (await (await req(`/api/teams/${team.id}/join-link`, { method: "POST", cookie: A.cookie })).json()).url;
+ok(join2 !== join1, "changing the link gives a new one");
+jpage = await (await fetch(`${B}/equipe/${jt}`)).text();
+ok(jpage.includes("Lien introuvable") && !jpage.includes("SansDiscord"), "the old link no longer works");
 
 console.log(`\n${pass} ok, ${fail} fail`);

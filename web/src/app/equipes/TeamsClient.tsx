@@ -347,18 +347,61 @@ function parseRoster(text: string, roles: readonly string[]) {
     });
 }
 
-/** Un seul message avec le lien perso de chaque joueur, à coller dans le Discord de l'équipe */
-async function copyPlayersMessage(teamId: number) {
-  const { team, links } = await api<{ team: string; links: { name: string; is_sub: boolean; url: string }[] }>(`/api/teams/${teamId}/links`);
-  if (!links.length) throw new Error("Ajoute d'abord des joueurs au roster");
+/** Le message avec le lien d'équipe, à poster (et épingler) dans le salon Discord de l'équipe */
+async function copyTeamLinkMessage(teamId: number, teamName: string) {
+  const { url } = await api<{ url: string }>(`/api/teams/${teamId}/join-link`);
   const text = [
-    `Planning de ${team} sur Numori`,
-    "Chacun a son lien perso : il sert à répondre aux convocations et à remplir tes dispos de la semaine. Pas de compte à créer, le lien est valable 90 jours. Ne le partage pas.",
-    "",
-    ...links.map((l) => `${l.name}${l.is_sub ? " (remplaçant)" : ""} : ${l.url}`),
+    `Planning de ${teamName} sur Numori`,
+    "Clique sur le lien et choisis ton pseudo : tu arrives sur ta page pour répondre aux convocations et remplir tes dispos de la semaine. Pas de compte à créer.",
+    url,
   ].join("\n");
   await navigator.clipboard.writeText(text);
-  return links.length;
+  return url;
+}
+
+/** Lien d'équipe dans la fiche : l'afficher, copier le message, ou le changer s'il a fuité */
+function TeamLink({ team }: { team: TeamWithPlayers }) {
+  const toast = useToast();
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    api<{ url: string }>(`/api/teams/${team.id}/join-link`)
+      .then((x) => setUrl(x.url))
+      .catch(() => {});
+  }, [team.id]);
+  return (
+    <div className="space-y-2">
+      <span className="label">Lien d&apos;équipe</span>
+      <div className="flex flex-wrap items-center gap-2 rounded-md border border-line bg-sunken px-3 py-2 text-sm">
+        <span className="min-w-0 flex-1 truncate font-mono text-xs">{url ?? "…"}</span>
+        <button
+          className="btn-ghost py-1 text-xs"
+          onClick={() =>
+            copyTeamLinkMessage(team.id, team.name).then(
+              () => toast("Message copié : colle-le dans le salon de l'équipe"),
+              (err) => toast((err as Error).message, "error"),
+            )
+          }
+        >
+          <Copy className="h-3.5 w-3.5" aria-hidden /> Copier le message
+        </button>
+        <button
+          className="text-xs text-muted hover:text-foreground"
+          onClick={async () => {
+            if (!confirm("Changer le lien d'équipe ? L'ancien ne marchera plus ; les joueurs gardent leur page.")) return;
+            try {
+              setUrl((await api<{ url: string }>(`/api/teams/${team.id}/join-link`, { method: "POST" })).url);
+              toast("Nouveau lien d'équipe");
+            } catch (err) {
+              toast((err as Error).message, "error");
+            }
+          }}
+        >
+          Changer le lien
+        </button>
+      </div>
+      <p className="text-xs text-muted">Poste-le une fois dans le salon : chaque joueur choisit son pseudo et arrive sur sa page. Les nouveaux joueurs utilisent le même lien.</p>
+    </div>
+  );
 }
 
 /** Juste après la création : le salon des rappels et le message pour les joueurs, puis l'équipe */
@@ -392,26 +435,23 @@ function TeamReady({ team, run, onDone }: { team: TeamWithPlayers; run: (fn: () 
       </div>
 
       <div className="rounded-md border border-line p-4">
-        <h3 className="font-medium">2. Le message pour les joueurs</h3>
+        <h3 className="font-medium">2. Le lien d&apos;équipe</h3>
         <p className="mb-3 text-sm text-gray-400">
-          {team.players.length
-            ? `Un message avec le lien perso des ${team.players.length} joueurs, à coller dans le Discord de l'équipe.`
-            : "Ajoute des joueurs au roster pour pouvoir leur envoyer leur lien."}
+          Un seul lien à poster dans le salon : chaque joueur choisit son pseudo et arrive sur sa page pour répondre et donner ses dispos.
         </p>
         <button
           className="btn-ghost"
-          disabled={!team.players.length}
           onClick={async () => {
             try {
-              const n = await copyPlayersMessage(team.id);
+              await copyTeamLinkMessage(team.id, team.name);
               setCopied(true);
-              toast(`Message copié avec ${n} lien${n > 1 ? "s" : ""}`);
+              toast("Message copié : colle-le dans le salon de l'équipe");
             } catch (err) {
               toast((err as Error).message, "error");
             }
           }}
         >
-          {copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />} Copier le message pour les joueurs
+          {copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />} Copier le message avec le lien
         </button>
       </div>
 
@@ -516,7 +556,7 @@ function TeamDetail({
 
       <Section
         title="Roster"
-        text={`${starters.length}${target ? ` sur ${target}` : ""} titulaires, ${subs.length} remplaçant${subs.length > 1 ? "s" : ""}. Le lien de chaque joueur lui permet de donner ses dispos sans compte.`}
+        text={`${starters.length}${target ? ` sur ${target}` : ""} titulaires, ${subs.length} remplaçant${subs.length > 1 ? "s" : ""}. Avec le lien d'équipe, chaque joueur ouvre sa page sans compte.`}
         aside={
           <div className="flex flex-wrap items-center gap-2">
             {target && starters.length < target ? (
@@ -524,22 +564,20 @@ function TeamDetail({
                 Il manque {target - starters.length} titulaire{target - starters.length > 1 ? "s" : ""}
               </span>
             ) : null}
-            {team.players.length > 0 && (
-              <button
-                className="btn-ghost py-1.5 text-xs"
-                title="Un message avec le lien perso de chaque joueur, à coller dans le Discord de l'équipe"
-                onClick={async () => {
-                  try {
-                    const n = await copyPlayersMessage(team.id);
-                    toast(`Message copié avec ${n} lien${n > 1 ? "s" : ""}`);
-                  } catch (err) {
-                    toast((err as Error).message, "error");
-                  }
-                }}
-              >
-                <Copy className="h-3.5 w-3.5" aria-hidden /> Message pour les joueurs
-              </button>
-            )}
+            <button
+              className="btn-ghost py-1.5 text-xs"
+              title="Un message avec le lien d'équipe, à coller dans le salon Discord de l'équipe"
+              onClick={async () => {
+                try {
+                  await copyTeamLinkMessage(team.id, team.name);
+                  toast("Message copié : colle-le dans le salon de l'équipe");
+                } catch (err) {
+                  toast((err as Error).message, "error");
+                }
+              }}
+            >
+              <Copy className="h-3.5 w-3.5" aria-hidden /> Lien pour les joueurs
+            </button>
           </div>
         }
       >
@@ -612,6 +650,7 @@ function TeamDetail({
         }
       >
         <div className="space-y-4">
+          <TeamLink team={team} />
           <ChannelPicker value={channel} onChange={setChannel} />
           <div>
             <label className="label" htmlFor="t-webhook">

@@ -3,9 +3,9 @@
  * Gris anthracite, orange CS, texte gris clair ; titres en Rajdhani (police libre anguleuse, dans l'esprit de l'interface du jeu).
  *
  * Variables disponibles : voir le haut de valorant.css (mêmes noms pour tous les jeux).
- * Pour aller plus loin, écris tes règles sous [data-game="cs2"].
+ * Pour aller plus loin, écris tes règles sous :root[data-game="cs2"].
  */
-[data-game="cs2"] {
+:root[data-game="cs2"] {
   --background: #121418;
   --surface: #1a1d22;
   --raised: #22262c;
@@ -25,8 +25,13 @@
   --font-title: var(--font-cs2), var(--font-body);
 }
 
-[data-game="cs2"] :is(h1, h2, .font-display) {
+:root[data-game="cs2"] :is(h1, h2, .font-display) {
   font-family: var(--font-title);
   text-transform: uppercase;
   letter-spacing: 0.03em;
+}
+
+/* un bloc d'un jeu dans une page qui n'est pas filtrée (fiche d'équipe, formulaire) : seulement la couleur du jeu */
+[data-game="cs2"] {
+  --game: #de9b35;
 }
