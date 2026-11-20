@@ -1,6 +1,6 @@
 import type { HeadToHead as Data } from "@/lib/queries";
 
-const OUTCOME_COLOR = { W: "#4f9e72", L: "#d0595f", D: "#94a3b8" } as const;
+const OUTCOME_COLOR = { W: "#4fb07a", L: "#e05a62", D: "#94a3b8" } as const;
 const OUTCOME_LETTER = { W: "V", L: "D", D: "N" } as const;
 
 const fmt = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });

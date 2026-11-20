@@ -16,8 +16,8 @@ const LENGTHS = [
 const TYPES: EventType[] = ["SCRIM", "MATCH", "TRAINING"];
 
 const LEVEL: Record<Suggestion["level"], { label: (s: Suggestion) => string; color: string }> = {
-  full: { label: () => "Lineup complète", color: "#4f9e72" },
-  maybe: { label: (s) => `Avec ${s.uncertain.length} incertain${s.uncertain.length > 1 ? "s" : ""}`, color: "#cf9440" },
+  full: { label: () => "Lineup complète", color: "#4fb07a" },
+  maybe: { label: (s) => `Avec ${s.uncertain.length} incertain${s.uncertain.length > 1 ? "s" : ""}`, color: "#e0a43a" },
   short: { label: (s) => `Il manque ${s.missing} joueur${s.missing > 1 ? "s" : ""}`, color: "#9ca3af" },
 };
 

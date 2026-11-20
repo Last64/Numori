@@ -226,7 +226,7 @@ function StandingsTable({ rows, qualified = 0 }: { rows: Standing[]; qualified?:
         <tbody className="divide-y divide-line tabular-nums">
           {rows.map((s, i) => (
             <tr key={s.id} className={s.ours ? "bg-accent/[0.05]" : ""}>
-              <td className={`px-3 py-2 ${i < qualified ? "font-semibold text-[#4f9e72]" : "text-gray-500"}`}>{i + 1}</td>
+              <td className={`px-3 py-2 ${i < qualified ? "font-semibold text-[#4fb07a]" : "text-gray-500"}`}>{i + 1}</td>
               <td className={`px-3 py-2 font-medium ${s.ours ? "text-accent" : ""}`}>{s.name}</td>
               <td className="px-2 py-2 text-right">{s.played}</td>
               <td className="px-2 py-2 text-right">{s.won}</td>

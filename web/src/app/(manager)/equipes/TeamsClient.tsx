@@ -10,7 +10,7 @@ import type { Player } from "@/lib/db";
 import { GAMES, gameOfTeam, getGame } from "@/lib/games";
 import type { TeamWithPlayers } from "@/lib/queries";
 
-const COLORS = ["#d0595f", "#cf9440", "#84cc16", "#4f9e72", "#06b6d4", "#3b82f6", "#6366f1", "#a855f7", "#ec4899", "#94a3b8"];
+const COLORS = ["#e05a62", "#e0a43a", "#84cc16", "#4fb07a", "#06b6d4", "#3b82f6", "#6366f1", "#a855f7", "#ec4899", "#94a3b8"];
 const PLAYABLE = GAMES.filter((g) => g.id !== "global");
 
 /** Nombre de titulaires attendu pour le jeu (Rocket League : 3 en général) */

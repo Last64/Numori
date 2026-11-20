@@ -1,6 +1,6 @@
 import type { PlayerStats } from "@/lib/playerPage";
 
-const OUTCOME = { W: { letter: "V", color: "#4f9e72" }, L: { letter: "D", color: "#d0595f" }, D: { letter: "N", color: "#94a3b8" } } as const;
+const OUTCOME = { W: { letter: "V", color: "#4fb07a" }, L: { letter: "D", color: "#e05a62" }, D: { letter: "N", color: "#94a3b8" } } as const;
 
 function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
@@ -17,7 +17,7 @@ export default function MyStats({ stats }: { stats: PlayerStats | null }) {
   if (!stats || (!stats.events && !stats.team.matches)) {
     return (
       <section className="card space-y-1 p-4 sm:p-5">
-        <h2 className="font-semibold">Mes stats</h2>
+        <h2 className="font-display text-[15px]">Mes stats</h2>
         <p className="text-sm text-gray-500">Elles apparaîtront après les premiers événements de ton équipe.</p>
       </section>
     );
@@ -27,7 +27,7 @@ export default function MyStats({ stats }: { stats: PlayerStats | null }) {
   return (
     <section className="card space-y-4 p-4 sm:p-5">
       <div className="flex items-baseline gap-2">
-        <h2 className="flex-1 font-semibold">Mes stats</h2>
+        <h2 className="flex-1 font-display text-[15px]">Mes stats</h2>
         <span className="text-xs text-muted">{stats.days} derniers jours</span>
       </div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">

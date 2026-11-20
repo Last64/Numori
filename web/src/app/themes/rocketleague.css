@@ -1,39 +1,9 @@
 /*
- * DA Rocket League : appliquée quand une page est filtrée sur Rocket League (<html data-game="rocketleague">).
- * Bleu marine, bleu équipe, texte blanc ; titres en Exo 2 italique (police libre large et sportive, dans l'esprit du jeu).
- * L'orange de l'équipe adverse est gardé pour --second (badges « remplaçant »).
- *
- * Variables disponibles : voir le haut de valorant.css (mêmes noms pour tous les jeux).
- * Pour aller plus loin, écris tes règles sous :root[data-game="rocketleague"].
+ * Rocket League : une page filtrée sur Rocket League (<html data-game="rocketleague">) garde l'identité Numori.
+ * Seule la couleur du jeu change : liseré, bandeau d'en-tête et badge du jeu (même valeur que jeu/rocket-league dans Figma).
+ * Le même réglage vaut pour un bloc du jeu dans une page non filtrée (fiche d'équipe, formulaire).
  */
-:root[data-game="rocketleague"] {
-  --background: #0a1628;
-  --surface: #0f1f37;
-  --raised: #162a47;
-  --sunken: #08111f;
-  --line: #1d3253;
-  --line-strong: #2a446d;
-
-  --foreground: #eef3fb;
-  --muted: #a1b3cc;
-  --subtle: #7489a6;
-
-  --accent: #1f8ef1;
-  --accent-strong: #44a2f4;
-  --ink: #08111f;
-  --second: #f28b3c;
-
-  --game: #1f8ef1;
-  --font-title: var(--font-rocketleague), var(--font-body);
-}
-
-:root[data-game="rocketleague"] :is(h1, h2, .font-display) {
-  font-family: var(--font-title);
-  font-style: italic;
-  letter-spacing: 0.01em;
-}
-
-/* un bloc d'un jeu dans une page qui n'est pas filtrée (fiche d'équipe, formulaire) : seulement la couleur du jeu */
+:root[data-game="rocketleague"],
 [data-game="rocketleague"] {
-  --game: #1f8ef1;
+  --game: #4b88d6;
 }

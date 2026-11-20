@@ -18,7 +18,7 @@ export default function Logo({ href = "/", compact = false }: { href?: string; c
     // pas de préchargement : celui de l'accueil tirerait sa grande capture sur chaque page de l'appli
     <Link href={href} prefetch={false} className="flex shrink-0 items-center gap-2.5" aria-label="Numori, accueil">
       <LogoMark />
-      <span className={`${compact ? "hidden sm:inline" : ""} whitespace-nowrap text-[15px] font-semibold tracking-tight sm:text-base`}>Numori</span>
+      <span className={`${compact ? "hidden sm:inline" : ""} whitespace-nowrap font-display text-[17px] leading-none`}>Numori</span>
     </Link>
   );
 }

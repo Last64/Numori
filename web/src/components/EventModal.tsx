@@ -278,7 +278,7 @@ export default function EventModal({
                   style={{
                     borderColor: info.color + (type === t ? "" : "66"),
                     background: type === t ? info.color : "transparent",
-                    color: type === t ? "#0f1115" : info.color,
+                    color: type === t ? "var(--ink-mark)" : info.color,
                   }}
                 >
                   <EventTypeIcon type={t} colored={false} /> {info.label}

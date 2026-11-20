@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useToast } from "@/components/Toast";
 import { DRAFT_STEPS, emptyDraft, nextDraftStep, type BoardUnit, type Draft, type DraftSide, type DraftStep } from "@/lib/boardModel";
 
-const SIDE_COLOR: Record<DraftSide, string> = { blue: "#3b82f6", red: "#d0595f" };
+const SIDE_COLOR: Record<DraftSide, string> = { blue: "#3b82f6", red: "#e05a62" };
 const sameStep = (a: DraftStep | null, b: DraftStep | null) => !!a && !!b && a.side === b.side && a.kind === b.kind && a.i === b.i;
 
 /** Draft LoL : bans et picks dans l'ordre des tournois, un clic sur un champion remplit la case en cours */

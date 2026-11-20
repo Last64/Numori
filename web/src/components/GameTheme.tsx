@@ -3,8 +3,8 @@
 import { useEffect } from "react";
 
 /**
- * Applique la DA d'un jeu à toute la page : couleurs, police des titres et motif de fond
- * (variables [data-game] de globals.css posées sur <html>). Sans jeu, on revient au style de la marque.
+ * Pose le jeu de la page sur <html data-game="…"> : la page garde l'identité Numori, seule la couleur du jeu
+ * (liseré, bandeau, badge) suit (app/themes). Sans jeu, on revient au gris neutre.
  */
 export default function GameTheme({ game }: { game: string | null | undefined }) {
   useEffect(() => {

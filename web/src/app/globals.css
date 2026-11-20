@@ -1,47 +1,57 @@
 @import "tailwindcss";
 
 /*
- * Numori : dark mode sobre et solide.
- * Surfaces opaques, une bordure fine, une seule couleur d'accent pour les actions principales.
- * Pas d'ombre lumineuse, pas de flou, pas de dégradé.
+ * Numori : bleu nuit, titres en Archivo Black capitales, coins carrés (4 px).
+ * Mêmes valeurs que les variables du fichier Figma « Numori » (page Composants).
+ * Surfaces opaques, une bordure fine. Pas d'ombre lumineuse, pas de flou, pas de dégradé.
  */
 :root {
   /* surfaces, du fond vers le premier plan */
-  --background: #0f1115;
-  --surface: #161920;
-  --raised: #1e222b;
-  --sunken: #12141a;
-  --line: #242933;
-  --line-strong: #323844;
+  --background: #0d1120;
+  --surface: #151a2b;
+  --raised: #1d2338;
+  --sunken: #0a0e1a;
+  --line: #262d45;
+  --line-strong: #34405e;
 
   /* texte */
-  --foreground: #f3f4f6;
-  --muted: #9ca3af;
-  --subtle: #6b7280;
+  --foreground: #eef0f6;
+  --muted: #9aa2b8;
+  --subtle: #6b7390;
 
-  /* accent unique (actions principales), texte posé dessus, survol */
+  /* bleu Numori : actions principales, texte posé dessus, survol */
   --accent: #5b6ee1;
   --accent-strong: #6c7ee8;
   --ink: #ffffff;
-  /* ancien second accent : un gris bleuté neutre (badges remplaçant, puces) */
+  /* violet : mots clés des titres et éléments mis en avant, jamais pour une action */
+  --violet: #8b6cf0;
+  --violet-light: #b39cff;
+  /* gris bleuté des remplaçants (badges SUB, puces) */
   --second: #8b93a7;
 
+  /* réponses des joueurs : disponible, incertain, absent */
+  --ok: #4fb07a;
+  --warn: #e0a43a;
+  --danger: #e05a62;
+
   /* couleur sobre du jeu, pour le badge et le liseré gauche des blocs */
-  --game: #6b7280;
+  --game: #6b7390;
 
-  /* jaune du logo : second ton de la marque, pour les repères (aujourd'hui, étapes, nouveautés) ; le bleu reste pour les actions */
+  /* jaune du logo : repères seulement (aujourd'hui, étapes, nouveautés), et le texte posé dessus */
   --mark: #f2b544;
+  --ink-mark: #0d1120;
 
-  /* police des titres : Inter par défaut, celle du jeu sur une page filtrée (app/themes) */
-  --font-title: var(--font-body);
+  /* titres : Archivo Black, sur toutes les pages */
+  --font-title: var(--font-brand), var(--font-body);
 
-  /* rayons et espacements */
+  /* rayons : 3 px pour les badges, 4 px partout, 8 px pour les grands blocs */
+  --radius-xs: 3px;
   --radius-sm: 4px;
-  --radius: 6px;
+  --radius: 4px;
   --radius-lg: 8px;
 }
 
-/* la DA de chaque jeu (couleurs, police des titres) est dans app/themes/<jeu>.css */
+/* la couleur de chaque jeu (liseré, bandeau, badge) est dans app/themes/<jeu>.css ; le reste de l'identité ne change pas */
 
 @theme inline {
   --color-background: var(--background);
@@ -58,12 +68,27 @@
   --color-mark: var(--mark);
   --color-ink: var(--ink);
   --color-violet: var(--second);
+  --color-brand-violet: var(--violet);
+  --color-brand-violet-light: var(--violet-light);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-ink-mark: var(--ink-mark);
   --color-game: var(--game);
+  /* gris de Tailwind calés sur les textes de l'identité (bleutés) */
+  --color-gray-200: color-mix(in oklab, var(--foreground) 88%, var(--muted));
+  --color-gray-300: color-mix(in oklab, var(--foreground) 55%, var(--muted));
+  --color-gray-400: var(--muted);
+  --color-gray-500: var(--subtle);
+  --color-gray-600: color-mix(in oklab, var(--subtle) 70%, var(--background));
   --font-sans: var(--font-body);
   --font-mono: var(--font-code);
   --font-display: var(--font-title);
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
   --radius-lg: var(--radius-lg);
   --radius-md: var(--radius);
+  --radius-xl: var(--radius-lg);
 }
 
 html {
@@ -77,10 +102,13 @@ body {
   font-feature-settings: "cv11", "ss01";
 }
 
-/* titres : la police de l'interface, serrée, sans majuscules forcées */
+/* titres : Archivo Black en capitales. Une seule graisse : pas de gras simulé, et l'interlettrage serré ne s'applique pas */
 .font-display {
-  font-family: var(--font-body), system-ui, sans-serif;
-  letter-spacing: -0.015em;
+  font-family: var(--font-title), system-ui, sans-serif;
+  font-weight: 400;
+  font-synthesis: none;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 
 /* horaires, scores et compteurs : chiffres alignés */
@@ -129,14 +157,15 @@ time,
   .input {
     @apply w-full rounded-md border border-line bg-sunken px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-subtle focus:border-accent;
   }
+  /* boutons : libellé en capitales espacées (Inter demi-gras 13 px), coins de 4 px */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-md bg-accent px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-accent-strong disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-accent px-4 py-2 text-[13px] font-semibold uppercase leading-5 tracking-[0.04em] text-ink transition-colors hover:bg-accent-strong disabled:opacity-50;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-foreground transition-colors hover:border-line-strong hover:bg-raised disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-line-strong bg-transparent px-3.5 py-2 text-[13px] font-semibold uppercase leading-5 tracking-[0.04em] text-foreground transition-colors hover:border-subtle hover:bg-raised disabled:opacity-50;
   }
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-md bg-red-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-red-500 disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-danger px-3.5 py-2 text-[13px] font-semibold uppercase leading-5 tracking-[0.04em] text-white transition-colors hover:bg-[#e8737a] disabled:opacity-50;
   }
   .label {
     @apply mb-1.5 block text-[11px] font-medium uppercase tracking-[0.06em] text-muted;

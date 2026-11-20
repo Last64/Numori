@@ -157,7 +157,7 @@ export default function MesDispos({
             </button>
           </div>
           <div className="card space-y-4 p-4 sm:p-5">
-            <h2 className="font-semibold">Mes créneaux de la semaine</h2>
+            <h2 className="font-display text-[15px]">Mes créneaux de la semaine</h2>
             <div className="flex flex-wrap items-center gap-2">
               <button className="btn-ghost" onClick={() => setWeek(shiftWeek(week, -1))} aria-label="Semaine précédente">
                 <ChevronLeft className="h-4 w-4" />

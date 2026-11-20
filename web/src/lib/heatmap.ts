@@ -11,9 +11,9 @@ export const SLOT_COUNT = 12;
 export const SLOT_STATUSES = ["YES", "MAYBE", "NO"] as const;
 export type SlotStatus = (typeof SLOT_STATUSES)[number];
 export const SLOT_INFO: Record<SlotStatus, { label: string; color: string }> = {
-  YES: { label: "Disponible", color: "#4f9e72" },
-  MAYBE: { label: "Incertain", color: "#cf9440" },
-  NO: { label: "Indisponible", color: "#d0595f" },
+  YES: { label: "Disponible", color: "#4fb07a" },
+  MAYBE: { label: "Incertain", color: "#e0a43a" },
+  NO: { label: "Indisponible", color: "#e05a62" },
 };
 export const isSlotStatus = (v: unknown): v is SlotStatus => typeof v === "string" && (SLOT_STATUSES as readonly string[]).includes(v);
 

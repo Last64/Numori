@@ -72,7 +72,7 @@ export default function Onboarding({ initial }: { initial: Progress | null }) {
                 className={`flex h-full gap-3 rounded-md border p-3 text-sm transition-colors ${current ? "border-accent bg-raised" : "border-line bg-sunken hover:border-line-strong"}`}
               >
                 <span
-                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border font-mono text-[11px] ${ok ? "border-transparent bg-[#4f9e72] text-white" : "border-line-strong text-muted"}`}
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border font-mono text-[11px] ${ok ? "border-transparent bg-[#4fb07a] text-white" : "border-line-strong text-muted"}`}
                 >
                   {ok ? <Check className="h-3 w-3" aria-hidden /> : i + 1}
                 </span>

@@ -35,7 +35,7 @@ const DRAW_TOOLS: { id: Tool; label: string; icon: typeof Pencil; key: string }[
   { id: "erase", label: "Gomme", icon: Eraser, key: "e" },
 ];
 
-const COLORS = ["#ffffff", "#facc15", "#4f9e72", "#d0595f", "#38bdf8", "#c084fc"];
+const COLORS = ["#ffffff", "#facc15", "#4fb07a", "#e05a62", "#38bdf8", "#c084fc"];
 const SLOT_KEY: Record<string, string> = { Grenade: "C", Ability1: "Q", Ability2: "E", Ultimate: "X" };
 const UNIT_LABEL: Partial<Record<BoardGame, string>> = { valorant: "Agents", lol: "Champions" };
 

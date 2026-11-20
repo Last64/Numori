@@ -18,16 +18,16 @@ export const CATEGORY_INFO: Record<TicketCategory, { label: string; hint: string
 
 export const STATUS_INFO: Record<TicketStatus, { label: string; color: string }> = {
   OPEN: { label: "Ouvert", color: "#3b82f6" },
-  IN_PROGRESS: { label: "En cours", color: "#cf9440" },
-  RESOLVED: { label: "Résolu", color: "#4f9e72" },
+  IN_PROGRESS: { label: "En cours", color: "#e0a43a" },
+  RESOLVED: { label: "Résolu", color: "#4fb07a" },
   CLOSED: { label: "Fermé", color: "#64748b" },
 };
 
 export const PRIORITY_INFO: Record<TicketPriority, { label: string; color: string; rank: number }> = {
   LOW: { label: "Basse", color: "#64748b", rank: 0 },
   MEDIUM: { label: "Moyenne", color: "#3b82f6", rank: 1 },
-  HIGH: { label: "Haute", color: "#cf9440", rank: 2 },
-  CRITICAL: { label: "Critique", color: "#d0595f", rank: 3 },
+  HIGH: { label: "Haute", color: "#e0a43a", rank: 2 },
+  CRITICAL: { label: "Critique", color: "#e05a62", rank: 3 },
 };
 
 /** Tickets qui demandent encore une action */

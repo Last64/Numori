@@ -12,7 +12,7 @@ import type { TeamStats, WinRow } from "@/lib/stats";
 
 const PERIODS = [30, 90, 180, 365];
 const pct = (v: number | null) => (v === null ? "—" : `${v} %`);
-const rateColor = (v: number | null) => (v === null ? "#64748b" : v >= 60 ? "#4f9e72" : v >= 45 ? "#cf9440" : "#d0595f");
+const rateColor = (v: number | null) => (v === null ? "#64748b" : v >= 60 ? "#4fb07a" : v >= 45 ? "#e0a43a" : "#e05a62");
 
 /** Tableau de bord : résultats de l'équipe et assiduité des joueurs */
 export default function StatsPage({ initialTeams = null, initialStats = null }: { initialTeams?: TeamWithPlayers[] | null; initialStats?: TeamStats | null }) {
@@ -97,7 +97,7 @@ export default function StatsPage({ initialTeams = null, initialStats = null }: 
               <Kpi label="Winrate" value={pct(stats.totals.winrate)} color={rateColor(stats.totals.winrate)} sub={`${stats.totals.won}V · ${stats.totals.lost}D · ${stats.totals.draw}N`} />
               <Kpi label="Matchs & scrims notés" value={String(stats.totals.matches)} sub={`sur ${stats.pastEvents} événements passés`} />
               <Kpi label="Présence moyenne" value={pct(avgPresence)} color={rateColor(avgPresence)} sub={`${stats.withAttendance} événement(s) avec présence notée`} />
-              <Kpi label="Absences imprévues" value={String(unforeseen)} color={unforeseen ? "#d0595f" : "#4f9e72"} sub="prévenu moins de 2 h avant, ou pas du tout" />
+              <Kpi label="Absences imprévues" value={String(unforeseen)} color={unforeseen ? "#e05a62" : "#4fb07a"} sub="prévenu moins de 2 h avant, ou pas du tout" />
             </div>
 
             <div className="grid gap-4 lg:grid-cols-2">

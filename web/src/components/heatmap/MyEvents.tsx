@@ -48,7 +48,7 @@ export default function MyEvents({ token, initial }: { token: string; initial: M
 
   return (
     <section className="card space-y-3 p-4 sm:p-5">
-      <h2 className="font-semibold">Prochains événements</h2>
+      <h2 className="font-display text-[15px]">Prochains événements</h2>
       {!events && <p className="text-sm text-gray-500">Chargement…</p>}
       {events?.length === 0 && <p className="text-sm text-gray-500">Rien de prévu dans les 3 prochaines semaines.</p>}
       <ul className="divide-y divide-line">

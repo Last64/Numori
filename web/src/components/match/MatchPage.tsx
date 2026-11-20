@@ -22,8 +22,8 @@ import type { EventWithDetails, HeadToHead as HeadToHeadData, TeamWithPlayers } 
 import { formatTimestamp, vodLink } from "@/lib/strat";
 
 const OUTCOME = {
-  W: { label: "Victoire", color: "#4f9e72" },
-  L: { label: "Défaite", color: "#d0595f" },
+  W: { label: "Victoire", color: "#4fb07a" },
+  L: { label: "Défaite", color: "#e05a62" },
   D: { label: "Égalité", color: "#94a3b8" },
 } as const;
 
@@ -161,11 +161,11 @@ export default function MatchPage({ id, initial = null }: { id: number; initial?
               <span className="ml-auto">
                 {phase === "upcoming" && <Chip color="var(--accent)">À venir · {countdown(start - now)}</Chip>}
                 {phase === "live" && (
-                  <Chip color="#d0595f">
+                  <Chip color="#e05a62">
                     En cours
                   </Chip>
                 )}
-                {phase === "done" && (hasStats || result ? <Chip color="#94a3b8">Terminé</Chip> : <Chip color="#cf9440">Terminé · stats à saisir</Chip>)}
+                {phase === "done" && (hasStats || result ? <Chip color="#94a3b8">Terminé</Chip> : <Chip color="#e0a43a">Terminé · stats à saisir</Chip>)}
               </span>
             </div>
 
@@ -253,10 +253,10 @@ export default function MatchPage({ id, initial = null }: { id: number; initial?
                   onClick={() => setMapIndex(mapIndex === i ? "all" : i)}
                   className={`card relative overflow-hidden p-4 text-left transition hover:border-line-strong ${mapIndex === i ? "ring-2 ring-accent" : ""}`}
                 >
-                  <div className="absolute inset-y-0 left-0 w-1" style={{ background: won ? "#4f9e72" : lost ? "#d0595f" : "#64748b" }} />
+                  <div className="absolute inset-y-0 left-0 w-1" style={{ background: won ? "#4fb07a" : lost ? "#e05a62" : "#64748b" }} />
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="font-display text-xl font-semibold">{m.map}</span>
-                    <span className="font-display text-2xl font-semibold tabular-nums" style={{ color: won ? "#4f9e72" : lost ? "#d0595f" : undefined }}>
+                    <span className="font-display text-xl">{m.map}</span>
+                    <span className="font-mono text-xl tabular-nums" style={{ color: won ? "#4fb07a" : lost ? "#e05a62" : undefined }}>
                       {m.us}-{m.them}
                     </span>
                   </div>
@@ -279,7 +279,7 @@ export default function MatchPage({ id, initial = null }: { id: number; initial?
         {hasStats && result && (
           <section className="card p-4 sm:p-5">
             <div className="mb-3 flex flex-wrap items-center gap-2">
-              <h2 className="font-display text-lg font-semibold">Stats des joueurs</h2>
+              <h2 className="font-display text-[15px]">Stats des joueurs</h2>
               <span className="text-xs text-gray-500">
                 {mapIndex === "all" ? `Tout le match (${result.maps.length} map${result.maps.length > 1 ? "s" : ""})` : result.maps[mapIndex]?.map}
                 {result.updatedAt && ` · mis à jour ${new Date(result.updatedAt).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`}
@@ -311,7 +311,7 @@ export default function MatchPage({ id, initial = null }: { id: number; initial?
           {/* plan de jeu et VODs */}
           {event.strat && (
             <section className="card space-y-3 p-4 sm:p-5">
-              <h2 className="font-display text-lg font-semibold">Plan de jeu</h2>
+              <h2 className="font-display text-[15px]">Plan de jeu</h2>
               {event.strat.comps && <p className="whitespace-pre-wrap text-sm text-gray-300">{event.strat.comps}</p>}
               {event.strat.bans && <p className="flex items-center gap-1.5 text-sm text-gray-400"><Ban className="h-3.5 w-3.5" aria-hidden /> {event.strat.bans}</p>}
               {event.strat.focus.length > 0 && (
@@ -349,7 +349,7 @@ export default function MatchPage({ id, initial = null }: { id: number; initial?
 
           {isBoardGame(game.id) && (
             <section className="card space-y-3 p-4 sm:p-5">
-              <h2 className="font-display text-lg font-semibold">Tableaux de strat</h2>
+              <h2 className="font-display text-[15px]">Tableaux de strat</h2>
               <LinkedBoards eventId={event.id} game={game.id} plannedMaps={Array.isArray(event.details.maps) ? event.details.maps : []} editable />
             </section>
           )}
@@ -358,7 +358,7 @@ export default function MatchPage({ id, initial = null }: { id: number; initial?
 
           {/* infos et roster */}
           <section className="card space-y-3 p-4 sm:p-5">
-            <h2 className="font-display text-lg font-semibold">Infos</h2>
+            <h2 className="font-display text-[15px]">Infos</h2>
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
               {event.location && (
                 <>

@@ -25,8 +25,8 @@ export default function EventCard({
   const start = new Date(event.start_at);
   const end = new Date(event.end_at);
 
-  // liseré gauche : la couleur du jeu (gris pour les événements sans jeu)
-  const edge = game.id !== "global" ? game.color : "var(--line-strong)";
+  // liseré gauche et étiquette : la couleur du type ; le jeu est rappelé par son badge
+  const edge = info.color;
 
   if (compact) {
     return (
@@ -41,7 +41,7 @@ export default function EventCard({
       >
         <span className="font-mono text-[11px] tabular-nums text-muted">{fmtTime(start)}</span>
         <span className="truncate text-foreground">{event.title}</span>
-        {roster && <span className={`ml-auto h-1.5 w-1.5 shrink-0 rounded-full ${roster.complete ? "bg-green-500" : "bg-red-500"}`} aria-hidden />}
+        {roster && <span className={`ml-auto h-1.5 w-1.5 shrink-0 rounded-full ${roster.complete ? "bg-ok" : "bg-danger"}`} aria-hidden />}
       </button>
     );
   }
@@ -52,32 +52,29 @@ export default function EventCard({
         e.stopPropagation();
         onClick();
       }}
-      className="w-full rounded-md border border-line bg-raised py-2 pl-2.5 pr-2 text-left transition-colors hover:border-line-strong hover:bg-[#232834]"
+      className="w-full rounded-md border border-line bg-raised py-2 pl-3 pr-2 text-left transition-colors hover:border-line-strong hover:bg-[#222941]"
       style={{ borderLeft: `3px solid ${edge}` }}
     >
-      <div className="flex items-center justify-between gap-2">
-        <span className="whitespace-nowrap font-mono text-[11px] tabular-nums text-foreground">
-          {fmtTime(start)}
-          <span className="text-subtle">–{fmtTime(end)}</span>
-        </span>
-        {game.id !== "global" && <GameBadge game={game} />}
+      <div className="whitespace-nowrap font-mono text-xs tabular-nums text-muted">
+        {fmtTime(start)}
+        <span className="text-subtle">–{fmtTime(end)}</span>
       </div>
-      <div className="mt-1.5 flex items-center gap-1.5 text-[10px] font-medium uppercase leading-tight tracking-[0.04em] text-muted">
-        <span className="h-1.5 w-1.5 shrink-0 rounded-[1px]" style={{ background: info.color }} aria-hidden />
-        <span className="truncate" title={info.label}>
-          {info.label}
-        </span>
+      <div className="mt-1 text-[11px] font-semibold uppercase leading-tight tracking-[0.06em]" style={{ color: info.color }}>
+        {info.label}
       </div>
-      <div className="mt-1 text-sm font-medium leading-snug text-foreground">{event.title}</div>
+      <div className="mt-1 text-[13px] font-semibold leading-snug text-foreground">{event.title}</div>
       {event.opponent && <div className="truncate text-xs text-muted">vs {event.opponent}</div>}
-      <div className="mt-1 flex items-center gap-1.5 truncate text-xs text-subtle">
+      <div className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-muted">
         <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: event.team.color }} aria-hidden />
         {event.team.name}
       </div>
-      {(roster || event.result) && (
-        <div className="mt-2 flex flex-wrap items-center gap-1 border-t border-line pt-1.5">
-          {roster && <RosterMeter roster={roster} compact />}
-          {event.result && <ResultBadge result={event.result} />}
+      {(roster || event.result || game.id !== "global") && (
+        <div className="mt-2 flex items-center justify-between gap-1">
+          <span className="flex flex-wrap items-center gap-1">
+            {roster && <RosterMeter roster={roster} compact />}
+            {event.result && <ResultBadge result={event.result} />}
+          </span>
+          {game.id !== "global" && <GameBadge game={game} className="shrink-0" />}
         </div>
       )}
     </button>

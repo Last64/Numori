@@ -7,11 +7,11 @@ import { api } from "@/lib/api";
 import type { ServiceState, ServiceStatus } from "@/lib/status";
 
 const STATE: Record<ServiceState, { label: string; color: string }> = {
-  ok: { label: "Opérationnel", color: "#4f9e72" },
+  ok: { label: "Opérationnel", color: "#4fb07a" },
   info: { label: "Information", color: "#3b82f6" },
-  degraded: { label: "Perturbé", color: "#cf9440" },
+  degraded: { label: "Perturbé", color: "#e0a43a" },
   maintenance: { label: "Maintenance", color: "#8b93a7" },
-  down: { label: "Hors service", color: "#d0595f" },
+  down: { label: "Hors service", color: "#e05a62" },
   unknown: { label: "Inconnu", color: "#64748b" },
 };
 
@@ -52,7 +52,7 @@ export default function StatusPanel() {
       <div className="flex items-center gap-3 rounded-lg border border-line bg-surface p-4">
         <span
           className="h-3 w-3 rounded-full"
-          style={{ background: problems.length ? "#cf9440" : "#4f9e72" }}
+          style={{ background: problems.length ? "#e0a43a" : "#4fb07a" }}
         />
         <div className="flex-1">
           <div className="text-sm font-semibold">{!data ? "Vérification…" : problems.length ? `${problems.length} service${problems.length > 1 ? "s" : ""} perturbé${problems.length > 1 ? "s" : ""}` : "Tout fonctionne"}</div>

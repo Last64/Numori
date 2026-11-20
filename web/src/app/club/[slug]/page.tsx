@@ -9,7 +9,7 @@ import { clubPage, type ClubPage } from "@/lib/clubPage";
 import { getGame } from "@/lib/games";
 import { EVENT_TYPE_INFO } from "@/lib/labels";
 
-const OUTCOME = { W: { letter: "V", color: "#4f9e72" }, L: { letter: "D", color: "#d0595f" }, D: { letter: "N", color: "#94a3b8" } } as const;
+const OUTCOME = { W: { letter: "V", color: "#4fb07a" }, L: { letter: "D", color: "#e05a62" }, D: { letter: "N", color: "#94a3b8" } } as const;
 const PARIS = { timeZone: "Europe/Paris" } as const;
 const day = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { ...PARIS, weekday: "short", day: "numeric", month: "short" });
 const time = (iso: string) => new Date(iso).toLocaleTimeString("fr-FR", { ...PARIS, hour: "2-digit", minute: "2-digit" });

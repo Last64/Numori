@@ -70,7 +70,7 @@ export default function GameSelect({
       <span className="flex h-5 w-5 items-center justify-center rounded-md bg-line text-gray-300"><Layers className="h-3 w-3" aria-hidden /></span>
     ) : (
       <span
-        className="flex h-5 w-5 items-center justify-center rounded-md font-display text-[8px] font-semibold"
+        className="flex h-5 w-5 items-center justify-center rounded-md text-[8px] font-bold"
         style={{ background: `color-mix(in oklab, ${getGame(id).color} 20%, var(--surface))`, color: getGame(id).color }}
       >
         {getGame(id).short}

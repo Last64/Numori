@@ -125,7 +125,7 @@ export default function Nav() {
   const supportCount = counts.active > 0 && (
     <span
       className="rounded px-1.5 text-[11px] font-bold text-ink"
-      style={{ background: counts.urgent ? "#d0595f" : "#5b6ee1", color: "#fff" }}
+      style={{ background: counts.urgent ? "#e05a62" : "#5b6ee1", color: "#fff" }}
       title={`${counts.active} ticket${counts.active > 1 ? "s" : ""} actif${counts.active > 1 ? "s" : ""}${counts.urgent ? `, dont ${counts.urgent} urgent${counts.urgent > 1 ? "s" : ""}` : ""}`}
     >
       {counts.active}

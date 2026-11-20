@@ -8,8 +8,8 @@ import type { GameConfig } from "@/lib/games";
 import { RESULT_TAGS, type ScrimResult } from "@/lib/models";
 
 const OUTCOME = {
-  W: { label: "Victoire", color: "#4f9e72" },
-  L: { label: "Défaite", color: "#d0595f" },
+  W: { label: "Victoire", color: "#4fb07a" },
+  L: { label: "Défaite", color: "#e05a62" },
   D: { label: "Nul", color: "#94a3b8" },
 } as const;
 

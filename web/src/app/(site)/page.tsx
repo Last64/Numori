@@ -17,28 +17,25 @@ const GAMES = [
 const AUDIENCE = [
   {
     title: "Le manager et le staff",
-    color: "#5b6ee1",
     icon: ClipboardList,
     text: "Un seul planning pour toutes les équipes du club. Tu convoques, tu vois qui a répondu, tu notes les résultats. Plus besoin de relancer chaque joueur en message privé.",
   },
   {
     title: "Les joueurs",
-    color: "#5b6ee1",
     icon: Smartphone,
     text: "Aucun compte à créer : un lien d'équipe dans le salon, ils choisissent leur pseudo. Ils répondent aux convocations, donnent leurs dispos et reçoivent un ping avant chaque événement.",
   },
   {
     title: "Le club",
-    color: "#5b6ee1",
     icon: Shield,
     text: "Plusieurs équipes et plusieurs jeux dans le même espace, plusieurs membres du staff, et une page publique pour montrer les équipes et les résultats.",
   },
 ];
 
 const SETUP = [
-  { title: "Crée ton équipe", color: "#f2b544", text: "Avec Google ou Discord, puis le nom, le jeu et le roster : titulaires et remplaçants." },
-  { title: "Relie Discord", color: "#f2b544", text: "Invite le bot sur ton serveur et choisis le salon des rappels." },
-  { title: "Poste le lien d'équipe", color: "#f2b544", text: "Un seul lien dans le salon : chaque joueur choisit son pseudo et arrive sur sa page." },
+  { title: "Crée ton équipe", text: "Avec Google ou Discord, puis le nom, le jeu et le roster : titulaires et remplaçants." },
+  { title: "Relie Discord", text: "Invite le bot sur ton serveur et choisis le salon des rappels." },
+  { title: "Poste le lien d'équipe", text: "Un seul lien dans le salon : chaque joueur choisit son pseudo et arrive sur sa page." },
 ];
 
 const PER_GAME = [
@@ -239,28 +236,27 @@ export default function Home() {
     <>
       <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6 sm:pt-20">
         <div className="max-w-3xl">
-          <h1 className="font-display text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
-            Planifie tes scrims. Tes joueurs répondent. <span className="text-accent">Le bot les ping.</span>
+          <h1 className="font-display text-4xl leading-none sm:text-[56px]">
+            Le planning des <span className="text-brand-violet-light">équipes esport.</span>
           </h1>
           <p className="mt-5 max-w-2xl text-lg text-gray-400">
-            Numori est le planning des clubs et des équipes esport : matchs, scrims et entraînements de toutes tes équipes, les dispos des joueurs, les
-            convocations et les rappels sur Discord, puis les résultats et les stats.
+            Matchs, scrims et entraînements de toutes tes équipes au même endroit. Tes joueurs répondent sur leur page, le bot Discord les prévient avant
+            chaque événement, et après le match tu notes le score et les stats.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/login" className="btn-primary px-5 py-2.5 text-base">
+            <Link href="/login" className="btn-primary px-5 py-3">
               Créer mon espace
             </Link>
-            <Link href="/fonctionnalites" className="btn-ghost px-5 py-2.5 text-base">
+            <Link href="/fonctionnalites" className="btn-ghost px-5 py-3">
               Voir les fonctionnalités
             </Link>
           </div>
           <p className="mt-4 text-sm text-gray-500">Gratuit. Prêt en cinq minutes. Les joueurs n&apos;ont pas de compte à créer.</p>
-          <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-400" aria-label="Jeux pris en charge">
+          <ul className="mt-6 flex flex-wrap gap-2" aria-label="Jeux pris en charge">
             {GAMES.map((g) => (
               <li
                 key={g.name}
-                className="flex items-center gap-2 rounded-md border px-2.5 py-1 font-medium"
-                style={{ color: g.color, borderColor: `color-mix(in oklab, ${g.color} 35%, transparent)`, background: `color-mix(in oklab, ${g.color} 10%, transparent)` }}
+                className="flex items-center gap-1.5 rounded-xs border border-line bg-raised px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-gray-400"
               >
                 <span className="h-2 w-2 rounded-[2px]" style={{ background: g.color }} aria-hidden />
                 {g.name}
@@ -268,7 +264,7 @@ export default function Home() {
             ))}
           </ul>
         </div>
-        <figure className="mt-12 rounded-xl border border-accent/25 bg-accent/10 p-2 sm:p-4">
+        <figure className="mt-12 rounded-lg border border-line bg-sunken p-2 sm:p-4">
           <Shot
             src="/screens/accueil-planning.webp"
             sizes="(min-width: 1200px) 1104px, calc(100vw - 32px)"
@@ -288,11 +284,7 @@ export default function Home() {
         <div className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line md:grid-cols-3">
           {AUDIENCE.map((a) => (
             <div key={a.title} className="border-t-2 border-t-mark bg-surface p-5">
-              <span
-                className="flex h-10 w-10 items-center justify-center rounded-lg"
-                style={{ background: `color-mix(in oklab, ${a.color} 24%, transparent)`, color: a.color }}
-                aria-hidden
-              >
+              <span className="flex h-10 w-10 items-center justify-center rounded-md bg-brand-violet/20 text-brand-violet-light" aria-hidden>
                 <a.icon className="h-5 w-5" />
               </span>
               <h3 className="mt-4 font-semibold">{a.title}</h3>
@@ -314,9 +306,7 @@ export default function Home() {
         <ol className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line md:grid-cols-3">
           {SETUP.map((s, i) => (
             <li key={s.title} className="bg-surface p-5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold" style={{ background: s.color, color: "#0f1115" }}>
-                {i + 1}
-              </span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-md bg-mark font-display text-sm text-ink-mark">{i + 1}</span>
               <h3 className="mt-2 font-semibold">{s.title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-gray-400">{s.text}</p>
             </li>

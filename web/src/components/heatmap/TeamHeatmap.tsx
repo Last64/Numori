@@ -109,7 +109,7 @@ export default function TeamHeatmap({
               const names = who(detail.day, detail.slot, s);
               return (
                 <p key={s} className="mt-1.5 text-xs">
-                  <span className="font-semibold" style={{ color: { YES: "#4f9e72", MAYBE: "#cf9440", NO: "#d0595f" }[s] }}>
+                  <span className="font-semibold" style={{ color: { YES: "#4fb07a", MAYBE: "#e0a43a", NO: "#e05a62" }[s] }}>
                     {{ YES: "Dispo", MAYBE: "Incertain", NO: "Indispo" }[s]} :
                   </span>{" "}
                   <span className="text-gray-300">{names.join(", ") || "—"}</span>

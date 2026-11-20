@@ -10,7 +10,7 @@ import { EVENT_TYPE_INFO } from "@/lib/labels";
 import type { OpponentDetail, OpponentSummary } from "@/lib/opponents";
 import { normalize } from "@/lib/text";
 
-const OUTCOME = { W: { letter: "V", color: "#4f9e72" }, L: { letter: "D", color: "#d0595f" }, D: { letter: "N", color: "#94a3b8" } } as const;
+const OUTCOME = { W: { letter: "V", color: "#4fb07a" }, L: { letter: "D", color: "#e05a62" }, D: { letter: "N", color: "#94a3b8" } } as const;
 const fmt = (iso: string, withYear = false) =>
   new Date(iso).toLocaleDateString("fr-FR", { weekday: withYear ? undefined : "short", day: "numeric", month: "short", year: withYear ? "numeric" : undefined });
 const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });

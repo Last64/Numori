@@ -7,8 +7,8 @@ type ToastKind = "success" | "error" | "info";
 type ToastItem = { id: number; kind: ToastKind; text: string };
 
 const STYLE: Record<ToastKind, { icon: typeof Check; color: string }> = {
-  success: { icon: Check, color: "#4f9e72" },
-  error: { icon: AlertTriangle, color: "#d0595f" },
+  success: { icon: Check, color: "#4fb07a" },
+  error: { icon: AlertTriangle, color: "#e05a62" },
   info: { icon: Info, color: "#5b6ee1" },
 };
 

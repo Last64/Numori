@@ -169,9 +169,9 @@ export const ATTENDANCE = ["PRESENT", "LATE", "ABSENT"] as const;
 export type AttendanceMark = (typeof ATTENDANCE)[number];
 export type Attendance = Record<string, AttendanceMark>;
 export const ATTENDANCE_INFO: Record<AttendanceMark, { label: string; color: string }> = {
-  PRESENT: { label: "À l'heure", color: "#4f9e72" },
-  LATE: { label: "En retard", color: "#cf9440" },
-  ABSENT: { label: "Absent", color: "#d0595f" },
+  PRESENT: { label: "À l'heure", color: "#4fb07a" },
+  LATE: { label: "En retard", color: "#e0a43a" },
+  ABSENT: { label: "Absent", color: "#e05a62" },
 };
 
 export function sanitizeAttendance(raw: unknown, playerIds: number[]): Attendance | null {

@@ -30,6 +30,12 @@ const VIEWS: [View, string][] = [
   ["dispos", "Dispos"],
 ];
 
+/** « 16 – 22 nov. », ou « 30 nov. – 6 déc. » quand la semaine change de mois : tient sur une ligne avec la barre d'outils */
+function fmtWeek(from: Date, to: Date) {
+  const month = (d: Date) => d.toLocaleDateString("fr-FR", { month: "short" });
+  return from.getMonth() === to.getMonth() ? `${from.getDate()} – ${to.getDate()} ${month(to)}` : `${from.getDate()} ${month(from)} – ${to.getDate()} ${month(to)}`;
+}
+
 export default function Planning({ onboarding }: { onboarding: OnboardingProgress | null }) {
   const [view, setView] = useState<View>("week");
   const [cursor, setCursor] = useState(() => new Date());
@@ -125,7 +131,7 @@ export default function Planning({ onboarding }: { onboarding: OnboardingProgres
     view === "day"
       ? fmtDayLong(cursor)
       : view === "week" || view === "dispos"
-        ? `${fmtDayShort(range.from)} - ${fmtDayShort(addDays(range.to, -1))}`
+        ? fmtWeek(range.from, addDays(range.to, -1))
         : view === "list"
           ? "Prochains événements"
           : fmtMonth(cursor);
@@ -138,9 +144,6 @@ export default function Planning({ onboarding }: { onboarding: OnboardingProgres
       <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-5 p-4 sm:p-6">
         <Onboarding initial={onboarding} />
         <div className="flex flex-wrap items-center gap-3">
-          <div className="w-full sm:w-56">
-            <GameSelect value={gameId} onChange={setGameId} allLabel="Tous les jeux" counts={teamsPerGame(teams)} />
-          </div>
           {view !== "list" ? (
             <div className="flex gap-1">
               <button className="btn-ghost" onClick={() => move(-1)} aria-label="Précédent">
@@ -159,7 +162,7 @@ export default function Planning({ onboarding }: { onboarding: OnboardingProgres
               Inclure les 14 derniers jours
             </label>
           )}
-          <h1 className="font-display text-xl font-semibold sm:text-2xl">{title}</h1>
+          <h1 className="font-display text-xl sm:text-[22px]">{title}</h1>
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <div className="flex overflow-x-auto rounded-lg border border-line bg-surface p-1">
               {VIEWS.map(([v, label]) => (
@@ -173,12 +176,12 @@ export default function Planning({ onboarding }: { onboarding: OnboardingProgres
               ))}
             </div>
             {(view === "week" || view === "dispos") && (
-              <button className="btn-ghost" onClick={() => setPanel("template")} disabled={!shownTeams.length} title="Créneaux habituels, appliqués en un clic">
-                <CalendarRange className="h-4 w-4" aria-hidden /> <span className="hidden md:inline">Semaine type</span>
+              <button className="btn-ghost" onClick={() => setPanel("template")} disabled={!shownTeams.length} title="Semaine type : créneaux habituels, appliqués en un clic" aria-label="Semaine type">
+                <CalendarRange className="h-4 w-4" aria-hidden /> <span className="hidden 2xl:inline">Semaine type</span>
               </button>
             )}
-            <button className="btn-ghost" onClick={() => setPanel("agenda")} title="Google Agenda, téléphone, fichier .ics">
-              <CalendarPlus className="h-4 w-4" aria-hidden /> <span className="hidden md:inline">Agenda</span>
+            <button className="btn-ghost" onClick={() => setPanel("agenda")} title="Agenda : Google Agenda, téléphone, fichier .ics" aria-label="Agenda">
+              <CalendarPlus className="h-4 w-4" aria-hidden /> <span className="hidden 2xl:inline">Agenda</span>
             </button>
             <button className="btn-primary" onClick={() => setModal({ start: undefined })} disabled={!teams.length}>
               + Événement
@@ -187,6 +190,9 @@ export default function Planning({ onboarding }: { onboarding: OnboardingProgres
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-sm">
+          <div className="w-full sm:w-56">
+            <GameSelect value={gameId} onChange={setGameId} allLabel="Tous les jeux" counts={teamsPerGame(teams)} />
+          </div>
           {gameTeams.map((t) => {
             const hidden = hiddenTeams.includes(t.id);
             return (
@@ -262,7 +268,7 @@ export default function Planning({ onboarding }: { onboarding: OnboardingProgres
                   }`}
                 >
                   <div className="flex items-center justify-between px-1">
-                    <span className={`text-sm font-semibold first-letter:uppercase ${isToday ? "text-mark" : ""}`}>{fmtDayShort(day)}</span>
+                    <span className={`text-[11px] font-semibold uppercase tracking-[0.06em] ${isToday ? "text-mark" : "text-gray-400"}`}>{fmtDayShort(day)}</span>
                     <span className="text-xs text-gray-500 opacity-0 group-hover:opacity-100">+ ajouter</span>
                   </div>
                   {eventsOn(day).map((e) => (

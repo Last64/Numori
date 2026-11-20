@@ -24,14 +24,14 @@ export const BOARD_GAMES: Record<
     maps: getGame("valorant").maps,
     sides: { ATK: "Attaque", DEF: "Défense" },
     teams: { us: "Nous", them: "Adversaires" },
-    colors: { us: "#4f9e72", them: "#d0595f" },
+    colors: { us: "#4fb07a", them: "#e05a62" },
   },
   lol: {
     name: "League of Legends",
     maps: [LOL_MAP],
     sides: { ATK: "Côté bleu", DEF: "Côté rouge" },
     teams: { us: "Bleu", them: "Rouge" },
-    colors: { us: "#3b82f6", them: "#d0595f" },
+    colors: { us: "#3b82f6", them: "#e05a62" },
   },
   cs2: {
     name: "Counter-Strike 2",
