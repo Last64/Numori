@@ -15,7 +15,7 @@ import {
   setRole,
   toPublic,
 } from "@/lib/accounts";
-import { badRequest, getSession, isOwner, unauthorized, type Session } from "@/lib/auth";
+import { badRequest, getSession, inSupport, isOwner, supportForbidden, unauthorized, type Session } from "@/lib/auth";
 import { readJson, str } from "@/lib/validate";
 
 /** Espace de la session (l'accès de secours ouvre l'espace d'origine) */
@@ -42,6 +42,7 @@ const forbidden = () => Response.json({ error: "Réservé au propriétaire" }, {
 export async function POST(req: Request) {
   const session = await getSession();
   if (!session) return unauthorized();
+  if (inSupport(session)) return supportForbidden();
   if (!isOwner(session)) return forbidden();
   const body = await readJson(req);
   const email = normEmail(body.email);
@@ -59,6 +60,7 @@ export async function POST(req: Request) {
 export async function PATCH(req: Request) {
   const session = await getSession();
   if (!session) return unauthorized();
+  if (inSupport(session)) return supportForbidden();
   if (!isOwner(session)) return forbidden();
   const ws = wsOf(session);
   const body = await readJson(req);
@@ -79,6 +81,7 @@ export async function PATCH(req: Request) {
 export async function DELETE(req: NextRequest) {
   const session = await getSession();
   if (!session) return unauthorized();
+  if (inSupport(session)) return supportForbidden();
   if (!isOwner(session)) return forbidden();
   const ws = wsOf(session);
   const sp = req.nextUrl.searchParams;

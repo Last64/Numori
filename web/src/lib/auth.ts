@@ -101,6 +101,11 @@ export async function setSupportWorkspace(ws: number | null) {
 /** Le propriétaire gère les accès ; l'accès de secours compte comme propriétaire */
 export const isOwner = (s: Session | null) => !!s && (s.kind === "site" || s.user.role === "owner");
 
+/** En mode support, l'éditeur dépanne : pas de suppression ni d'export de l'espace, pas de gestion des accès du staff */
+export const inSupport = (s: Session | null) => s?.kind === "user" && !!s.support;
+export const supportForbidden = () =>
+  Response.json({ error: "Pas en mode support : c'est au propriétaire du club de le faire" }, { status: 403 });
+
 /**
  * Ouvre la session d'un compte (cookie httpOnly, 30 jours).
  * `login: false` quand on renouvelle seulement le cookie (changement de compte, déconnexion des autres appareils) : pas compté comme une connexion.

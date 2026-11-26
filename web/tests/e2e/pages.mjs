@@ -86,7 +86,13 @@ ok(db.prepare("SELECT count(*) AS n FROM usage_log WHERE workspace_id = ? AND ac
 ok((await post("/api/admin/fix", cookie, { action: "team-discord", id: teamS })).status === 404, "admin: a club owner cannot use quick fixes");
 ok((await post("/api/admin/fix", adminCookie, { action: "team-discord", id: teamS })).status === 200 && db.prepare("SELECT discord_channel_id FROM teams WHERE id = ?").get(teamS).discord_channel_id === null, "admin: quick fix unlinks a Discord channel");
 ok((await post("/api/admin/fix", adminCookie, { action: "delete-user", id: ownerS })).status === 400, "admin: the only owner of a club cannot be deleted");
-const clubHtml = (await (await fetch(`${B}/admin/clubs/${wsS}`, { headers: { cookie: adminCookie } })).text()).replace(/<script[\s\S]*?<\/script>/g, "");
+const blocked = [
+  await fetch(B + "/api/workspace", { headers: { cookie: supportCookie } }),
+  await post("/api/workspace", supportCookie, { confirm: "Club Support" }, "DELETE"),
+  await post("/api/access", supportCookie, { email: "x@tests.fr" }),
+];
+ok(blocked.every((r) => r.status === 403) && db.prepare("SELECT id FROM workspaces WHERE id = ?").get(wsS), "admin: support mode cannot export, delete the club or manage staff access");
+const clubHtml =(await (await fetch(`${B}/admin/clubs/${wsS}`, { headers: { cookie: adminCookie } })).text()).replace(/<script[\s\S]*?<\/script>/g, "");
 ok(clubHtml.includes("Equipe Support") && clubHtml.includes("Owner S"), "admin: club page shows teams and staff");
 const leave = await post("/api/admin/support", supportCookie, undefined, "DELETE");
 ok(leave.status === 200 && /numori_support=;|Max-Age=0|expires=Thu, 01 Jan 1970/i.test(leave.headers.get("set-cookie") ?? ""), "admin: leaving support mode clears the cookie");

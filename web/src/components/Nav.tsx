@@ -198,7 +198,7 @@ export default function Nav() {
           {item("/support", "Support", LifeBuoy, supportCount)}
           {item("/acces", "Accès", KeyRound)}
           {item("/", "Accueil du site", House)}
-          {me?.admin && item("/admin", "Suivi d'usage", ChartLine)}
+          {me?.admin && item("/admin", "Admin", ChartLine)}
         </nav>
       </div>
       <div className="mt-auto border-t border-line pt-3">

@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { getWorkspace } from "@/lib/accounts";
-import { SESSION_COOKIE, badRequest, getSession, isOwner, unauthorized } from "@/lib/auth";
+import { SESSION_COOKIE, badRequest, getSession, inSupport, isOwner, supportForbidden, unauthorized } from "@/lib/auth";
 import { readJson } from "@/lib/validate";
 import { deleteWorkspace, exportWorkspace } from "@/lib/workspaceData";
 
@@ -11,6 +11,7 @@ const wsOf = (s: NonNullable<Awaited<ReturnType<typeof getSession>>>) => (s.kind
 export async function GET() {
   const session = await getSession();
   if (!session) return unauthorized();
+  if (inSupport(session)) return supportForbidden();
   if (!isOwner(session)) return forbidden();
   const data = exportWorkspace(wsOf(session));
   const day = new Date().toISOString().slice(0, 10);
@@ -23,6 +24,7 @@ export async function GET() {
 export async function DELETE(req: Request) {
   const session = await getSession();
   if (!session) return unauthorized();
+  if (inSupport(session)) return supportForbidden();
   if (!isOwner(session)) return forbidden();
   const ws = wsOf(session);
   const name = getWorkspace(ws)?.name ?? "";
