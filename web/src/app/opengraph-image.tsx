@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { logoDataUri } from "@/lib/logo";
 
@@ -6,18 +8,27 @@ export const alt = "Numori : planning, dispos et strats des équipes esport";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+// le générateur d'image ne lit pas le WOFF2 du site : Archivo Black en WOFF pour les titres, Geist (copiée depuis Next) pour le texte
+// lues une fois à la construction ("use cache" : sinon la lecture de fichier rend l'image dynamique)
+async function loadFonts() {
+  "use cache";
+  const dir = join(process.cwd(), "src/app/fonts");
+  const [archivo, geist] = await Promise.all([readFile(join(dir, "archivo-black-latin.woff")), readFile(join(dir, "geist-regular.ttf"))]);
+  return { archivo: new Uint8Array(archivo), geist: new Uint8Array(geist) };
+}
 
-export default function Image() {
+export default async function Image() {
+  const { archivo, geist } = await loadFonts();
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#0d1120", padding: 72, color: "#eef0f6" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- image générée, pas de page */}
           <img src={logoDataUri()} width={96} height={96} alt="" />
-          <div style={{ fontSize: 40, fontWeight: 700, letterSpacing: 2 }}>NUMORI</div>
+          <div style={{ fontFamily: "Archivo Black", fontSize: 40, letterSpacing: 2 }}>NUMORI</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <div style={{ display: "flex", flexWrap: "wrap", columnGap: 22, fontSize: 80, fontWeight: 800, lineHeight: 1.05, textTransform: "uppercase" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", columnGap: 22, fontFamily: "Archivo Black", fontSize: 80, lineHeight: 1.05, textTransform: "uppercase" }}>
             <span>Le planning des</span>
             <span style={{ color: "#b39cff" }}>équipes esport</span>
           </div>
@@ -31,6 +42,6 @@ export default function Image() {
         </div>
       </div>
     ),
-    size,
+    { ...size, fonts: [{ name: "Geist", data: Buffer.from(geist), style: "normal", weight: 400 }, { name: "Archivo Black", data: Buffer.from(archivo), style: "normal", weight: 400 }] },
   );
 }

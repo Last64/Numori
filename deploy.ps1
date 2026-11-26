@@ -28,8 +28,13 @@ docker compose up -d --build 2>&1 | tail -n 3
 "@
 } else {
   & (Join-Path $PSScriptRoot "pack.ps1")
-  & scp.exe @ssh "numori.tar.gz" "${server}:/root/numori.tar.gz"
-  if ($LASTEXITCODE -ne 0) { throw "Envoi de l'archive impossible" }
+  # l'envoi est court : on le retente deux fois si la connexion coupe
+  for ($try = 1; $try -le 3; $try++) {
+    & scp.exe @ssh "numori.tar.gz" "${server}:/root/numori.tar.gz"
+    if ($LASTEXITCODE -eq 0) { break }
+    if ($try -eq 3) { throw "Envoi de l'archive impossible" }
+    Start-Sleep -Seconds 5
+  }
   $remote = @"
 set -eo pipefail
 cd /root/numori
@@ -43,9 +48,25 @@ docker image prune -f > /dev/null
 "@
 }
 
-# fins de ligne Unix pour le shell du serveur
-& ssh.exe @ssh $server ($remote -replace "`r", "")
-if ($LASTEXITCODE -ne 0) { throw "Le serveur a signalé une erreur (voir ci-dessus)" }
+# La construction tourne seule sur le serveur (nohup + setsid) : si la connexion SSH coupe, elle continue.
+# Le script y est envoyé en base64 (fins de ligne Unix, accents intacts), puis on vient lire son journal.
+$b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes(($remote -replace "`r", "")))
+$log = "/root/numori-deploy.log"
+$launch = "echo $b64 | base64 -d > /root/numori-deploy.sh && rm -f $log && nohup setsid bash -c 'bash /root/numori-deploy.sh; echo NUMORI_DEPLOY_EXIT=`$?' > $log 2>&1 < /dev/null &"
+& ssh.exe @ssh $server $launch
+if ($LASTEXITCODE -ne 0) { throw "Lancement impossible sur le serveur" }
+Write-Output "Construction lancée sur le serveur, suivi toutes les 10 s"
+
+# on relit le journal jusqu'au marqueur de fin ; une coupure de connexion ne fait que sauter un tour
+$out = ""
+for ($i = 0; $i -lt 90; $i++) {
+  Start-Sleep -Seconds 10
+  $out = (& ssh.exe @ssh $server "cat $log 2>/dev/null") -join "`n"
+  if ($LASTEXITCODE -eq 0 -and $out -match "NUMORI_DEPLOY_EXIT=(\d+)") { break }
+}
+if ($out -notmatch "NUMORI_DEPLOY_EXIT=(\d+)") { throw "Pas de fin de construction après 15 minutes : voir $log sur le serveur" }
+Write-Output (($out -replace "NUMORI_DEPLOY_EXIT=\d+", "").Trim())
+if ($Matches[1] -ne "0") { throw "Le serveur a signalé une erreur (voir ci-dessus)" }
 
 # le site doit répondre « ok » dans la minute
 for ($i = 0; $i -lt 12; $i++) {
