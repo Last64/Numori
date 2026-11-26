@@ -3,6 +3,7 @@ import { badRequest, unauthorized, verifyPlayerToken } from "@/lib/auth";
 import { isWeekStart, weekStartOf } from "@/lib/heatmap";
 import { playerWeek } from "@/lib/playerPage";
 import { applyCells, copyPreviousWeek, getPlayer } from "@/lib/slots";
+import { logUsage, playerWorkspace } from "@/lib/usage";
 import { readJson } from "@/lib/validate";
 
 /**
@@ -28,5 +29,6 @@ export async function PUT(req: NextRequest) {
   const body = await readJson(req);
   if (!isWeekStart(body.week)) return badRequest("Semaine invalide");
   const changed = body.copyPrevious === true ? copyPreviousWeek(player.id, body.week) : applyCells(player.id, body.week, body.cells);
+  logUsage({ ws: playerWorkspace(player.id), actor: "player", actorId: player.id, action: "slots" });
   return Response.json({ ok: true, changed });
 }

@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import Logo from "@/components/Logo";
 import SearchPalette from "@/components/SearchPalette";
 import { api } from "@/lib/api";
+import { trackVisit } from "@/lib/trackVisit";
 
 // l'essentiel de la semaine en haut, les outils de compétition regroupés dessous
 const MAIN = [
@@ -55,6 +56,10 @@ export default function Nav() {
       .then(setMe)
       .catch(() => {});
   }, []);
+  // suivi d'usage : la rubrique ouverte (premier morceau de l'adresse), une fois par session
+  useEffect(() => {
+    trackVisit(pathname.split("/")[1] ?? "");
+  }, [pathname]);
 
   // groupe « Compétition » replié au départ ; ouvert sur une de ses pages, et retenu une fois ouvert
   const inCompetition = COMPETITION.some((l) => pathname === l.href || pathname.startsWith(l.href + "/"));

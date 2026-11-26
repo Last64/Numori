@@ -6,6 +6,6 @@ export async function POST() {
   const session = await getSession();
   if (session?.kind !== "user") return unauthorized();
   bumpSessions(session.user.id);
-  await startSession(session.user.id);
+  await startSession(session.user.id, { login: false });
   return Response.json({ ok: true });
 }

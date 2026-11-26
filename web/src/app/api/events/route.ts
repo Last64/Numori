@@ -1,5 +1,6 @@
 import { after, type NextRequest } from "next/server";
-import { badRequest, managerWorkspace, unauthorized } from "@/lib/auth";
+import { badRequest, getSession, managerWorkspace, unauthorized } from "@/lib/auth";
+import { logUsage } from "@/lib/usage";
 import { db } from "@/lib/db";
 import { gameOfTeam, sanitizeDetails } from "@/lib/games";
 import { sanitizeConvened, sanitizeResult } from "@/lib/models";
@@ -80,6 +81,8 @@ export async function POST(req: Request) {
     throw err;
   }
   const created = getEvent(ids[0], ws)!;
+  const session = await getSession();
+  logUsage({ ws, actor: session?.kind === "user" ? "staff" : "site", actorId: session?.kind === "user" ? session.user.id : null, action: "event", detail: String(ids.length) });
   // notification aux joueurs convoqués qui ont activé les notifications (après la réponse, sans la retarder)
   after(() => notifyConvocation(created, calledPlayers(created), "new", ids.length));
   return Response.json(created, { status: 201, headers: { "X-Created-Count": String(ids.length) } });

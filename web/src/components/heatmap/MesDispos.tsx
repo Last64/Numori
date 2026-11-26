@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { DiscordMark } from "@/components/BrandMarks";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { trackVisit } from "@/lib/trackVisit";
 import { PLAYER_TOKEN_KEY } from "@/components/AppLauncher";
 import GameTheme from "@/components/GameTheme";
 import { LogoMark } from "@/components/Logo";
@@ -60,6 +61,7 @@ export default function MesDispos({
       }),
     [token, week],
   );
+  useEffect(() => trackVisit("page-joueur", token), [token]);
   useEffect(() => {
     if (data?.week === week) {
       // déjà là : seulement retenir le lien pour l'appli installée

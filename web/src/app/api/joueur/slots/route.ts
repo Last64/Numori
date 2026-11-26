@@ -3,6 +3,7 @@ import { badRequest, unauthorized } from "@/lib/auth";
 import { isWeekStart, weekStartOf } from "@/lib/heatmap";
 import { playerDiscordId, playerProfiles } from "@/lib/playerSpace";
 import { applyCells, copyPreviousWeek, playerSlots } from "@/lib/slots";
+import { logUsage, playerWorkspace } from "@/lib/usage";
 import { readJson } from "@/lib/validate";
 
 /**
@@ -30,5 +31,6 @@ export async function PUT(req: NextRequest) {
     const n = body.copyPrevious === true ? copyPreviousWeek(p.id, body.week) : applyCells(p.id, body.week, body.cells);
     if (p === profiles[0]) changed = Number(n);
   }
+  logUsage({ ws: playerWorkspace(profiles[0].id), actor: "player", actorId: profiles[0].id, action: "slots" });
   return Response.json({ ok: true, changed });
 }

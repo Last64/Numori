@@ -224,6 +224,18 @@ CREATE TABLE IF NOT EXISTS week_templates (
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
+-- journal d'utilisation (page /admin, réservée à l'éditeur) : qui se connecte et ce qui sert, sans IP ni appareil, gardé 13 mois
+CREATE TABLE IF NOT EXISTS usage_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  workspace_id INTEGER,
+  actor TEXT NOT NULL,                 -- staff | site | player | bot
+  actor_id INTEGER,                    -- users.id ou players.id
+  action TEXT NOT NULL,                -- login | visit | answer | slots | event | reminder
+  detail TEXT                          -- page ouverte, réponse donnée, nombre d'événements créés
+);
+CREATE INDEX IF NOT EXISTS idx_usage_at ON usage_log(at);
+
 -- notifications sur téléphone : un abonnement par navigateur ou appli installée, lié à un joueur
 CREATE TABLE IF NOT EXISTS push_subscriptions (
   endpoint TEXT PRIMARY KEY,

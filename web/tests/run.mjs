@@ -34,6 +34,7 @@ const server = spawn(process.execPath, [path.join(root, "node_modules/next/dist/
     DATABASE_PATH: env.NUMORI_DB,
     SESSION_SECRET: env.NUMORI_SECRET,
     MANAGER_PASSWORD: env.NUMORI_PASSWORD,
+    NUMORI_ADMIN_EMAILS: "admin@tests.fr",
     BOT_API_KEY: env.NUMORI_BOT_KEY,
     DISCORD_CLIENT_ID: "123456789012345678",
     DISCORD_CLIENT_SECRET: "faux",

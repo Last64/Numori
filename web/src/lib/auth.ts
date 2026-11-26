@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { getUser, touchLogin, type User } from "./accounts";
+import { logUsage } from "./usage";
 
 export const SESSION_COOKIE = "planning_session";
 
@@ -61,8 +62,11 @@ export async function getSession(): Promise<Session | null> {
 /** Le propriétaire gère les accès ; l'accès de secours compte comme propriétaire */
 export const isOwner = (s: Session | null) => !!s && (s.kind === "site" || s.user.role === "owner");
 
-/** Ouvre la session d'un compte (cookie httpOnly, 30 jours) */
-export async function startSession(userId?: number) {
+/**
+ * Ouvre la session d'un compte (cookie httpOnly, 30 jours).
+ * `login: false` quand on renouvelle seulement le cookie (changement de compte, déconnexion des autres appareils) : pas compté comme une connexion.
+ */
+export async function startSession(userId?: number, { login = true }: { login?: boolean } = {}) {
   const store = await cookies();
   const version = userId ? (getUser(userId)?.session_version ?? 0) : 0;
   store.set(SESSION_COOKIE, createSessionToken(userId, version), {
@@ -73,6 +77,7 @@ export async function startSession(userId?: number) {
     path: "/",
   });
   if (userId) touchLogin(userId);
+  if (login) logUsage(userId ? { ws: getUser(userId)?.workspace_id ?? null, actor: "staff", actorId: userId, action: "login" } : { ws: 1, actor: "site", action: "login" });
 }
 
 /**

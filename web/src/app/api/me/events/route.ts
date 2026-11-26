@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { playerEvents } from "@/lib/playerPage";
 import { getEvent } from "@/lib/queries";
 import { getPlayer } from "@/lib/slots";
+import { logUsage, playerWorkspace } from "@/lib/usage";
 import { isAvailability, readJson } from "@/lib/validate";
 
 /**
@@ -38,6 +39,7 @@ export async function PUT(req: NextRequest) {
        ON CONFLICT(event_id, player_id) DO UPDATE SET status = excluded.status, updated_at = datetime('now')`,
     )
     .run(event.id, player.id, body.status);
+  logUsage({ ws: playerWorkspace(player.id), actor: "player", actorId: player.id, action: "answer", detail: body.status });
   // absent ou seulement remplaçant : le staff est prévenu (une fois par changement de réponse)
   if ((body.status === "NO" || body.status === "SUB") && before !== body.status) {
     const status = body.status;

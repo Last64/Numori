@@ -8,6 +8,7 @@ import SlotGrid, { type CellChange } from "@/components/heatmap/SlotGrid";
 import { useToast } from "@/components/Toast";
 import { shiftWeek, slotKey, weekStartOf, type Slot, type SlotStatus } from "@/lib/heatmap";
 import type { PlayerSpaceTeam } from "@/lib/playerSpace";
+import { trackVisit } from "@/lib/trackVisit";
 
 /**
  * Espace joueur connecté avec Discord : une carte par équipe (convocations), puis une seule grille de dispos
@@ -83,6 +84,7 @@ function SharedDispos({ teams }: { teams: number }) {
   useEffect(() => {
     load();
   }, [load]);
+  useEffect(() => trackVisit("espace-joueur"), []);
 
   const cells = useMemo(() => new Map((slots ?? []).map((s) => [slotKey(s.day, s.slot), s.status as SlotStatus])), [slots]);
 

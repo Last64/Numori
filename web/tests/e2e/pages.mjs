@@ -51,4 +51,19 @@ for (const [path, text] of pages) {
   ok(good, `${path.split("?")[0]} is rendered by the server with its data`);
   if (!good) console.log("     ", res.status, "texte:", visible.includes(text), "dans les données:", html.includes(text), "erreur:", /data-dgst=/.test(html), "chargement:", visible.includes("Chargement"));
 }
+// suivi d'usage : la page /admin n'existe que pour l'éditeur (NUMORI_ADMIN_EMAILS), et le journal se remplit
+const playerToken = new URL(link).searchParams.get("t");
+await fetch(B + "/api/usage", { method: "POST", headers: { "content-type": "application/json", origin: B, cookie }, body: JSON.stringify({ page: "planning" }) });
+await fetch(B + "/api/usage", { method: "POST", headers: { "content-type": "application/json", origin: B, cookie }, body: JSON.stringify({ page: "planning" }) });
+await fetch(B + "/api/usage", { method: "POST", headers: { "content-type": "application/json", origin: B }, body: JSON.stringify({ page: "page-joueur", t: playerToken }) });
+await fetch(`${B}/api/me/events?t=${encodeURIComponent(playerToken)}`, { method: "PUT", headers: { "content-type": "application/json", origin: B }, body: JSON.stringify({ eventId: ev.id, status: "YES" }) });
+const log = (action) => db.prepare("SELECT count(*) AS n FROM usage_log WHERE workspace_id = ? AND action = ?").get(ws, action).n;
+ok(log("visit") === 2, "usage: one staff visit per page and day, plus the player page");
+ok(log("answer") === 1 && log("event") >= 1, "usage: player answer and created event logged");
+// la page arrive en flux : le statut est déjà parti, on vérifie qu'elle ne montre rien
+const ownerHtml = await (await fetch(B + "/admin", { headers: { cookie } })).text();
+ok(!/Suivi d|Qui se connecte|Clubs actifs|Club Pages/.test(ownerHtml), "usage: /admin hidden from a club owner");
+const adminCookie = session(Number(db.prepare("INSERT OR IGNORE INTO users (workspace_id, email, name, role) VALUES (?, 'admin@tests.fr', 'Admin', 'staff')").run(ws).lastInsertRowid || db.prepare("SELECT id FROM users WHERE email = 'admin@tests.fr'").get().id));
+const adminHtml = (await (await fetch(B + "/admin", { headers: { cookie: adminCookie } })).text()).replace(/<script[\s\S]*?<\/script>/g, "");
+ok(adminHtml.includes("Suivi d") && adminHtml.includes("Club Pages") && adminHtml.includes("Page joueur"), "usage: /admin shows clubs and pages to the site admin");
 console.log(`\n${pass} ok, ${fail} fail`);

@@ -48,6 +48,11 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
         <li>Les créneaux de scrim publiés sur la page Scrims, les demandes envoyées et le contact laissé par le club.</li>
         <li>Les réglages de la page publique du club : son adresse et l&apos;affichage ou non des pseudos.</li>
         <li>Les abonnements aux notifications des joueurs qui les activent (adresse technique fournie par leur navigateur).</li>
+        <li>
+          Un journal d&apos;utilisation : connexions du staff, rubriques ouvertes, réponses et créneaux des joueurs, événements créés et
+          rappels envoyés, avec la date. Sans adresse IP ni information sur l&apos;appareil. Seul l&apos;éditeur le consulte, pour améliorer
+          le site ; il est effacé au bout de 13 mois.
+        </li>
       </ul>
     ),
   },
@@ -105,7 +110,8 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
         Un cookie pour rester connecté, un cookie temporaire (10 minutes) pendant une connexion avec Google ou Discord, et un cookie
         qui retient si le guide de démarrage est masqué. Un joueur qui ouvre l&apos;espace joueur avec Discord reçoit un cookie de
         connexion (90 jours) qui ne contient que son identifiant Discord, signé. Pas de
-        publicité, pas de mesure d&apos;audience, pas de pistage. Les joueurs n&apos;ont pas de compte : leur lien perso contient un jeton
+        publicité, pas de pistage, pas d&apos;outil de mesure d&apos;audience extérieur : le journal d&apos;utilisation reste sur le serveur de Numori et
+        n&apos;ajoute aucun cookie. Les joueurs n&apos;ont pas de compte : leur lien perso contient un jeton
         signé qui ne donne accès qu&apos;à leurs propres réponses, et le téléphone le garde pour rouvrir l&apos;appli.
       </p>
     ),

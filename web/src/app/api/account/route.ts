@@ -22,7 +22,7 @@ export async function PATCH(req: Request) {
     setPassword(me.id, hashPassword(body.password as string));
     // nouveau mot de passe : les autres appareils sont déconnectés, celui-ci reste connecté
     bumpSessions(me.id);
-    await startSession(me.id);
+    await startSession(me.id, { login: false });
   }
   return Response.json({ ok: true });
 }
