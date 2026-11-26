@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, ChartColumn, ChevronDown, Crosshair, Handshake, House, KeyRound, LayoutGrid, LifeBuoy, LogOut, Menu, Search, Swords, Trophy, Users, X } from "lucide-react";
+import { CalendarDays, ChartColumn, ChartLine, ChevronDown, Crosshair, Handshake, House, KeyRound, LayoutGrid, LifeBuoy, LogOut, Menu, Search, Swords, Trophy, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
@@ -50,9 +50,9 @@ export default function Nav() {
   const [searching, setSearching] = useState(false);
   const [open, setOpen] = useState(false);
   const [counts, setCounts] = useState({ active: 0, urgent: 0 });
-  const [me, setMe] = useState<{ name: string; role: string } | null>(null);
+  const [me, setMe] = useState<{ name: string; role: string; admin?: boolean; support?: string | null } | null>(null);
   useEffect(() => {
-    api<{ name: string; role: string }>("/api/auth/me")
+    api<{ name: string; role: string; admin?: boolean; support?: string | null }>("/api/auth/me")
       .then(setMe)
       .catch(() => {});
   }, []);
@@ -137,6 +137,22 @@ export default function Nav() {
     </span>
   );
 
+  // mode support : l'éditeur du site travaille dans l'espace d'un club (bien visible, et une sortie en un clic)
+  async function leaveSupport() {
+    await api("/api/admin/support", { method: "DELETE" }).catch(() => {});
+    window.location.href = "/admin";
+  }
+  const supportBanner = me?.support && (
+    <div className="flex items-center gap-2 rounded-md border border-mark/50 bg-mark/10 px-3 py-2 text-xs text-gray-200">
+      <span className="min-w-0 flex-1">
+        Mode support · <span className="font-semibold">{me.support}</span>
+      </span>
+      <button type="button" onClick={leaveSupport} className="shrink-0 font-semibold text-mark hover:underline">
+        Quitter
+      </button>
+    </div>
+  );
+
   const panel = (
     <div className="flex h-full flex-col gap-5 overflow-y-auto p-3">
       <div className="flex items-center justify-between px-1 pt-1">
@@ -145,6 +161,7 @@ export default function Nav() {
           <X className="h-5 w-5" aria-hidden />
         </button>
       </div>
+      {supportBanner}
       <button
         onClick={() => {
           setOpen(false);
@@ -181,6 +198,7 @@ export default function Nav() {
           {item("/support", "Support", LifeBuoy, supportCount)}
           {item("/acces", "Accès", KeyRound)}
           {item("/", "Accueil du site", House)}
+          {me?.admin && item("/admin", "Suivi d'usage", ChartLine)}
         </nav>
       </div>
       <div className="mt-auto border-t border-line pt-3">
@@ -216,6 +234,7 @@ export default function Nav() {
           <Search className="h-5 w-5" aria-hidden />
         </button>
       </header>
+      {supportBanner && <div className="border-b border-line bg-background p-2 lg:hidden">{supportBanner}</div>}
       {open && (
         <div className="fixed inset-0 z-50 bg-black/60 lg:hidden" onClick={() => setOpen(false)}>
           <aside className="h-full w-72 max-w-[85vw] border-r border-line bg-surface" onClick={(e) => e.stopPropagation()}>

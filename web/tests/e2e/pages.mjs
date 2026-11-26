@@ -66,6 +66,35 @@ ok(!/Suivi d|Qui se connecte|Clubs actifs|Club Pages/.test(ownerHtml), "usage: /
 const adminCookie = session(Number(db.prepare("INSERT OR IGNORE INTO users (workspace_id, email, name, role) VALUES (?, 'admin@tests.fr', 'Admin', 'staff')").run(ws).lastInsertRowid || db.prepare("SELECT id FROM users WHERE email = 'admin@tests.fr'").get().id));
 const adminHtml = (await (await fetch(B + "/admin", { headers: { cookie: adminCookie } })).text()).replace(/<script[\s\S]*?<\/script>/g, "");
 ok(adminHtml.includes("Suivi d") && adminHtml.includes("Club Pages") && adminHtml.includes("Page joueur"), "usage: /admin shows clubs and pages to the site admin");
+const meAdmin = await (await fetch(B + "/api/auth/me", { headers: { cookie: adminCookie } })).json();
+const meOwner = await api("/api/auth/me");
+ok(meAdmin.admin === true && meOwner.admin === false, "usage: only the site admin gets the menu link");
+
+// mode support et corrections : seulement l'éditeur, tout est noté
+const wsS = Number(db.prepare("INSERT INTO workspaces (name) VALUES ('Club Support')").run().lastInsertRowid);
+const ownerS = Number(db.prepare("INSERT INTO users (workspace_id, email, name, role) VALUES (?, ?, 'Owner S', 'owner')").run(wsS, `s-${wsS}@tests.fr`).lastInsertRowid);
+const teamS = Number(db.prepare("INSERT INTO teams (workspace_id, name, discord_channel_id) VALUES (?, 'Equipe Support', '123456789012345678')").run(wsS).lastInsertRowid);
+const post = (path, cookieHeader, json, method = "POST") => fetch(B + path, { method, headers: { "content-type": "application/json", origin: B, cookie: cookieHeader }, body: json && JSON.stringify(json) });
+ok((await post("/api/admin/support", cookie, { ws: wsS })).status === 404, "admin: a club owner cannot open support mode");
+const enter = await post("/api/admin/support", adminCookie, { ws: wsS });
+const supportCookie = `${adminCookie}; ${enter.headers.get("set-cookie").split(";")[0]}`;
+const teamsS = await (await fetch(B + "/api/teams", { headers: { cookie: supportCookie } })).json();
+const meS = await (await fetch(B + "/api/auth/me", { headers: { cookie: supportCookie } })).json();
+ok(enter.status === 200 && teamsS.length === 1 && teamsS[0].name === "Equipe Support" && meS.support === "Club Support", "admin: support mode opens the club's space");
+await post("/api/teams", supportCookie, { name: "Equipe Ajoutee" });
+ok(db.prepare("SELECT count(*) AS n FROM usage_log WHERE workspace_id = ? AND actor = 'admin' AND action = 'support' AND detail = 'POST /api/teams'").get(wsS).n === 1, "admin: changes in support mode are logged");
+ok((await post("/api/admin/fix", cookie, { action: "team-discord", id: teamS })).status === 404, "admin: a club owner cannot use quick fixes");
+ok((await post("/api/admin/fix", adminCookie, { action: "team-discord", id: teamS })).status === 200 && db.prepare("SELECT discord_channel_id FROM teams WHERE id = ?").get(teamS).discord_channel_id === null, "admin: quick fix unlinks a Discord channel");
+ok((await post("/api/admin/fix", adminCookie, { action: "delete-user", id: ownerS })).status === 400, "admin: the only owner of a club cannot be deleted");
+const clubHtml = (await (await fetch(`${B}/admin/clubs/${wsS}`, { headers: { cookie: adminCookie } })).text()).replace(/<script[\s\S]*?<\/script>/g, "");
+ok(clubHtml.includes("Equipe Support") && clubHtml.includes("Owner S"), "admin: club page shows teams and staff");
+const leave = await post("/api/admin/support", supportCookie, undefined, "DELETE");
+ok(leave.status === 200 && /numori_support=;|Max-Age=0|expires=Thu, 01 Jan 1970/i.test(leave.headers.get("set-cookie") ?? ""), "admin: leaving support mode clears the cookie");
+
+// journal des erreurs : l'adresse est gardée sans ses paramètres (un lien perso ne doit pas y finir)
+await post("/api/errors", "", { message: "Erreur de test", path: "/mes-dispos?t=secret" });
+const err = db.prepare("SELECT path FROM error_log WHERE message = 'Erreur de test'").get();
+ok(err?.path === "/mes-dispos", "errors: page errors are logged without query parameters");
 
 // LoL : carnet de drafts (scénarios, fearless, lanes, joueurs) et pool de champions d'un joueur
 const lol = await api("/api/teams", "POST", { name: "Equipe LoL", game: "League of Legends", players: [{ name: "Mid Pages" }] });

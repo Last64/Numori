@@ -238,6 +238,18 @@ CREATE TABLE IF NOT EXISTS usage_log (
 );
 CREATE INDEX IF NOT EXISTS idx_usage_at ON usage_log(at);
 
+-- erreurs du site (serveur et pages dans le navigateur), pour la page /admin ; gardées 90 jours
+CREATE TABLE IF NOT EXISTS error_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  kind TEXT NOT NULL,                  -- server | page
+  path TEXT,                           -- adresse, sans les paramètres (ils peuvent contenir un lien perso)
+  message TEXT NOT NULL,
+  digest TEXT,                         -- identifiant Next.js de l'erreur, à chercher dans les journaux du serveur
+  detail TEXT                          -- route et contexte
+);
+CREATE INDEX IF NOT EXISTS idx_errors_at ON error_log(at);
+
 -- notifications sur téléphone : un abonnement par navigateur ou appli installée, lié à un joueur
 CREATE TABLE IF NOT EXISTS push_subscriptions (
   endpoint TEXT PRIMARY KEY,

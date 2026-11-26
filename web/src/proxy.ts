@@ -4,7 +4,8 @@ import { NextResponse, type NextRequest } from "next/server";
  * Avant chaque appel à l'API :
  * - une action (POST, PATCH, PUT, DELETE) venue d'un navigateur doit venir de numori.fr lui-même :
  *   un autre site ne peut pas agir avec la session de quelqu'un (attaque CSRF) ;
- * - un nombre d'appels limité par adresse IP, contre les abus.
+ * - un nombre d'appels limité par adresse IP, contre les abus ;
+ * - un repère « x-numori-write » sur les modifications, pour le journal du mode support.
  * Le bot Discord (clé API) n'est pas concerné par la vérification d'origine.
  */
 const WINDOW_MS = 60_000;
@@ -41,7 +42,11 @@ export function proxy(req: NextRequest) {
       if (!ok) return NextResponse.json({ error: "Requête refusée" }, { status: 403 });
     }
   }
-  return NextResponse.next();
+  // repère des modifications pour le journal du mode support (lib/auth.ts) ; jamais pris tel quel du navigateur
+  const forwarded = new Headers(req.headers);
+  forwarded.delete("x-numori-write");
+  if (write && !["/api/usage", "/api/errors"].includes(req.nextUrl.pathname) && !req.nextUrl.pathname.startsWith("/api/admin/")) forwarded.set("x-numori-write", `${req.method} ${req.nextUrl.pathname}`.slice(0, 120));
+  return NextResponse.next({ request: { headers: forwarded } });
 }
 
 export const config = {

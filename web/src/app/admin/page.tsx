@@ -4,7 +4,11 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import LaunchLoader from "@/components/LaunchLoader";
 import Logo from "@/components/Logo";
+import Link from "next/link";
+import { SupportButton } from "@/components/admin/AdminActions";
+import { adminActions } from "@/lib/admin";
 import { getSession } from "@/lib/auth";
+import { errorCount, recentErrors, type ErrorRow } from "@/lib/errors";
 import { isSiteAdmin, usageReport, type UsageReport } from "@/lib/usage";
 
 // titre neutre : la page ne doit pas trahir son existence à quelqu'un qui n'y a pas accès
@@ -28,7 +32,7 @@ export default function Page() {
 async function Admin() {
   await connection();
   if (!isSiteAdmin(await getSession())) notFound();
-  return <Report report={usageReport()} />;
+  return <Report report={usageReport()} errors={recentErrors(40)} errors7={errorCount(7)} actions={adminActions(20)} />;
 }
 
 const PAGES: Record<string, string> = {
@@ -61,7 +65,17 @@ function Tile({ label, value, hint }: { label: string; value: number | string; h
   );
 }
 
-function Report({ report }: { report: UsageReport }) {
+function Report({
+  report,
+  errors,
+  errors7,
+  actions,
+}: {
+  report: UsageReport;
+  errors: ErrorRow[];
+  errors7: number;
+  actions: ReturnType<typeof adminActions>;
+}) {
   const { totals, clubs, logins, pages, days } = report;
   const maxDay = Math.max(1, ...days.map((d) => d.staff + d.players));
   return (
@@ -80,7 +94,7 @@ function Report({ report }: { report: UsageReport }) {
         <Tile label="Joueurs actifs" value={totals.activePlayers} hint="ont ouvert leur page ou répondu, 7 j" />
         <Tile label="Réponses" value={totals.answers} hint="aux convocations, 7 j" />
         <Tile label="Rappels du bot" value={totals.reminders} hint="30 derniers jours" />
-        <Tile label="Pages vues" value={pages.reduce((n, p) => n + p.visits, 0)} hint="une par personne et par jour, 30 j" />
+        <Tile label="Erreurs" value={errors7} hint="serveur et pages, 7 derniers jours" />
       </section>
 
       <section className="card overflow-hidden">
@@ -107,8 +121,13 @@ function Report({ report }: { report: UsageReport }) {
               {clubs.map((c) => (
                 <tr key={c.id}>
                   <td className="px-4 py-2.5">
-                    <div className="font-medium">{c.name}</div>
-                    <div className="text-xs text-gray-500">créé le {new Date(c.createdAt).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}</div>
+                    <Link href={`/admin/clubs/${c.id}`} className="font-medium text-accent hover:underline">
+                      {c.name}
+                    </Link>
+                    <div className="flex items-center gap-2 text-xs text-gray-500">
+                      créé le {new Date(c.createdAt).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
+                      <SupportButton ws={c.id} name={c.name} className="text-xs text-gray-400 underline-offset-2 hover:text-foreground hover:underline" />
+                    </div>
                   </td>
                   <td className="px-2 py-2.5 text-right font-mono tabular-nums">{c.teams}</td>
                   <td className="px-2 py-2.5 text-right font-mono tabular-nums">{c.players}</td>
@@ -203,6 +222,54 @@ function Report({ report }: { report: UsageReport }) {
           </section>
         </div>
       </div>
+
+      <section className="card">
+        <h2 className="border-b border-line px-4 py-3 font-display text-[15px]">Erreurs</h2>
+        {errors.length === 0 ? (
+          <p className="p-4 text-sm text-gray-500">Aucune erreur enregistrée.</p>
+        ) : (
+          <ul className="divide-y divide-line text-sm">
+            {errors.map((e) => (
+              <li key={e.id} className="px-4 py-2">
+                <div className="flex flex-wrap items-center gap-x-3">
+                  <span className="w-28 shrink-0 font-mono text-xs tabular-nums text-gray-400">{when(e.at)}</span>
+                  <span
+                    className="rounded-xs px-1.5 text-[10px] font-semibold uppercase tracking-wider"
+                    style={{ background: e.kind === "server" ? "var(--danger-bg, rgba(224,90,98,.16))" : "rgba(224,164,58,.16)", color: e.kind === "server" ? "var(--danger)" : "var(--warn)" }}
+                  >
+                    {e.kind === "server" ? "serveur" : "page"}
+                  </span>
+                  <span className="font-mono text-xs text-gray-300">{e.path ?? "—"}</span>
+                </div>
+                <div className="mt-0.5 break-words text-gray-200">{e.message}</div>
+                {(e.detail || e.digest) && (
+                  <div className="text-xs text-gray-500">
+                    {e.detail}
+                    {e.digest && ` · digest ${e.digest}`}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="card">
+        <h2 className="border-b border-line px-4 py-3 font-display text-[15px]">Tes actions (mode support et corrections)</h2>
+        {actions.length === 0 ? (
+          <p className="p-4 text-sm text-gray-500">Aucune pour l&apos;instant.</p>
+        ) : (
+          <ul className="divide-y divide-line text-sm">
+            {actions.map((a, i) => (
+              <li key={i} className="flex items-center gap-3 px-4 py-2">
+                <span className="w-28 shrink-0 font-mono text-xs tabular-nums text-gray-400">{when(a.at)}</span>
+                <span className="w-36 shrink-0 truncate">{a.club}</span>
+                <span className="min-w-0 flex-1 truncate text-gray-400">{a.detail}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </main>
   );
 }

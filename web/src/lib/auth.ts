@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { cookies, headers } from "next/headers";
-import { getUser, touchLogin, type User } from "./accounts";
-import { logUsage } from "./usage";
+import { getUser, getWorkspace, touchLogin, type User } from "./accounts";
+import { isSiteAdmin, logUsage } from "./usage";
 
 export const SESSION_COOKIE = "planning_session";
 
@@ -40,7 +40,11 @@ export function createSessionToken(userId?: number, version = 0) {
   return `${payload}.${crypto.createHmac("sha256", secret()).update(payload).digest("hex")}`;
 }
 
-export type Session = { kind: "user"; user: User } | { kind: "site" };
+/** `support` : l'éditeur du site travaille dans l'espace d'un club (mode support, voir getSession) */
+export type Session = { kind: "user"; user: User; support?: boolean } | { kind: "site" };
+
+export const SUPPORT_COOKIE = "numori_support";
+const SUPPORT_HOURS = 2;
 
 function readSession(token: string | undefined): Session | null {
   const m = token?.match(/^(?:u(\d+)(?:v(\d+))?\.)?(\d+)\.([0-9a-f]{64})$/);
@@ -54,9 +58,44 @@ function readSession(token: string | undefined): Session | null {
   return { kind: "user", user };
 }
 
-/** Session de la personne connectée, ou null */
+/**
+ * Session de la personne connectée, ou null.
+ * Mode support : si l'éditeur du site (NUMORI_ADMIN_EMAILS) a ouvert l'espace d'un club depuis /admin, sa session
+ * pointe vers cet espace, avec les droits du propriétaire, pendant 2 heures. Chaque modification y est notée au journal.
+ */
 export async function getSession(): Promise<Session | null> {
-  return readSession((await cookies()).get(SESSION_COOKIE)?.value);
+  const store = await cookies();
+  const s = readSession(store.get(SESSION_COOKIE)?.value);
+  if (s?.kind !== "user") return s;
+  const ws = supportWorkspace(store.get(SUPPORT_COOKIE)?.value);
+  if (!ws || !isSiteAdmin(s) || ws === s.user.workspace_id) return s;
+  // la route a été appelée pour modifier quelque chose (en-tête posé par proxy.ts) : noté au journal
+  const write = (await headers()).get("x-numori-write");
+  if (write) logUsage({ ws, actor: "admin", actorId: s.user.id, action: "support", detail: write });
+  return { kind: "user", user: { ...s.user, workspace_id: ws, role: "owner" }, support: true };
+}
+
+/** Espace ouvert en mode support (cookie signé « support:<id>:<expiration> »), ou null */
+function supportWorkspace(token: string | undefined): number | null {
+  const m = unsign(token)?.match(/^support:(\d+):(\d+)$/);
+  if (!m || Number(m[2]) < Date.now()) return null;
+  return getWorkspace(Number(m[1])) ? Number(m[1]) : null;
+}
+
+/** Ouvre ou ferme le mode support (l'appelant a vérifié que c'est l'éditeur du site) */
+export async function setSupportWorkspace(ws: number | null) {
+  const store = await cookies();
+  if (ws === null) {
+    store.delete(SUPPORT_COOKIE);
+    return;
+  }
+  store.set(SUPPORT_COOKIE, sign(`support:${ws}:${Date.now() + SUPPORT_HOURS * 3600e3}`), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production" && process.env.INSECURE_COOKIES !== "1",
+    maxAge: SUPPORT_HOURS * 3600,
+    path: "/",
+  });
 }
 
 /** Le propriétaire gère les accès ; l'accès de secours compte comme propriétaire */

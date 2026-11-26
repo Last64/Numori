@@ -82,7 +82,7 @@ export async function POST(req: Request) {
   }
   const created = getEvent(ids[0], ws)!;
   const session = await getSession();
-  logUsage({ ws, actor: session?.kind === "user" ? "staff" : "site", actorId: session?.kind === "user" ? session.user.id : null, action: "event", detail: String(ids.length) });
+  logUsage({ ws, actor: session?.kind === "user" ? (session.support ? "admin" : "staff") : "site", actorId: session?.kind === "user" ? session.user.id : null, action: "event", detail: String(ids.length) });
   // notification aux joueurs convoqués qui ont activé les notifications (après la réponse, sans la retarder)
   after(() => notifyConvocation(created, calledPlayers(created), "new", ids.length));
   return Response.json(created, { status: 201, headers: { "X-Created-Count": String(ids.length) } });

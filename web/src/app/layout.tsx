@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import ErrorReporter from "@/components/ErrorReporter";
 import ServiceWorker from "@/components/ServiceWorker";
 import { ToastProvider } from "@/components/Toast";
 import { SITE_URL } from "@/lib/siteUrl";
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <ToastProvider>{children}</ToastProvider>
         <ServiceWorker />
+        <ErrorReporter />
       </body>
     </html>
   );

@@ -6,8 +6,9 @@ import { db } from "@/lib/db";
  * Qui se connecte, quelles pages servent, combien de joueurs répondent. Pas d'adresse IP, pas d'appareil, pas de cookie en plus,
  * aucun service extérieur. Les lignes de plus de 13 mois sont effacées.
  */
-export type UsageActor = "staff" | "site" | "player" | "bot";
-export type UsageAction = "login" | "visit" | "answer" | "slots" | "event" | "reminder";
+/** `admin` : l'éditeur du site (mode support, corrections depuis /admin), jamais compté dans l'activité des clubs */
+export type UsageActor = "staff" | "site" | "player" | "bot" | "admin";
+export type UsageAction = "login" | "visit" | "answer" | "slots" | "event" | "reminder" | "support" | "fix";
 
 const KEEP_DAYS = 395;
 
@@ -37,6 +38,13 @@ export function logUsage(e: { ws: number | null; actor: UsageActor; actorId?: nu
       const seen = conn
         .prepare("SELECT 1 FROM usage_log WHERE action = 'visit' AND actor = ? AND actor_id IS ? AND detail IS ? AND at >= ? LIMIT 1")
         .get(e.actor, e.actorId ?? null, e.detail ?? null, new Date().toISOString().slice(0, 10));
+      if (seen) return;
+    }
+    if (e.action === "support") {
+      // une même requête peut relire la session plusieurs fois : une ligne suffit
+      const seen = conn
+        .prepare("SELECT 1 FROM usage_log WHERE action = 'support' AND actor_id IS ? AND detail IS ? AND at >= ? LIMIT 1")
+        .get(e.actorId ?? null, e.detail ?? null, new Date(Date.now() - 5000).toISOString());
       if (seen) return;
     }
     conn
@@ -77,7 +85,7 @@ export function usageReport() {
 
   const totals = {
     clubs: Number(one("SELECT count(*) AS n FROM workspaces").n),
-    activeClubs: Number(one("SELECT count(DISTINCT workspace_id) AS n FROM usage_log WHERE at >= ? AND workspace_id IS NOT NULL AND actor != 'bot'", d7).n),
+    activeClubs: Number(one("SELECT count(DISTINCT workspace_id) AS n FROM usage_log WHERE at >= ? AND workspace_id IS NOT NULL AND actor NOT IN ('bot', 'admin')", d7).n),
     logins: Number(one("SELECT count(*) AS n FROM usage_log WHERE action = 'login' AND at >= ?", d7).n),
     activePlayers: Number(one("SELECT count(DISTINCT actor_id) AS n FROM usage_log WHERE actor = 'player' AND at >= ?", d7).n),
     answers: Number(one("SELECT count(*) AS n FROM usage_log WHERE action = 'answer' AND at >= ?", d7).n),
@@ -149,7 +157,7 @@ export function usageReport() {
     .sort((a, b) => (b.lastStaff ?? b.lastPlayer ?? "").localeCompare(a.lastStaff ?? a.lastPlayer ?? ""));
 
   const pages = all(
-    "SELECT detail AS page, count(*) AS visits, count(DISTINCT actor || ':' || ifnull(actor_id, '')) AS people FROM usage_log WHERE action = 'visit' AND at >= ? GROUP BY detail ORDER BY visits DESC",
+    "SELECT detail AS page, count(*) AS visits, count(DISTINCT actor || ':' || ifnull(actor_id, '')) AS people FROM usage_log WHERE action = 'visit' AND actor != 'admin' AND at >= ? GROUP BY detail ORDER BY visits DESC",
     d30,
   ).map((r) => ({ page: String(r.page), visits: Number(r.visits), people: Number(r.people) }));
 
@@ -157,7 +165,7 @@ export function usageReport() {
     `SELECT substr(at, 1, 10) AS day,
        sum(actor IN ('staff', 'site')) AS staff,
        sum(actor = 'player') AS players
-     FROM usage_log WHERE at >= ? AND actor != 'bot' GROUP BY day ORDER BY day`,
+     FROM usage_log WHERE at >= ? AND actor NOT IN ('bot', 'admin') GROUP BY day ORDER BY day`,
     d14,
   ).map((r) => ({ day: String(r.day), staff: Number(r.staff), players: Number(r.players) }));
 

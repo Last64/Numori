@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
     if (s) {
       logUsage(
         s.kind === "user"
-          ? { ws: s.user.workspace_id, actor: "staff", actorId: s.user.id, action: "visit", detail: page }
+          ? { ws: s.user.workspace_id, actor: s.support ? "admin" : "staff", actorId: s.user.id, action: "visit", detail: page }
           : { ws: 1, actor: "site", action: "visit", detail: page },
       );
     }

@@ -53,6 +53,10 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           rappels envoyés, avec la date. Sans adresse IP ni information sur l&apos;appareil. Seul l&apos;éditeur le consulte, pour améliorer
           le site ; il est effacé au bout de 13 mois.
         </li>
+        <li>
+          Un journal des erreurs du site : l&apos;adresse de la page (sans ses paramètres), le message d&apos;erreur et l&apos;heure, pour
+          corriger les bugs. Il est effacé au bout de 90 jours.
+        </li>
       </ul>
     ),
   },
@@ -63,6 +67,16 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
         Sur un serveur loué chez {LEGAL.host.name}, en Europe, dans une base séparée par espace de club : un club ne voit jamais les
         données d&apos;un autre. Une sauvegarde est faite chaque jour et gardée 14 jours ; une copie est aussi conservée par
         l&apos;éditeur, 30 jours.
+      </p>
+    ),
+  },
+  {
+    title: "Accès de l'éditeur",
+    body: (
+      <p>
+        Pour corriger un problème signalé ou constaté (lien d&apos;équipe, salon Discord, joueur ou compte en double), l&apos;éditeur du
+        site peut ouvrir l&apos;espace d&apos;un club en mode support, deux heures au plus. Chaque modification qu&apos;il y fait est
+        enregistrée avec la date, et il ne s&apos;en sert pour rien d&apos;autre.
       </p>
     ),
   },
