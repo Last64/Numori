@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { badRequest, managerWorkspace, unauthorized } from "@/lib/auth";
-import { BOARD_GAMES, LOL_MAP, emptyDraft, getBoard, isBoardGame, listBoards, sanitizeDraft, sanitizePages } from "@/lib/boards";
+import { BOARD_GAMES, LOL_MAP, emptyDraftBook, getBoard, isBoardGame, listBoards, sanitizeDraft, sanitizePages } from "@/lib/boards";
 import { db } from "@/lib/db";
 import { gameOfTeam } from "@/lib/games";
 import { getEvent, getTeam } from "@/lib/queries";
@@ -50,8 +50,8 @@ export async function POST(req: Request) {
         ? sanitizeDraft(body.draft)
         : // notre équipe du côté choisi, l'adversaire en face
           side === "ATK"
-          ? emptyDraft(team?.name ?? "Bleu", event?.opponent ?? "Rouge")
-          : emptyDraft(event?.opponent ?? "Bleu", team?.name ?? "Rouge")
+          ? emptyDraftBook(team?.name ?? "Bleu", event?.opponent ?? "Rouge", team ? "blue" : null)
+          : emptyDraftBook(event?.opponent ?? "Bleu", team?.name ?? "Rouge", team ? "red" : null)
       : null;
   const title =
     str(body.title) ?? (kind === "draft" ? `Draft${event?.opponent ? ` vs ${event.opponent}` : ""}` : `${map} ${conf.sides[side]}`);

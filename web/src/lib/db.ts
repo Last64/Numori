@@ -39,6 +39,8 @@ export type Player = {
   is_sub: number;
   /** Riot ID « pseudo#tag », pour importer les stats Valorant */
   riot_id: string | null;
+  /** LoL : pool de champions en JSON (lib/boardModel.ts, parsePool) */
+  champion_pool: string | null;
 };
 
 export type EventRow = {
@@ -283,6 +285,8 @@ const ADDED_COLUMNS: [table: string, column: string, definition: string][] = [
   ["teams", "join_token", "TEXT"],
   // alerte « lineup incomplète » déjà envoyée au staff pour cet événement
   ["events", "lineup_alert_sent", "INTEGER NOT NULL DEFAULT 0"],
+  // LoL : pool de champions du joueur (JSON), pour préparer les drafts
+  ["players", "champion_pool", "TEXT"],
 ];
 
 /**

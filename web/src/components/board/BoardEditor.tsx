@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import BoardCanvas from "@/components/board/BoardCanvas";
-import DraftEditor from "@/components/board/DraftEditor";
+import DraftEditor, { type DraftPlayer } from "@/components/board/DraftEditor";
 import GameTheme from "@/components/GameTheme";
 import { useToast } from "@/components/Toast";
 import { api } from "@/lib/api";
@@ -13,7 +13,9 @@ import {
   BOARD_GAMES,
   MAX_PAGES,
   UTILS,
+  parsePool,
   type Board,
+  type PoolEntry,
   type BoardContent,
   type BoardGame,
   type BoardItem,
@@ -92,6 +94,8 @@ export default function BoardEditor({ id }: { id: number }) {
   const [board, setBoard] = useState<Board | null>(null);
   const [content, setContent] = useState<BoardContent | null>(null);
   const [roster, setRoster] = useState<string[]>([]);
+  // LoL : joueurs de l'équipe du tableau, avec leur pool de champions (null tant que pas chargé)
+  const [lolRoster, setLolRoster] = useState<DraftPlayer[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pageIndex, setPageIndex] = useState(0);
   const [tool, setTool] = useState<Tool>("move");
@@ -126,11 +130,27 @@ export default function BoardEditor({ id }: { id: number }) {
   }, [game, toast]);
   // CS2 : les pions peuvent porter le nom des joueurs de l'équipe
   useEffect(() => {
-    if (game !== "cs2" || !teamId) return;
+    if ((game !== "cs2" && game !== "lol") || !teamId) return;
     api<TeamWithPlayers[]>("/api/teams")
-      .then((teams) => setRoster((teams.find((t) => t.id === teamId)?.players ?? []).map((p) => p.name)))
-      .catch(() => {});
+      .then((teams) => {
+        const players = teams.find((t) => t.id === teamId)?.players ?? [];
+        setRoster(players.map((p) => p.name));
+        setLolRoster(
+          [...players]
+            .sort((a, b) => a.is_sub - b.is_sub || a.name.localeCompare(b.name))
+            .map((p) => ({ id: p.id, name: p.name, sub: p.is_sub === 1, pool: parsePool(p.champion_pool) })),
+        );
+      })
+      .catch(() => setLolRoster([]));
   }, [game, teamId]);
+
+  const savePool = useCallback(
+    (playerId: number, pool: PoolEntry[]) => {
+      setLolRoster((r) => r?.map((p) => (p.id === playerId ? { ...p, pool } : p)) ?? r);
+      api(`/api/players/${playerId}`, { method: "PATCH", json: { champion_pool: pool } }).catch(() => toast("Pool non enregistré, réessaie", "error"));
+    },
+    [toast],
+  );
 
   // enregistrement automatique, 700 ms après la dernière modification
   useEffect(() => {
@@ -396,7 +416,13 @@ export default function BoardEditor({ id }: { id: number }) {
       <Shell game={board.game}>
         {header}
         {eventLink}
-        <DraftEditor draft={board.draft} champions={content?.units ?? null} onChange={(d) => update({ draft: d })} />
+        <DraftEditor
+          book={board.draft}
+          champions={content?.units ?? null}
+          roster={board.team_id ? lolRoster : []}
+          onChange={(d) => update({ draft: d })}
+          onPoolChange={savePool}
+        />
       </Shell>
     );
   }

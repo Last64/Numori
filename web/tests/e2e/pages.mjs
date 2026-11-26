@@ -66,4 +66,16 @@ ok(!/Suivi d|Qui se connecte|Clubs actifs|Club Pages/.test(ownerHtml), "usage: /
 const adminCookie = session(Number(db.prepare("INSERT OR IGNORE INTO users (workspace_id, email, name, role) VALUES (?, 'admin@tests.fr', 'Admin', 'staff')").run(ws).lastInsertRowid || db.prepare("SELECT id FROM users WHERE email = 'admin@tests.fr'").get().id));
 const adminHtml = (await (await fetch(B + "/admin", { headers: { cookie: adminCookie } })).text()).replace(/<script[\s\S]*?<\/script>/g, "");
 ok(adminHtml.includes("Suivi d") && adminHtml.includes("Club Pages") && adminHtml.includes("Page joueur"), "usage: /admin shows clubs and pages to the site admin");
+
+// LoL : carnet de drafts (scénarios, fearless, lanes, joueurs) et pool de champions d'un joueur
+const lol = await api("/api/teams", "POST", { name: "Equipe LoL", game: "League of Legends", players: [{ name: "Mid Pages" }] });
+const board = await api("/api/boards", "POST", { kind: "draft", game: "lol", team_id: lol.id });
+ok(board.draft?.tabs?.length === 1 && board.draft.tabs[0].us === "blue", "lol: a new draft board is a book with one tab, our side blue");
+const tab1 = { ...board.draft.tabs[0], played: true, picks: { blue: ["Ahri", null, null, null, null], red: [null, null, null, null, null] }, players: { blue: [lol.players[0].id, null, null, null, null], red: [] } };
+await api(`/api/boards/${board.id}`, "PATCH", { draft: { fearless: true, tabs: [tab1, { ...tab1, name: "Game 2", game: 2, played: false }] } });
+const saved = await api(`/api/boards/${board.id}`);
+ok(saved.draft.fearless === true && saved.draft.tabs.length === 2 && saved.draft.tabs[0].players.blue[0] === lol.players[0].id, "lol: tabs, fearless and players are saved");
+await api(`/api/players/${lol.players[0].id}`, "PATCH", { champion_pool: [{ c: "Ahri", t: 1 }, { c: "Syndra", t: 2 }, { c: "<script>", t: 1 }] });
+const pool = JSON.parse(db.prepare("SELECT champion_pool FROM players WHERE id = ?").get(lol.players[0].id).champion_pool);
+ok(pool.length === 2 && pool[0].c === "Ahri" && pool[1].t === 2, "lol: champion pool saved and cleaned");
 console.log(`\n${pass} ok, ${fail} fail`);

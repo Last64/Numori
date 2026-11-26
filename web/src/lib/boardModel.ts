@@ -1,4 +1,7 @@
+import type { DraftBook } from "./draftModel";
 import { getGame } from "./games";
+
+export * from "./draftModel";
 
 /**
  * Modèle des tableaux de strat, sans accès à la base (utilisable côté navigateur).
@@ -68,43 +71,6 @@ export type BoardItem =
   | (ItemBase & { k: "spike" });
 export type BoardPage = { name: string; items: BoardItem[] };
 
-/** Draft LoL : 5 bans et 5 picks par côté (null = pas encore choisi) */
-export type Draft = {
-  blueName: string;
-  redName: string;
-  bans: { blue: (string | null)[]; red: (string | null)[] };
-  picks: { blue: (string | null)[]; red: (string | null)[] };
-  notes: string;
-};
-export type DraftSide = "blue" | "red";
-export type DraftStep = { side: DraftSide; kind: "bans" | "picks"; i: number };
-
-/** Ordre des drafts en tournoi : 6 bans, 6 picks, 4 bans, 4 picks */
-export const DRAFT_STEPS: DraftStep[] = [
-  ...[0, 1, 2].flatMap((i) => [{ side: "blue", kind: "bans", i } as const, { side: "red", kind: "bans", i } as const]),
-  { side: "blue", kind: "picks", i: 0 },
-  { side: "red", kind: "picks", i: 0 },
-  { side: "red", kind: "picks", i: 1 },
-  { side: "blue", kind: "picks", i: 1 },
-  { side: "blue", kind: "picks", i: 2 },
-  { side: "red", kind: "picks", i: 2 },
-  { side: "red", kind: "bans", i: 3 },
-  { side: "blue", kind: "bans", i: 3 },
-  { side: "red", kind: "bans", i: 4 },
-  { side: "blue", kind: "bans", i: 4 },
-  { side: "red", kind: "picks", i: 3 },
-  { side: "blue", kind: "picks", i: 3 },
-  { side: "blue", kind: "picks", i: 4 },
-  { side: "red", kind: "picks", i: 4 },
-];
-
-export const emptyDraft = (blueName = "Bleu", redName = "Rouge"): Draft => ({
-  blueName,
-  redName,
-  bans: { blue: Array(5).fill(null), red: Array(5).fill(null) },
-  picks: { blue: Array(5).fill(null), red: Array(5).fill(null) },
-  notes: "",
-});
 
 export type Board = {
   id: number;
@@ -116,7 +82,7 @@ export type Board = {
   team_id: number | null;
   event_id: number | null;
   pages: BoardPage[];
-  draft: Draft | null;
+  draft: DraftBook | null;
   created_at: string;
   updated_at: string;
 };
@@ -193,33 +159,6 @@ export function sanitizePages(raw: unknown): BoardPage[] {
   return pages.length ? pages : [{ name: "Étape 1", items: [] }];
 }
 
-export function sanitizeDraft(raw: unknown): Draft {
-  const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
-  const slots = (v: unknown) => {
-    const list = Array.isArray(v) ? v : [];
-    return Array.from({ length: 5 }, (_, i) => champId(list[i]));
-  };
-  const pair = (v: unknown) => {
-    const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
-    return { blue: slots(o.blue), red: slots(o.red) };
-  };
-  const d = { blueName: text(r.blueName, 40) || "Bleu", redName: text(r.redName, 40) || "Rouge", bans: pair(r.bans), picks: pair(r.picks), notes: text(r.notes, 2000) };
-  // un champion ne peut apparaître qu'une fois dans la draft
-  const seen = new Set<string>();
-  for (const kind of ["bans", "picks"] as const)
-    for (const side of ["blue", "red"] as const)
-      d[kind][side] = d[kind][side].map((c) => {
-        if (!c || seen.has(c)) return null;
-        seen.add(c);
-        return c;
-      });
-  return d;
-}
-
-/** Prochaine étape de draft à remplir (null quand tout est choisi) */
-export function nextDraftStep(d: Draft): DraftStep | null {
-  return DRAFT_STEPS.find((s) => !d[s.kind][s.side][s.i]) ?? null;
-}
 
 /** Contenu affichable d'un jeu : minimaps et unités (agents, champions) avec leurs icônes servies par le site */
 export type BoardUnit = { id: string; name: string; role: string; icon: string; abilities: { slot: string; name: string; icon: string }[] };
