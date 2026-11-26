@@ -23,3 +23,5 @@ export async function api(path, { method = "GET", json } = {}) {
 
 export const dueReminders = (minutes) => api(`/api/bot/reminders?minutes=${minutes}`);
 export const ackReminder = (id) => api(`/api/bot/reminders/${id}`, { method: "POST" });
+export const dueNudges = () => api(`/api/bot/nudges`);
+export const ackNudge = (id) => api(`/api/bot/nudges/${id}`, { method: "POST" });

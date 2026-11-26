@@ -1,4 +1,5 @@
 import { after } from "next/server";
+import { nudgeFlagFor } from "@/lib/nudges";
 import { badRequest, managerWorkspace, notFound, unauthorized } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { gameOfTeam, sanitizeDetails } from "@/lib/games";
@@ -58,9 +59,11 @@ export async function PATCH(req: Request, ctx: RouteContext<"/api/events/[id]">)
   const convened = "convened" in body ? sanitizeConvened(body.convened, players) : next.team_id === event.team_id ? event.convened : null;
   // si l'horaire change, le rappel Discord repartira
   const resetReminder = next.start_at !== event.start_at ? 0 : event.reminder_sent;
+  // et la relance de la veille aussi, sauf si l'événement est maintenant à moins de 25 h
+  const nudge = next.start_at !== event.start_at ? nudgeFlagFor(next.start_at) : (event.nudge_sent ?? 0);
   db()
     .prepare(
-      `UPDATE events SET team_id = ?, type = ?, title = ?, start_at = ?, end_at = ?, opponent = ?, location = ?, notes = ?, reminder_sent = ?,
+      `UPDATE events SET team_id = ?, type = ?, title = ?, start_at = ?, end_at = ?, opponent = ?, location = ?, notes = ?, reminder_sent = ?, nudge_sent = ?,
          details = ?, result = ?, strat = ?, attendance = ?, convened = ?
        WHERE id = ?`,
     )
@@ -74,6 +77,7 @@ export async function PATCH(req: Request, ctx: RouteContext<"/api/events/[id]">)
       next.location,
       next.notes,
       resetReminder,
+      nudge,
       JSON.stringify(details),
       result && JSON.stringify(result),
       strat && JSON.stringify(strat),

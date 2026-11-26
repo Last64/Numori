@@ -54,6 +54,7 @@ export type EventRow = {
   location: string | null;
   notes: string | null;
   reminder_sent: number;
+  nudge_sent?: number;
   /** JSON : champs propres au jeu et au type (voir lib/games.ts) */
   details: string | null;
   /** JSON : compte-rendu (voir ScrimResult dans lib/models.ts) */
@@ -297,6 +298,8 @@ const ADDED_COLUMNS: [table: string, column: string, definition: string][] = [
   ["teams", "join_token", "TEXT"],
   // alerte « lineup incomplète » déjà envoyée au staff pour cet événement
   ["events", "lineup_alert_sent", "INTEGER NOT NULL DEFAULT 0"],
+  // relance de la veille aux joueurs sans réponse déjà faite (lib/nudges.ts)
+  ["events", "nudge_sent", "INTEGER NOT NULL DEFAULT 0"],
   // LoL : pool de champions du joueur (JSON), pour préparer les drafts
   ["players", "champion_pool", "TEXT"],
 ];

@@ -1,4 +1,4 @@
-import { createUser, getInviteByToken, getUserByEmail, hashPassword, markInviteUsed, passwordProblem, ROLE_LABEL, setPassword } from "@/lib/accounts";
+import { bumpSessions, createUser, getInviteByToken, getUserByEmail, hashPassword, markInviteUsed, passwordProblem, ROLE_LABEL, setPassword } from "@/lib/accounts";
 import { badRequest, startSession } from "@/lib/auth";
 import { providerConfigured } from "@/lib/oauth";
 import { readJson, str } from "@/lib/validate";
@@ -24,7 +24,11 @@ export async function POST(req: Request, ctx: RouteContext<"/api/invitations/[to
   const problem = passwordProblem(body.password);
   if (problem) return badRequest(problem);
   let user = getUserByEmail(invite.email);
-  if (user) setPassword(user.id, hashPassword(body.password as string));
+  // mot de passe réinitialisé : les autres appareils sont déconnectés
+  if (user) {
+    setPassword(user.id, hashPassword(body.password as string));
+    bumpSessions(user.id);
+  }
   else {
     const name = str(body.name);
     if (!name) return badRequest("Indique ton nom ou ton pseudo");

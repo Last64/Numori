@@ -1,4 +1,4 @@
-import { countOwners, getUser } from "@/lib/accounts";
+import { countOwners, createInvite, getUser } from "@/lib/accounts";
 import { getSession, type Session } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { regenerateJoinToken } from "@/lib/teamLink";
@@ -137,7 +137,7 @@ export function clubDetail(ws: number) {
 }
 export type ClubDetail = NonNullable<ReturnType<typeof clubDetail>>;
 
-export const FIXES = ["team-link", "team-discord", "delete-player", "delete-user"] as const;
+export const FIXES = ["team-link", "team-discord", "delete-player", "delete-user", "password-link"] as const;
 export type Fix = (typeof FIXES)[number];
 
 /** Une correction rapide ; renvoie un message d'erreur, ou null si c'est fait */
@@ -165,6 +165,7 @@ export function applyFix(adminId: number, fix: Fix, id: number): string | null {
   }
   const u = getUser(id);
   if (!u) return "Compte introuvable";
+  if (fix === "password-link") return "Utiliser passwordLink";
   if (u.id === adminId) return "Tu ne peux pas supprimer ton propre compte ici";
   if (u.role === "owner" && countOwners(u.workspace_id) <= 1) return "C'est le seul propriétaire du club : nomme d'abord un autre propriétaire";
   conn.prepare("DELETE FROM users WHERE id = ?").run(id);
@@ -178,4 +179,16 @@ export function adminActions(limit = 30) {
     "SELECT l.at, l.action, l.detail, w.name AS club FROM usage_log l LEFT JOIN workspaces w ON w.id = l.workspace_id WHERE l.actor = 'admin' AND l.action IN ('support', 'fix') ORDER BY l.at DESC LIMIT ?",
     limit,
   ).map((r) => ({ at: String(r.at), action: String(r.action), detail: (r.detail as string | null) ?? "", club: (r.club as string | null) ?? "—" }));
+}
+
+/**
+ * Mot de passe oublié (le site n'envoie pas d'e-mail) : un lien d'invitation sur le compte existant, à envoyer en MP.
+ * Il permet de choisir un nouveau mot de passe, une seule fois, pendant 7 jours. Renvoie le jeton, ou un message d'erreur.
+ */
+export function passwordLink(adminId: number, id: number): { token: string } | { error: string } {
+  const u = getUser(id);
+  if (!u) return { error: "Compte introuvable" };
+  const invite = createInvite(u.workspace_id, u.email, u.role, "Numori (support)");
+  logUsage({ ws: u.workspace_id, actor: "admin", actorId: adminId, action: "fix", detail: `Lien de nouveau mot de passe : ${u.name} (${u.email})` });
+  return { token: invite.token };
 }

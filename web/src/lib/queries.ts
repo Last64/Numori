@@ -135,6 +135,14 @@ export function dueReminders(minutes: number): EventWithDetails[] {
   return withDetails(rows);
 }
 
+/** Événements dont la relance de la veille n'est pas partie, qui commencent entre from et to (voir lib/nudges.ts) */
+export function pendingNudges(from: Date, to: Date): EventWithDetails[] {
+  const rows = db()
+    .prepare("SELECT * FROM events WHERE nudge_sent = 0 AND start_at > ? AND start_at <= ? ORDER BY start_at")
+    .all(from.toISOString(), to.toISOString()) as unknown as EventRow[];
+  return withDetails(rows);
+}
+
 export type SearchFilters = { types?: EventType[]; teamId?: number; period?: "upcoming" | "past" | "all"; limit?: number };
 export type SearchResults = {
   events: EventWithDetails[];

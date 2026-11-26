@@ -1,4 +1,5 @@
 import { after, type NextRequest } from "next/server";
+import { nudgeFlagFor } from "@/lib/nudges";
 import { badRequest, getSession, managerWorkspace, unauthorized } from "@/lib/auth";
 import { logUsage } from "@/lib/usage";
 import { db } from "@/lib/db";
@@ -74,6 +75,8 @@ export async function POST(req: Request) {
         convened && JSON.stringify(convened),
       );
       ids.push(Number(res.lastInsertRowid));
+      // convoqués à moins de 25 h : pas de relance de la veille juste après la convocation
+      if (nudgeFlagFor(s)) db().prepare("UPDATE events SET nudge_sent = 1 WHERE id = ?").run(res.lastInsertRowid);
     }
     db().exec("COMMIT");
   } catch (err) {

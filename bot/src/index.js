@@ -1,9 +1,10 @@
 import { Client, Events, GatewayIntentBits, MessageFlags } from "discord.js";
 import * as api from "./api.js";
-import { reminderMessage, SITE_URL } from "./format.js";
+import { nudgeMessage, reminderMessage, SITE_URL } from "./format.js";
 
 /**
  * Le bot ne fait qu'une chose : avant chaque événement, il envoie un ping aux joueurs convoqués dans le salon de l'équipe
+ * (la veille, seulement à ceux qui n'ont pas répondu)
  * (heure, type, adversaire, maps…). Il sert tous les clubs : chaque équipe indique son salon sur le site.
  * Tout le reste (planning, dispos, strats) se fait sur le site.
  */
@@ -32,6 +33,20 @@ async function sendReminders() {
   }
 }
 
+// la veille : on relance ceux qui n'ont pas répondu (une fois par événement, le site tient le compte)
+async function sendNudges() {
+  for (const e of await api.dueNudges()) {
+    try {
+      const channel = await client.channels.fetch(e.team.discord_channel_id);
+      if (!channel?.isSendable()) continue;
+      await channel.send(nudgeMessage(e));
+      await api.ackNudge(e.id);
+    } catch (err) {
+      console.error(`Relance impossible pour l'événement #${e.id} :`, err.message);
+    }
+  }
+}
+
 // anciens boutons et commandes encore visibles sur Discord : on renvoie vers le site
 client.on(Events.InteractionCreate, async (i) => {
   if (!i.isRepliable()) return;
@@ -47,7 +62,10 @@ client.on(Events.ShardReconnecting, () => console.log("Reconnexion à Discord…
 
 client.once(Events.ClientReady, (c) => {
   console.log(`Bot connecté en tant que ${c.user.tag}`);
-  const tick = () => sendReminders().catch((err) => console.error("Rappels :", err.message));
+  const tick = () => {
+    sendReminders().catch((err) => console.error("Rappels :", err.message));
+    sendNudges().catch((err) => console.error("Relances :", err.message));
+  };
   tick();
   setInterval(tick, 60_000);
 });

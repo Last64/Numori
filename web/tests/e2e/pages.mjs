@@ -102,6 +102,30 @@ await post("/api/errors", "", { message: "Erreur de test", path: "/mes-dispos?t=
 const err = db.prepare("SELECT path FROM error_log WHERE message = 'Erreur de test'").get();
 ok(err?.path === "/mes-dispos", "errors: page errors are logged without query parameters");
 
+// mot de passe oublié : l'éditeur crée un lien sur le compte existant ; l'utiliser déconnecte les autres appareils
+ok((await post("/api/admin/fix", cookie, { action: "password-link", id: ownerS })).status === 404, "password: a club owner cannot use the admin reset link");
+const reset = await (await post("/api/admin/fix", adminCookie, { action: "password-link", id: ownerS })).json();
+const accepted = await post(`/api/invitations/${reset.token}`, "", { password: "nouveau-mdp-1234" });
+const ownerRow = db.prepare("SELECT password_hash, session_version FROM users WHERE id = ?").get(ownerS);
+ok(reset.token && accepted.status === 200 && ownerRow.password_hash?.startsWith("scrypt:") && ownerRow.session_version >= 1, "password: admin reset link sets a new password and signs out other devices");
+ok((await post(`/api/invitations/${reset.token}`, "", { password: "encore-un-autre-1" })).status === 404, "password: a reset link works only once");
+
+// relance de la veille : seulement les convoqués sans réponse, une fois, et pas juste après une convocation
+const botGet = (path) => fetch(B + path, { headers: { authorization: `Bearer ${process.env.NUMORI_BOT_KEY}` } });
+const at = (h) => new Date(Date.now() + h * 3600e3).toISOString();
+const soon = await api("/api/events", "POST", { team_id: team.id, type: "TRAINING", title: "Entrainement proche", start_at: at(20), end_at: at(21) });
+const later = await api("/api/events", "POST", { team_id: team.id, type: "SCRIM", title: "Scrim relance", start_at: at(48), end_at: at(49) });
+const nudgeOf = (id) => db.prepare("SELECT nudge_sent FROM events WHERE id = ?").get(id).nudge_sent;
+ok(nudgeOf(soon.id) === 1 && nudgeOf(later.id) === 0, "nudge: no reminder right after convening for an event less than 25 h away");
+db.prepare("UPDATE events SET start_at = ?, end_at = ? WHERE id = ?").run(at(20), at(21), later.id);
+db.prepare("UPDATE teams SET discord_channel_id = '223456789012345678' WHERE id = ?").run(team.id);
+const due = await (await botGet("/api/bot/nudges")).json();
+const mine = due.find((e) => e.id === later.id);
+ok(mine && mine.pending.length === 1 && mine.pending[0].name === "Joueur Pages" && !due.some((e) => e.id === soon.id), "nudge: the bot gets players who have not answered");
+await fetch(`${B}/api/bot/nudges/${later.id}`, { method: "POST", headers: { authorization: `Bearer ${process.env.NUMORI_BOT_KEY}` } });
+ok(nudgeOf(later.id) === 1 && !(await (await botGet("/api/bot/nudges")).json()).some((e) => e.id === later.id), "nudge: sent only once");
+ok((await fetch(B + "/api/bot/nudges")).status === 401, "nudge: bot route needs the bot key");
+
 // LoL : carnet de drafts (scénarios, fearless, lanes, joueurs) et pool de champions d'un joueur
 const lol = await api("/api/teams", "POST", { name: "Equipe LoL", game: "League of Legends", players: [{ name: "Mid Pages" }] });
 const board = await api("/api/boards", "POST", { kind: "draft", game: "lol", team_id: lol.id });

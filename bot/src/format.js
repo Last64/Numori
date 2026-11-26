@@ -50,3 +50,19 @@ export function reminderMessage(e) {
     : [];
   return { content: lines.join("\n"), embeds: [embed], components, allowedMentions: { users: ping } };
 }
+
+/**
+ * Relance de la veille : seuls les joueurs convoqués qui n'ont pas encore répondu sont mentionnés,
+ * en un message court (le détail complet arrive avec le rappel d'une heure avant).
+ */
+export function nudgeMessage(e) {
+  const t = EVENT_TYPES[e.type] ?? EVENT_TYPES.OTHER;
+  const ping = e.pending.filter((p) => p.discord_id).map((p) => p.discord_id);
+  const unlinked = e.pending.filter((p) => !p.discord_id).map((p) => p.name);
+  const who = [...ping.map((id) => `<@${id}>`), ...unlinked].join(" ");
+  const lines = [`${who} : **${t.label}** <t:${unix(e.start_at)}:R> (${e.title}, ${e.team.name}). Vous n'avez pas encore répondu : dites si vous êtes là.`];
+  const components = PUBLIC_SITE
+    ? [new ActionRowBuilder().addComponents(new ButtonBuilder().setURL(`${SITE_URL}/joueur`).setLabel("Répondre sur Numori").setStyle(ButtonStyle.Link))]
+    : [];
+  return { content: lines.join("\n").slice(0, 2000), components, allowedMentions: { users: ping } };
+}

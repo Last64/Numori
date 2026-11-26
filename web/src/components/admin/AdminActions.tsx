@@ -46,8 +46,13 @@ export function FixButton({ action, id, label, question }: { action: Fix; id: nu
         if (!confirm(question)) return;
         setBusy(true);
         try {
-          await api("/api/admin/fix", { method: "POST", json: { action, id } });
-          toast("C'est fait");
+          const res = await api<{ token?: string }>("/api/admin/fix", { method: "POST", json: { action, id } });
+          if (res.token) {
+            // lien de nouveau mot de passe : à copier et envoyer en MP (le site n'envoie pas d'e-mail)
+            const url = `${window.location.origin}/invitation/${res.token}`;
+            await navigator.clipboard.writeText(url).catch(() => {});
+            prompt("Lien copié. Envoie-le en message privé (valable 7 jours, une seule fois) :", url);
+          } else toast("C'est fait");
           router.refresh();
         } catch (err) {
           toast((err as Error).message, "error");

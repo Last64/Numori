@@ -152,6 +152,7 @@ function Detail({ club }: { club: ClubDetail }) {
                     {u.role === "owner" ? "Propriétaire" : "Staff"} · {u.methods.join(", ") || "sans moyen de connexion"} · dernière connexion {when(u.lastLogin)}
                   </span>
                 </span>
+                <FixButton action="password-link" id={u.id} label="Lien mot de passe" question={`Créer un lien pour que ${u.name} choisisse un nouveau mot de passe ? Ses autres appareils seront déconnectés quand il l'utilisera.`} />
                 <FixButton action="delete-user" id={u.id} label="Supprimer" question={`Supprimer le compte de ${u.name} (${u.email}) ? Il n'aura plus accès au club.`} />
               </li>
             ))}

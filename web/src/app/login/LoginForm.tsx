@@ -6,6 +6,7 @@ import { useState } from "react";
 import { DiscordMark, GoogleMark } from "@/components/BrandMarks";
 import { LogoMark } from "@/components/Logo";
 import { api } from "@/lib/api";
+import { LEGAL } from "@/lib/legal";
 
 const ERRORS: Record<string, string> = {
   invitation: "Ce compte n'a pas été invité. Demande une invitation au propriétaire de l'espace.",
@@ -115,6 +116,14 @@ export default function LoginForm({ providers }: { providers: Providers }) {
             </button>
           </form>
           <p className="text-xs text-gray-500">Le mot de passe est pour le staff invité : il se choisit depuis le lien d&apos;invitation.</p>
+          <details className="text-xs text-gray-500">
+            <summary className="cursor-pointer text-gray-400 hover:text-foreground">Mot de passe oublié ?</summary>
+            <p className="mt-2 leading-relaxed">
+              Demande au propriétaire du club un lien pour en choisir un nouveau : page Accès, à côté de ton nom. Tu es le
+              propriétaire ? Connecte-toi avec Google ou Discord si ton compte y est relié, sinon écris à {LEGAL.contact} depuis
+              l&apos;adresse de ton compte.
+            </p>
+          </details>
         </div>
 
         {providers.discord && (
