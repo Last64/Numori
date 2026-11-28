@@ -398,6 +398,36 @@ function migrate(conn: DatabaseSync) {
     CREATE UNIQUE INDEX IF NOT EXISTS idx_workspaces_slug ON workspaces(public_slug);
     CREATE UNIQUE INDEX IF NOT EXISTS idx_teams_join ON teams(join_token);
   `);
+  // VOD review : vidéos déposées par le staff (fichier dans <dossier de la base>/vods, effacé au bout de 30 jours)
+  // et remarques horodatées, qui peuvent mentionner des joueurs (prévenus par le bot et une notification)
+  conn.exec(`
+    CREATE TABLE IF NOT EXISTS vods (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      workspace_id INTEGER NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+      team_id INTEGER NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+      title TEXT NOT NULL,
+      file TEXT NOT NULL UNIQUE,
+      mime TEXT NOT NULL,
+      size INTEGER NOT NULL,
+      received INTEGER NOT NULL DEFAULT 0,
+      ready INTEGER NOT NULL DEFAULT 0,
+      created_by TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+      expires_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_vods_ws ON vods(workspace_id);
+    CREATE TABLE IF NOT EXISTS vod_notes (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      vod_id INTEGER NOT NULL REFERENCES vods(id) ON DELETE CASCADE,
+      at REAL NOT NULL,
+      text TEXT NOT NULL,
+      author TEXT NOT NULL,
+      mentions TEXT NOT NULL DEFAULT '[]',
+      discord_sent INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_vod_notes_vod ON vod_notes(vod_id, at);
+  `);
 }
 
 const globalForDb = globalThis as unknown as { __planningDb?: DatabaseSync };

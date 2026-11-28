@@ -66,3 +66,21 @@ export function nudgeMessage(e) {
     : [];
   return { content: lines.join("\n").slice(0, 2000), components, allowedMentions: { users: ping } };
 }
+
+const clock = (sec) => {
+  const t = Math.floor(sec);
+  const h = Math.floor(t / 3600);
+  const mm = String(Math.floor((t % 3600) / 60)).padStart(h ? 2 : 1, "0");
+  return `${h ? `${h}:` : ""}${mm}:${String(t % 60).padStart(2, "0")}`;
+};
+
+/** Remarque de VOD review qui mentionne des joueurs : qui, à quel moment, et un bouton qui ouvre la vidéo à ce moment */
+export function vodMentionMessage(m) {
+  const ping = m.players.filter((p) => p.discord_id).map((p) => p.discord_id);
+  const at = clock(m.at);
+  const content = `${ping.map((id) => `<@${id}>`).join(" ")} VOD « ${m.title} » à **${at}** (${m.author}) : ${m.text}`.slice(0, 2000);
+  const components = PUBLIC_SITE
+    ? [new ActionRowBuilder().addComponents(new ButtonBuilder().setURL(`${SITE_URL}/vod/${m.vod_id}?at=${Math.floor(m.at)}`).setLabel(`Voir à ${at}`).setStyle(ButtonStyle.Link))]
+    : [];
+  return { content, components, allowedMentions: { users: ping } };
+}

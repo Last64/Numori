@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, ChartColumn, ChartLine, ChevronDown, Crosshair, Handshake, House, KeyRound, LayoutGrid, LifeBuoy, LogOut, Menu, Search, Swords, Trophy, Users, X } from "lucide-react";
+import { CalendarDays, ChartColumn, ChartLine, ChevronDown, Clapperboard, Crosshair, Handshake, House, KeyRound, LayoutGrid, LifeBuoy, LogOut, Menu, Search, Swords, Trophy, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
@@ -21,6 +21,7 @@ const COMPETITION = [
   { href: "/tournois", label: "Tournois", icon: Trophy },
   { href: "/adversaires", label: "Adversaires", icon: Swords },
   { href: "/strats", label: "Strats", icon: Crosshair },
+  { href: "/vods", label: "VOD review", icon: Clapperboard },
 ];
 const LINKS = [...MAIN, ...COMPETITION, { href: "/acces", label: "Accès" }];
 const COMPETITION_KEY = "numori_nav_competition";
@@ -184,7 +185,7 @@ export default function Nav() {
         >
           Compétition
           <ChevronDown className={`h-3.5 w-3.5 transition-transform ${competitionOpen ? "" : "-rotate-90"}`} aria-hidden />
-          {!competitionOpen && <span className="ml-auto font-normal normal-case tracking-normal">Scrims, tournois…</span>}
+          {!competitionOpen && <span className="ml-auto font-normal normal-case tracking-normal">Scrims, VODs…</span>}
         </button>
         {competitionOpen && (
           <nav className="space-y-0.5" aria-label="Compétition">

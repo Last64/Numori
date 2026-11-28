@@ -6,6 +6,7 @@ import { getGame } from "@/lib/games";
 import { autoImportValorant } from "@/lib/importers/valorant";
 import { notifyLineupAlerts } from "@/lib/push";
 import { getTeam, dueReminders } from "@/lib/queries";
+import { cleanupVods } from "@/lib/vods";
 
 /**
  * Pour le bot (tous les clubs) : les événements qui commencent bientôt et dont le rappel n'est pas parti.
@@ -17,6 +18,14 @@ export async function GET(req: NextRequest) {
   // le bot passe toutes les minutes : on en profite pour importer les stats des matchs Valorant qui viennent de finir
   after(() => autoImportValorant().catch((err) => console.error("Import Valorant :", (err as Error).message)));
   // et on prévient le staff des lineups incomplètes dans les 3 prochaines heures
+  // et on efface les VODs expirées (30 jours) ou dont l'envoi a été abandonné
+  after(() => {
+    try {
+      cleanupVods();
+    } catch (err) {
+      console.error("Ménage des VODs :", (err as Error).message);
+    }
+  });
   after(() => notifyLineupAlerts().catch((err) => console.error("Alerte lineup :", (err as Error).message)));
   const minutes = Number(req.nextUrl.searchParams.get("minutes")) || 60;
   return Response.json(

@@ -45,6 +45,11 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
         <li>Les disponibilités : réponses aux événements, créneaux de la semaine, présence notée après coup.</li>
         <li>Les résultats et statistiques des matchs, les tableaux de strat, les tournois et les tickets de support.</li>
         <li>Les fiches adversaires : notes, joueurs adverses et liens saisis par le staff.</li>
+        <li>
+          Les VODs déposées par le staff et leurs remarques horodatées (avec les joueurs mentionnés). Une vidéo n&apos;est visible que
+          par le staff du club et les joueurs de l&apos;équipe, et elle est effacée avec ses remarques 30 jours après son dépôt. Les
+          vidéos ne sont pas copiées dans les sauvegardes.
+        </li>
         <li>Les créneaux de scrim publiés sur la page Scrims, les demandes envoyées et le contact laissé par le club.</li>
         <li>Les réglages de la page publique du club : son adresse et l&apos;affichage ou non des pseudos.</li>
         <li>Les abonnements aux notifications des joueurs qui les activent (adresse technique fournie par leur navigateur).</li>
@@ -99,8 +104,8 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           l&apos;adresse e-mail et l&apos;identifiant du compte.
         </li>
         <li>
-          <strong className="text-gray-200">Discord</strong> : les rappels postés par le bot dans le salon de l&apos;équipe, avec les pseudos et les
-          mentions des joueurs convoqués.
+          <strong className="text-gray-200">Discord</strong> : les rappels et relances postés par le bot dans le salon de l&apos;équipe, avec les pseudos et les
+          mentions des joueurs convoqués, et les remarques de VOD qui mentionnent un joueur (texte et moment de la vidéo).
         </li>
         <li>
           <strong className="text-gray-200">Services de notification du navigateur</strong> (Google, Apple, Mozilla) : le texte des convocations et

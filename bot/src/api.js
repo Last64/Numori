@@ -25,3 +25,5 @@ export const dueReminders = (minutes) => api(`/api/bot/reminders?minutes=${minut
 export const ackReminder = (id) => api(`/api/bot/reminders/${id}`, { method: "POST" });
 export const dueNudges = () => api(`/api/bot/nudges`);
 export const ackNudge = (id) => api(`/api/bot/nudges/${id}`, { method: "POST" });
+export const dueVodMentions = () => api(`/api/bot/vod-mentions`);
+export const ackVodMention = (id) => api(`/api/bot/vod-mentions/${id}`, { method: "POST" });

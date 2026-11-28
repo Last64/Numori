@@ -1,6 +1,6 @@
 import { Client, Events, GatewayIntentBits, MessageFlags } from "discord.js";
 import * as api from "./api.js";
-import { nudgeMessage, reminderMessage, SITE_URL } from "./format.js";
+import { nudgeMessage, reminderMessage, SITE_URL, vodMentionMessage } from "./format.js";
 
 /**
  * Le bot ne fait qu'une chose : avant chaque événement, il envoie un ping aux joueurs convoqués dans le salon de l'équipe
@@ -47,6 +47,20 @@ async function sendNudges() {
   }
 }
 
+// VOD review : un joueur mentionné sur un moment de la vidéo est prévenu dans le salon de l'équipe
+async function sendVodMentions() {
+  for (const m of await api.dueVodMentions()) {
+    try {
+      const channel = await client.channels.fetch(m.team.discord_channel_id);
+      if (!channel?.isSendable()) continue;
+      await channel.send(vodMentionMessage(m));
+      await api.ackVodMention(m.id);
+    } catch (err) {
+      console.error(`Mention de VOD impossible (#${m.id}) :`, err.message);
+    }
+  }
+}
+
 // anciens boutons et commandes encore visibles sur Discord : on renvoie vers le site
 client.on(Events.InteractionCreate, async (i) => {
   if (!i.isRepliable()) return;
@@ -65,6 +79,7 @@ client.once(Events.ClientReady, (c) => {
   const tick = () => {
     sendReminders().catch((err) => console.error("Rappels :", err.message));
     sendNudges().catch((err) => console.error("Relances :", err.message));
+    sendVodMentions().catch((err) => console.error("Mentions VOD :", err.message));
   };
   tick();
   setInterval(tick, 60_000);

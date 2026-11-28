@@ -31,6 +31,9 @@ export function exportWorkspace(ws: number) {
     scrim_requests: q("SELECT * FROM scrim_requests WHERE workspace_id = ?", ws),
     support_tickets: q("SELECT * FROM support_tickets WHERE workspace_id = ?", ws),
     ticket_messages: q(`SELECT * FROM ticket_messages WHERE ticket_id IN (${inList(tickets)})`),
+    // VOD review : la liste et les remarques (les vidéos elles-mêmes restent sur le serveur, 30 jours)
+    vods: q("SELECT id, team_id, title, mime, size, created_by, created_at, expires_at FROM vods WHERE workspace_id = ?", ws),
+    vod_notes: q("SELECT n.* FROM vod_notes n JOIN vods v ON v.id = n.vod_id WHERE v.workspace_id = ?", ws),
   };
 }
 

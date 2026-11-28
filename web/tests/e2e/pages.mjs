@@ -126,6 +126,38 @@ await fetch(`${B}/api/bot/nudges/${later.id}`, { method: "POST", headers: { auth
 ok(nudgeOf(later.id) === 1 && !(await (await botGet("/api/bot/nudges")).json()).some((e) => e.id === later.id), "nudge: sent only once");
 ok((await fetch(B + "/api/bot/nudges")).status === 401, "nudge: bot route needs the bot key");
 
+// VOD review : dépôt par morceaux, lecture par plages, remarques avec mention, accès joueur, bot
+const bytes = new Uint8Array(3000).map((_, i) => i % 251);
+ok((await post("/api/vods", cookie, { team_id: team.id, title: "Mauvais", mime: "video/x-matroska", size: 10 })).status === 400, "vod: unplayable format refused");
+ok((await post("/api/vods", cookie, { team_id: team.id, title: "Trop gros", mime: "video/mp4", size: 3 * 1024 ** 3 })).status === 400, "vod: files over 2 GB refused");
+const vod = await (await post("/api/vods", cookie, { team_id: team.id, title: "Scrim review", mime: "video/mp4", size: bytes.length })).json();
+const chunk = (offset, part) => fetch(`${B}/api/vods/${vod.id}/chunk?offset=${offset}`, { method: "PUT", headers: { "content-type": "application/octet-stream", origin: B, cookie }, body: part });
+const c1 = await chunk(0, bytes.slice(0, 2000));
+const bad = await chunk(500, bytes.slice(2000));
+const c2 = await chunk(2000, bytes.slice(2000));
+ok(c1.status === 200 && bad.status === 409 && (await bad.json()).received === 2000 && (await c2.json()).ready === true, "vod: chunked upload resumes at the right offset and completes");
+const ranged = await fetch(`${B}/api/vods/${vod.id}/file`, { headers: { cookie, range: "bytes=100-199" } });
+const part = new Uint8Array(await ranged.arrayBuffer());
+ok(ranged.status === 206 && ranged.headers.get("content-range") === `bytes 100-199/${bytes.length}` && part.length === 100 && part[0] === bytes[100], "vod: video is served by byte ranges");
+db.prepare("UPDATE players SET discord_id = '323456789012345678' WHERE id = ?").run(team.players[0].id);
+const note = await (await post(`/api/vods/${vod.id}/notes`, cookie, { at: 902.4, text: "Peek seul sans info", mentions: [team.players[0].id, 999999] })).json();
+ok(note.at === 902.4 && note.mentions.length === 1 && note.mentions[0] === team.players[0].id, "vod: note saved, mentions limited to the team");
+const mentions = await (await botGet("/api/bot/vod-mentions")).json();
+const m = mentions.find((x) => x.id === note.id);
+ok(m && m.players[0].discord_id === "323456789012345678" && m.vod_id === vod.id && Math.floor(m.at) === 902, "vod: the bot gets the mention to post");
+await fetch(`${B}/api/bot/vod-mentions/${note.id}`, { method: "POST", headers: { authorization: `Bearer ${process.env.NUMORI_BOT_KEY}` } });
+ok(!(await (await botGet("/api/bot/vod-mentions")).json()).some((x) => x.id === note.id), "vod: a mention is posted only once");
+const asPlayer = await fetch(`${B}/api/vods/${vod.id}/file?t=${encodeURIComponent(playerToken)}`, { headers: { range: "bytes=0-9" } });
+const anon = await fetch(`${B}/api/vods/${vod.id}/file`);
+// un compte neuf d'un autre club (celui du test « mot de passe » a été déconnecté)
+const strangerCookie = session(Number(db.prepare("INSERT INTO users (workspace_id, email, name, role) VALUES (?, ?, 'Autre', 'owner')").run(wsS, `o-${wsS}@tests.fr`).lastInsertRowid));
+const otherClub = await fetch(`${B}/api/vods/${vod.id}/file`, { headers: { cookie: strangerCookie } });
+ok(asPlayer.status === 206 && anon.status === 404 && (await api(`/api/vods/${vod.id}`)).notes.length === 1 && (await fetch(`${B}/api/vods/${vod.id}`, { headers: { cookie: strangerCookie } })).status === 404 && otherClub.status === 404, "vod: team players can watch, strangers and other clubs cannot");
+const playerPage = (await (await fetch(`${B}/vod/${vod.id}?at=902&t=${encodeURIComponent(playerToken)}`)).text()).replace(/<script[\s\S]*?<\/script>/g, "");
+ok(playerPage.includes("Scrim review") && playerPage.includes("Peek seul sans info"), "vod: player page shows the video and notes");
+await post(`/api/vods/${vod.id}`, cookie, undefined, "DELETE");
+ok(!db.prepare("SELECT 1 FROM vods WHERE id = ?").get(vod.id) && !db.prepare("SELECT 1 FROM vod_notes WHERE id = ?").get(note.id), "vod: deleting a VOD removes its notes");
+
 // LoL : carnet de drafts (scénarios, fearless, lanes, joueurs) et pool de champions d'un joueur
 const lol = await api("/api/teams", "POST", { name: "Equipe LoL", game: "League of Legends", players: [{ name: "Mid Pages" }] });
 const board = await api("/api/boards", "POST", { kind: "draft", game: "lol", team_id: lol.id });

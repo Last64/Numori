@@ -28,7 +28,9 @@ function tooMany(key: string, max: number) {
 export function proxy(req: NextRequest) {
   const write = !["GET", "HEAD", "OPTIONS"].includes(req.method);
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
-  if (tooMany(`${write ? "w" : "r"}:${ip}`, write ? MAX_WRITES : MAX_READS)) {
+  // VODs : l'envoi par morceaux de 8 Mo et la lecture (plages d'octets) font beaucoup d'appels ; la place du club les limite déjà
+  const vodTransfer = /^\/api\/vods\/\d+\/(chunk|file)$/.test(req.nextUrl.pathname);
+  if (!vodTransfer && tooMany(`${write ? "w" : "r"}:${ip}`, write ? MAX_WRITES : MAX_READS)) {
     return NextResponse.json({ error: "Trop de requêtes, réessaie dans une minute." }, { status: 429, headers: { "Retry-After": "60" } });
   }
   if (write && !req.headers.get("authorization")) {
@@ -45,7 +47,7 @@ export function proxy(req: NextRequest) {
   // repère des modifications pour le journal du mode support (lib/auth.ts) ; jamais pris tel quel du navigateur
   const forwarded = new Headers(req.headers);
   forwarded.delete("x-numori-write");
-  if (write && !["/api/usage", "/api/errors"].includes(req.nextUrl.pathname) && !req.nextUrl.pathname.startsWith("/api/admin/")) forwarded.set("x-numori-write", `${req.method} ${req.nextUrl.pathname}`.slice(0, 120));
+  if (write && !vodTransfer && !["/api/usage", "/api/errors"].includes(req.nextUrl.pathname) && !req.nextUrl.pathname.startsWith("/api/admin/")) forwarded.set("x-numori-write", `${req.method} ${req.nextUrl.pathname}`.slice(0, 120));
   return NextResponse.next({ request: { headers: forwarded } });
 }
 
