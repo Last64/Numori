@@ -18,8 +18,17 @@ export type User = {
   last_login_at: string | null;
   /** augmente à chaque « se déconnecter de partout » ou changement de mot de passe */
   session_version: number;
+  /** double authentification : secret de l'appli à codes (null = désactivée), secret en attente de confirmation, dernier code utilisé */
+  totp_secret: string | null;
+  totp_pending: string | null;
+  totp_last: number;
 };
 /** Ce qui peut sortir vers le navigateur */
-export type PublicUser = Omit<User, "password_hash" | "google_id" | "discord_id" | "session_version"> & { has_password: boolean; google: boolean; discord: boolean };
+export type PublicUser = Omit<User, "password_hash" | "google_id" | "discord_id" | "session_version" | "totp_secret" | "totp_pending" | "totp_last"> & {
+  has_password: boolean;
+  google: boolean;
+  discord: boolean;
+  totp: boolean;
+};
 
 export type Invite = { id: number; workspace_id: number; email: string; role: Role; token: string; created_by: string; created_at: string; expires_at: string; used_at: string | null };

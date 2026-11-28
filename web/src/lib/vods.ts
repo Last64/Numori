@@ -82,15 +82,28 @@ export function createVod(ws: number, teamId: number, title: string, mime: strin
 }
 
 /** Ajoute un morceau à la suite (offset = octets déjà reçus, pour reprendre sans trou ni doublon). Renvoie un message ou null */
+// VODs en train de recevoir un morceau : deux envois en même temps (deux onglets, une reprise trop rapide)
+// écriraient les mêmes octets deux fois dans le fichier
+const writing = new Set<number>();
+
 export async function appendChunk(vod: Vod, offset: number, data: Uint8Array): Promise<string | null> {
   if (vod.ready) return "Vidéo déjà complète";
+  if (writing.has(vod.id)) return "Un autre envoi de cette vidéo est en cours";
   if (offset !== vod.received) return `Reprise attendue à l'octet ${vod.received}`;
   if (!data.length || data.length > VOD_CHUNK) return "Morceau invalide";
   if (vod.received + data.length > vod.size) return "La vidéo dépasse la taille annoncée";
-  await fs.promises.appendFile(vodPath(vod), data);
-  const received = vod.received + data.length;
-  db().prepare("UPDATE vods SET received = ?, ready = ? WHERE id = ?").run(received, received === vod.size ? 1 : 0, vod.id);
-  return null;
+  writing.add(vod.id);
+  try {
+    // l'état a pu changer pendant la lecture du corps de la requête : on relit avant d'écrire
+    const fresh = getVod(vod.id);
+    if (!fresh || fresh.received !== offset) return `Reprise attendue à l'octet ${fresh?.received ?? 0}`;
+    await fs.promises.appendFile(vodPath(vod), data);
+    const received = offset + data.length;
+    db().prepare("UPDATE vods SET received = ?, ready = ? WHERE id = ?").run(received, received === vod.size ? 1 : 0, vod.id);
+    return null;
+  } finally {
+    writing.delete(vod.id);
+  }
 }
 
 export function deleteVod(vod: Vod) {

@@ -344,6 +344,7 @@ function MyAccount({ me, onChange }: { me: PublicUser; onChange: () => Promise<u
           <span className="text-xs text-muted">Changer de mot de passe le fait aussi.</span>
         </div>
       </div>
+      <div className="space-y-6">
       <form
         className="space-y-3"
         onSubmit={async (e) => {
@@ -365,6 +366,126 @@ function MyAccount({ me, onChange }: { me: PublicUser; onChange: () => Promise<u
           Enregistrer
         </button>
       </form>
+      <TwoFactor me={me} onChange={onChange} />
+      </div>
     </section>
+  );
+}
+
+/**
+ * Double authentification : en plus du mot de passe, un code à 6 chiffres de l'appli du téléphone.
+ * Activation en deux temps (le secret, puis un premier code pour prouver que l'appli est réglée).
+ */
+function TwoFactor({ me, onChange }: { me: PublicUser; onChange: () => Promise<unknown> }) {
+  const toast = useToast();
+  const [setup, setSetup] = useState<{ secret: string; uri: string } | null>(null);
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const ready = code.replace(/\s/g, "").length === 6;
+
+  async function run(fn: () => Promise<unknown>, done: string) {
+    setBusy(true);
+    try {
+      await fn();
+      toast(done);
+      setSetup(null);
+      setCode("");
+      await onChange();
+    } catch (err) {
+      toast((err as Error).message, "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function start() {
+    setBusy(true);
+    try {
+      setSetup(await api<{ secret: string; uri: string }>("/api/account/totp", { method: "POST", json: { action: "start" } }));
+    } catch (err) {
+      toast((err as Error).message, "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const codeInput = (
+    <input
+      className="input w-32 font-mono tracking-widest"
+      inputMode="numeric"
+      autoComplete="one-time-code"
+      maxLength={7}
+      placeholder="123456"
+      aria-label="Code à 6 chiffres"
+      value={code}
+      onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, ""))}
+    />
+  );
+
+  return (
+    <div className="space-y-3 border-t border-line pt-5">
+      <h3 className="flex items-center gap-2 font-semibold">
+        <ShieldCheck className="h-4 w-4 text-gray-400" aria-hidden /> Double authentification
+        {me.totp && <span className="text-xs font-normal text-green-300">Activée</span>}
+      </h3>
+      {!me.has_password ? (
+        <p className="text-sm text-gray-400">
+          Elle protège la connexion par mot de passe. Tu te connectes avec Google ou Discord : active-la directement chez eux.
+        </p>
+      ) : me.totp ? (
+        <form
+          className="space-y-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            run(() => api("/api/account/totp", { method: "DELETE", json: { code } }), "Double authentification désactivée");
+          }}
+        >
+          <p className="text-sm text-gray-400">À chaque connexion par mot de passe, Numori demande aussi le code de ton appli.</p>
+          <div className="flex gap-2">
+            {codeInput}
+            <button className="btn-ghost" disabled={busy || !ready}>
+              Désactiver
+            </button>
+          </div>
+        </form>
+      ) : setup ? (
+        <form
+          className="space-y-3 text-sm"
+          onSubmit={(e) => {
+            e.preventDefault();
+            run(() => api("/api/account/totp", { method: "POST", json: { action: "enable", code } }), "Double authentification activée");
+          }}
+        >
+          <ol className="list-decimal space-y-2 pl-5 text-gray-400">
+            <li>
+              Dans ton appli d&apos;authentification (Google Authenticator, Authy, 1Password…), ajoute un compte avec cette clé :
+              <code className="mt-1 block select-all break-all rounded bg-sunken px-2 py-1.5 font-mono text-gray-200">{setup.secret.match(/.{1,4}/g)?.join(" ")}</code>
+              <a href={setup.uri} className="mt-1 inline-block text-accent hover:underline">
+                Sur ce téléphone : ouvrir dans l&apos;appli
+              </a>
+            </li>
+            <li>Entre le code qu&apos;elle affiche :</li>
+          </ol>
+          <div className="flex gap-2">
+            {codeInput}
+            <button className="btn-primary" disabled={busy || !ready}>
+              Activer
+            </button>
+            <button type="button" className="btn-ghost" onClick={() => setSetup(null)}>
+              Annuler
+            </button>
+          </div>
+        </form>
+      ) : (
+        <div className="space-y-2">
+          <p className="text-sm text-gray-400">
+            En plus du mot de passe, un code à 6 chiffres de ton téléphone. Quelqu&apos;un qui trouve ton mot de passe ne peut pas entrer sans lui.
+          </p>
+          <button type="button" className="btn-ghost" disabled={busy} onClick={start}>
+            Activer
+          </button>
+        </div>
+      )}
+    </div>
   );
 }

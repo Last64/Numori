@@ -289,6 +289,10 @@ const ADDED_COLUMNS: [table: string, column: string, definition: string][] = [
   ["workspaces", "discord_guild_id", "TEXT"],
   ["workspaces", "discord_guild_name", "TEXT"],
   ["users", "session_version", "INTEGER NOT NULL DEFAULT 0"],
+  // double authentification (appli à codes) : secret actif, secret en cours d activation, dernier code accepté (jamais réutilisé)
+  ["users", "totp_secret", "TEXT"],
+  ["users", "totp_pending", "TEXT"],
+  ["users", "totp_last", "INTEGER NOT NULL DEFAULT 0"],
   // lien d'abonnement à l'agenda du club (secret, régénérable)
   ["workspaces", "calendar_key", "TEXT"],
   // page publique du club (/club/<adresse>) : null = pas de page ; public_roster = afficher les pseudos des joueurs

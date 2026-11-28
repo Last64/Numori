@@ -18,9 +18,11 @@ const now = () => new Date().toISOString();
 export const normEmail = (v: unknown) => (typeof v === "string" && /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(v.trim()) ? v.trim().toLowerCase() : null);
 
 export function toPublic(u: User): PublicUser {
-  const { password_hash, google_id, discord_id, session_version: _v, ...rest } = u;
+  const { password_hash, google_id, discord_id, session_version: _v, totp_secret, totp_pending: _p, totp_last: _l, ...rest } = u;
   void _v;
-  return { ...rest, has_password: !!password_hash, google: !!google_id, discord: !!discord_id };
+  void _p;
+  void _l;
+  return { ...rest, has_password: !!password_hash, google: !!google_id, discord: !!discord_id, totp: !!totp_secret };
 }
 
 // ---------- mots de passe (scrypt, sel aléatoire) ----------
@@ -93,6 +95,12 @@ export const setRole = (userId: number, role: Role) => db().prepare("UPDATE user
 export const setName = (userId: number, name: string) => db().prepare("UPDATE users SET name = ? WHERE id = ?").run(name.slice(0, 60), userId);
 /** Toutes les sessions ouvertes de ce compte cessent de marcher */
 export const bumpSessions = (userId: number) => db().prepare("UPDATE users SET session_version = session_version + 1 WHERE id = ?").run(userId);
+/** Double authentification : secret en attente, activé (le code de confirmation compte comme utilisé), ou retiré */
+export const setTotpPending = (userId: number, secret: string | null) => db().prepare("UPDATE users SET totp_pending = ? WHERE id = ?").run(secret, userId);
+export const enableTotp = (userId: number, secret: string, counter: number) =>
+  db().prepare("UPDATE users SET totp_secret = ?, totp_pending = NULL, totp_last = ? WHERE id = ?").run(secret, counter, userId);
+export const disableTotp = (userId: number) => db().prepare("UPDATE users SET totp_secret = NULL, totp_pending = NULL, totp_last = 0 WHERE id = ?").run(userId);
+export const markTotpUsed = (userId: number, counter: number) => db().prepare("UPDATE users SET totp_last = ? WHERE id = ?").run(counter, userId);
 export const removeUser = (userId: number) => db().prepare("DELETE FROM users WHERE id = ?").run(userId);
 
 // ---------- invitations ----------

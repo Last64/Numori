@@ -2,6 +2,7 @@
 // Garde-fou : des lignes SQLite passées telles quelles à un composant du navigateur font planter la page.
 import crypto from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
+import { totpCode } from "../../src/lib/totp.ts";
 const B = process.env.NUMORI_URL;
 const SECRET = process.env.NUMORI_SECRET;
 let pass = 0, fail = 0;
@@ -109,6 +110,26 @@ const accepted = await post(`/api/invitations/${reset.token}`, "", { password: "
 const ownerRow = db.prepare("SELECT password_hash, session_version FROM users WHERE id = ?").get(ownerS);
 ok(reset.token && accepted.status === 200 && ownerRow.password_hash?.startsWith("scrypt:") && ownerRow.session_version >= 1, "password: admin reset link sets a new password and signs out other devices");
 ok((await post(`/api/invitations/${reset.token}`, "", { password: "encore-un-autre-1" })).status === 404, "password: a reset link works only once");
+
+// double authentification : activée avec un premier code, demandée ensuite à la connexion, retirée par un lien de réinitialisation
+const emailS = `s-${wsS}@tests.fr`;
+const login = (json) => post("/api/auth/password", "", { email: emailS, password: "nouveau-mdp-1234", ...json });
+const first = await login({});
+const cookieS = first.headers.get("set-cookie").split(";")[0];
+const setup = await (await post("/api/account/totp", cookieS, { action: "start" })).json();
+const period = () => Math.floor(Date.now() / 30000);
+const wrongEnable = await post("/api/account/totp", cookieS, { action: "enable", code: totpCode(setup.secret, period() + 5) });
+const enabled = await post("/api/account/totp", cookieS, { action: "enable", code: totpCode(setup.secret, period()) });
+ok(first.status === 200 && /^[A-Z2-7]{32}$/.test(setup.secret) && setup.uri.startsWith("otpauth://totp/") && wrongEnable.status === 400 && enabled.status === 200, "2fa: enabled only with a valid first code");
+const noCode = await login({});
+const reused = await login({ code: totpCode(setup.secret, period()) });
+const withCode = await login({ code: totpCode(setup.secret, period() + 1) });
+ok(noCode.status === 401 && (await noCode.json()).totp === true && !noCode.headers.get("set-cookie") && reused.status === 401 && withCode.status === 200, "2fa: password login asks for the code, refuses a used one, accepts the next");
+const access = await (await fetch(B + "/api/access", { headers: { cookie: withCode.headers.get("set-cookie").split(";")[0] } })).json();
+ok(access.me?.totp === true && !JSON.stringify(access).includes(setup.secret), "2fa: account shows it as on without exposing the secret");
+const reset2 = await (await post("/api/admin/fix", adminCookie, { action: "password-link", id: ownerS })).json();
+await post(`/api/invitations/${reset2.token}`, "", { password: "nouveau-mdp-1234" });
+ok(db.prepare("SELECT totp_secret FROM users WHERE id = ?").get(ownerS).totp_secret === null && (await login({})).status === 200, "2fa: a reset link removes it (lost phone)");
 
 // relance de la veille : seulement les convoqués sans réponse, une fois, et pas juste après une convocation
 const botGet = (path) => fetch(B + path, { headers: { authorization: `Bearer ${process.env.NUMORI_BOT_KEY}` } });

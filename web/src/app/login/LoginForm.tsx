@@ -29,6 +29,9 @@ export default function LoginForm({ providers }: { providers: Providers }) {
   const [showSite, setShowSite] = useState(false);
   const [error, setError] = useState<string | null>(ERRORS[params.get("erreur") ?? ""] ?? null);
   const [loading, setLoading] = useState(false);
+  // double authentification : après le mot de passe, le code à 6 chiffres de l'appli
+  const [needCode, setNeedCode] = useState(false);
+  const [code, setCode] = useState("");
 
   async function submit(path: string, json: Record<string, string>) {
     setLoading(true);
@@ -37,7 +40,11 @@ export default function LoginForm({ providers }: { providers: Providers }) {
       await api(path, { method: "POST", json });
       window.location.href = "/planning";
     } catch (err) {
-      setError((err as Error).message);
+      const askCode = !!(err as { data?: { totp?: boolean } }).data?.totp;
+      // première demande du code : pas un échec, le champ apparaît simplement ; un mauvais code, lui, s'affiche en erreur
+      setError(askCode && !needCode ? null : (err as Error).message);
+      if (askCode) setNeedCode(true);
+      setCode("");
       setLoading(false);
     }
   }
@@ -96,7 +103,7 @@ export default function LoginForm({ providers }: { providers: Providers }) {
             className="space-y-3"
             onSubmit={(e) => {
               e.preventDefault();
-              submit("/api/auth/password", { email, password });
+              submit("/api/auth/password", needCode ? { email, password, code } : { email, password });
             }}
           >
             <div>
@@ -111,7 +118,26 @@ export default function LoginForm({ providers }: { providers: Providers }) {
               </label>
               <input id="password" type="password" className="input py-2.5" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
             </div>
-            <button className="btn-primary w-full py-2.5" disabled={loading || !email || !password}>
+            {needCode && (
+              <div>
+                <label className="label" htmlFor="code">
+                  Code de l&apos;appli d&apos;authentification
+                </label>
+                <input
+                  id="code"
+                  className="input py-2.5 font-mono tracking-widest"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={7}
+                  autoFocus
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, ""))}
+                  required
+                />
+                <p className="mt-1 text-xs text-gray-500">Téléphone perdu ? Demande au propriétaire du club un lien pour changer de mot de passe : il retire aussi le code.</p>
+              </div>
+            )}
+            <button className="btn-primary w-full py-2.5" disabled={loading || !email || !password || (needCode && code.replace(/\s/g, "").length !== 6)}>
               {loading ? "Connexion…" : "Se connecter"}
             </button>
           </form>

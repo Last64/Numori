@@ -39,6 +39,8 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
           { key: "Content-Security-Policy", value: csp },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          // le navigateur ne revient plus jamais en http sur numori.fr (un an), même si on tape l'adresse sans https
+          ...(isDev || process.env.NUMORI_LOCAL_HTTP ? [] : [{ key: "Strict-Transport-Security", value: "max-age=31536000" }]),
         ],
       },
     ];

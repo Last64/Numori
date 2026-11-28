@@ -38,7 +38,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     title: "Ce qui est enregistré",
     body: (
       <ul className="list-disc space-y-1 pl-5">
-        <li>Les comptes : nom, adresse e-mail, rôle, identifiant Google ou Discord s&apos;ils servent à se connecter, mot de passe chiffré s&apos;il y en a un.</li>
+        <li>Les comptes : nom, adresse e-mail, rôle, identifiant Google ou Discord s&apos;ils servent à se connecter, mot de passe chiffré s&apos;il y en a un, et la clé de la double authentification si elle est activée.</li>
         <li>Les équipes : nom, jeu, couleur, salon et webhook Discord.</li>
         <li>Les joueurs : pseudo, rôle, remplaçant ou non, identifiant Discord et Riot ID s&apos;ils sont renseignés.</li>
         <li>Le planning : événements, adversaires, lieux, notes, options de jeu.</li>

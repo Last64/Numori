@@ -10,6 +10,7 @@ export async function api<T>(path: string, init?: RequestInit & { json?: unknown
     window.location.href = "/login";
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((data as { error?: string }).error ?? `Erreur ${res.status}`);
+  // la réponse entière reste lisible sur l'erreur (ex. `totp: true` : la connexion demande le code de l'appli)
+  if (!res.ok) throw Object.assign(new Error((data as { error?: string }).error ?? `Erreur ${res.status}`), { data });
   return data as T;
 }

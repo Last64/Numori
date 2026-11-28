@@ -1,4 +1,4 @@
-import { bumpSessions, createUser, getInviteByToken, getUserByEmail, hashPassword, markInviteUsed, passwordProblem, ROLE_LABEL, setPassword } from "@/lib/accounts";
+import { bumpSessions, createUser, disableTotp, getInviteByToken, getUserByEmail, hashPassword, markInviteUsed, passwordProblem, ROLE_LABEL, setPassword } from "@/lib/accounts";
 import { badRequest, startSession } from "@/lib/auth";
 import { providerConfigured } from "@/lib/oauth";
 import { readJson, str } from "@/lib/validate";
@@ -24,12 +24,13 @@ export async function POST(req: Request, ctx: RouteContext<"/api/invitations/[to
   const problem = passwordProblem(body.password);
   if (problem) return badRequest(problem);
   let user = getUserByEmail(invite.email);
-  // mot de passe réinitialisé : les autres appareils sont déconnectés
+  // mot de passe réinitialisé : les autres appareils sont déconnectés, et la double authentification est retirée
+  // (c'est le moyen de récupérer un compte quand on a perdu le téléphone : à réactiver ensuite sur la page Accès)
   if (user) {
     setPassword(user.id, hashPassword(body.password as string));
+    disableTotp(user.id);
     bumpSessions(user.id);
-  }
-  else {
+  } else {
     const name = str(body.name);
     if (!name) return badRequest("Indique ton nom ou ton pseudo");
     user = createUser({ workspace_id: invite.workspace_id, email: invite.email, name, role: invite.role, password_hash: hashPassword(body.password as string) });
