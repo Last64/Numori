@@ -1,4 +1,4 @@
-import { Bell, CalendarDays, ChartColumn, ClipboardList, Crosshair, LayoutGrid, Shield, Smartphone, Trophy } from "lucide-react";
+import { Bell, CalendarDays, ChartColumn, Crosshair, LayoutGrid, Smartphone, Trophy } from "lucide-react";
 import Link from "next/link";
 import { EventTypeIcon } from "@/components/icons";
 import { CtaBand } from "@/components/site/blocks";
@@ -17,17 +17,14 @@ const GAMES = [
 const AUDIENCE = [
   {
     title: "Le manager et le staff",
-    icon: ClipboardList,
     text: "Un seul planning pour toutes les équipes du club. Tu convoques, tu vois qui a répondu, tu notes les résultats. Plus besoin de relancer chaque joueur en message privé.",
   },
   {
     title: "Les joueurs",
-    icon: Smartphone,
     text: "Aucun compte à créer : un lien d'équipe dans le salon, ils choisissent leur pseudo. Ils répondent aux convocations, donnent leurs dispos et reçoivent un ping avant chaque événement.",
   },
   {
     title: "Le club",
-    icon: Shield,
     text: "Plusieurs équipes et plusieurs jeux dans le même espace, plusieurs membres du staff, et une page publique pour montrer les équipes et les résultats.",
   },
 ];
@@ -237,7 +234,7 @@ export default function Home() {
       <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6 sm:pt-20">
         <div className="max-w-3xl">
           <h1 className="font-display text-4xl leading-none sm:text-[56px]">
-            Le planning des <span className="text-brand-violet-light">équipes esport.</span>
+            Le planning des équipes esport.
           </h1>
           <p className="mt-5 max-w-2xl text-lg text-gray-400">
             Matchs, scrims et entraînements de toutes tes équipes au même endroit. Tes joueurs répondent sur leur page, le bot Discord les prévient avant
@@ -256,7 +253,7 @@ export default function Home() {
             {GAMES.map((g) => (
               <li
                 key={g.name}
-                className="flex items-center gap-1.5 rounded-xs border border-line bg-raised px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-gray-400"
+                className="flex items-center gap-1.5 rounded-xs border border-line bg-raised px-2 py-1 text-xs font-medium text-gray-400"
               >
                 <span className="h-2 w-2 rounded-[2px]" style={{ background: g.color }} aria-hidden />
                 {g.name}
@@ -281,17 +278,15 @@ export default function Home() {
 
       <section className="mx-auto mt-24 max-w-6xl px-4 sm:px-6">
         <h2 className="font-display text-3xl font-semibold tracking-tight">Pour qui</h2>
-        <div className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line md:grid-cols-3">
+        {/* une liste à deux colonnes (qui / ce qu'il y gagne), pas trois cartes à icône identiques */}
+        <dl className="mt-8 divide-y divide-line border-y border-line">
           {AUDIENCE.map((a) => (
-            <div key={a.title} className="border-t-2 border-t-mark bg-surface p-5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-md bg-brand-violet/20 text-brand-violet-light" aria-hidden>
-                <a.icon className="h-5 w-5" />
-              </span>
-              <h3 className="mt-4 font-semibold">{a.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-gray-400">{a.text}</p>
+            <div key={a.title} className="grid gap-2 py-5 md:grid-cols-[16rem_1fr] md:gap-8">
+              <dt className="text-lg font-semibold">{a.title}</dt>
+              <dd className="max-w-2xl leading-relaxed text-gray-400">{a.text}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </section>
 
       <section className="mx-auto mt-24 max-w-6xl px-4 sm:px-6">

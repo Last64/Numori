@@ -30,7 +30,7 @@ export default async function Image() {
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <div style={{ display: "flex", flexWrap: "wrap", columnGap: 22, fontFamily: "Archivo Black", fontSize: 80, lineHeight: 1.05, textTransform: "uppercase" }}>
             <span>Le planning des</span>
-            <span style={{ color: "#b39cff" }}>équipes esport</span>
+            <span>équipes esport</span>
           </div>
           <div style={{ fontSize: 32, color: "#9aa2b8" }}>Matchs, scrims, dispos des joueurs, stats et strats, avec un bot Discord pour les rappels.</div>
         </div>
