@@ -90,7 +90,7 @@ function scoreboardAi(): ServiceStatus {
   const base = { id: "ai", name: "Lecture des captures (Anthropic)", group: "Plateformes" as const, url: "https://status.anthropic.com" };
   return process.env.ANTHROPIC_API_KEY
     ? { ...base, state: "ok", detail: "Clé configurée" }
-    : { ...base, state: "unknown", detail: "Non configurée : ajoute ANTHROPIC_API_KEY dans web/.env.local" };
+    : { ...base, state: "unknown", detail: "Désactivée : ajoute ANTHROPIC_API_KEY au fichier .env du serveur" };
 }
 
 /** Le site, le bot et les webhooks du club */

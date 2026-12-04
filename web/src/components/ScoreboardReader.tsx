@@ -85,14 +85,8 @@ export default function ScoreboardReader({
     return () => window.removeEventListener("paste", onPaste);
   });
 
-  if (configured === null) return null;
-  if (!configured) {
-    return (
-      <p className="text-[11px] text-gray-500">
-        Lecture des captures de scoreboard : ajoute <code className="text-gray-400">ANTHROPIC_API_KEY</code> dans <code className="text-gray-400">web/.env.local</code>.
-      </p>
-    );
-  }
+  // sans clé, rien à montrer au staff d'un club : ils ne peuvent pas l'activer (la page État le signale à l'éditeur)
+  if (!configured) return null;
 
   const used = new Set([...(pending?.rows.map((r) => r.playerId).filter(Boolean) ?? []), ...Object.values(assign).filter(Boolean)]);
 

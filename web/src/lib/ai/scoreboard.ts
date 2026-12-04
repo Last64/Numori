@@ -8,7 +8,7 @@ import { normalize } from "../text";
 /**
  * Lecture d'une capture de scoreboard de fin de partie par Claude (vision + sortie structurée).
  * Claude lit le tableau ; le serveur relie ensuite chaque ligne à un joueur de l'équipe.
- * Config (web/.env.local) : ANTHROPIC_API_KEY.
+ * Config : ANTHROPIC_API_KEY dans le .env du serveur (web/.env.local en local).
  */
 
 export const scoreboardAiConfigured = () => !!process.env.ANTHROPIC_API_KEY;
@@ -95,7 +95,7 @@ export async function readScoreboard(image: { data: string; type: ImageType }, g
       ],
     });
   } catch (err) {
-    if (err instanceof Anthropic.AuthenticationError) throw new ScoreboardError("Clé Anthropic refusée : vérifie ANTHROPIC_API_KEY dans web/.env.local");
+    if (err instanceof Anthropic.AuthenticationError) throw new ScoreboardError("La lecture des captures est indisponible (clé refusée), réessaie plus tard");
     if (err instanceof Anthropic.RateLimitError) throw new ScoreboardError("Trop de lectures en même temps, réessaie dans une minute");
     if (err instanceof Anthropic.BadRequestError) throw new ScoreboardError(`Image refusée : ${err.message}`);
     if (err instanceof Anthropic.APIError) throw new ScoreboardError(`Lecture de l'image impossible (erreur ${err.status})`);

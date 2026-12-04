@@ -116,6 +116,11 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           matchs Valorant.
         </li>
         <li>
+          <strong className="text-gray-200">Anthropic</strong> : seulement si le staff utilise la lecture d&apos;une capture du tableau des scores.
+          L&apos;image (avec les pseudos qu&apos;elle montre) est envoyée pour être lue, puis les stats reviennent dans le formulaire du
+          match. Numori ne garde pas l&apos;image, et Anthropic ne s&apos;en sert pas pour entraîner ses modèles.
+        </li>
+        <li>
           <strong className="text-gray-200">valorant-api.com, Riot (Data Dragon), GitHub</strong> : le site y télécharge les images des maps,
           agents et champions. Aucune donnée personnelle n&apos;est envoyée.
         </li>
