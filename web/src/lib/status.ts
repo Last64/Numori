@@ -112,7 +112,20 @@ function clubServices(ws: number): ServiceStatus[] {
     state: ago === null ? "unknown" : ago <= 3 ? "ok" : "down",
     detail: ago === null ? "Le bot n'a encore jamais contacté le site" : ago <= 1 ? "Vu il y a moins d'une minute" : `Dernier passage il y a ${ago} min`,
   });
-  const { total, hooks } = db().prepare("SELECT count(*) AS total, count(discord_webhook) AS hooks FROM teams WHERE workspace_id = ?").get(ws) as { total: number; hooks: number };
+  const { total, hooks, channels } = db()
+    .prepare("SELECT count(*) AS total, count(discord_webhook) AS hooks, count(discord_channel_id) AS channels FROM teams WHERE workspace_id = ?")
+    .get(ws) as { total: number; hooks: number; channels: number };
+  // sans salon, le bot n'a nulle part où poster les rappels de l'équipe
+  out.push({
+    id: "channels",
+    name: "Salons des rappels",
+    group: "Club",
+    state: total === 0 ? "unknown" : channels === total ? "ok" : "down",
+    detail:
+      channels === total
+        ? `${channels}/${total} équipe${total > 1 ? "s" : ""} avec un salon`
+        : `${total - channels} équipe${total - channels > 1 ? "s" : ""} sans salon : pas de rappel. À choisir sur la page Équipes, partie Discord.`,
+  });
   out.push({
     id: "webhooks",
     name: "Webhooks des équipes",

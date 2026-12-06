@@ -18,13 +18,27 @@ if (!process.env.DISCORD_TOKEN || !process.env.BOT_API_KEY) {
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
+// un rappel qu'on ne peut pas poster est noté une seule fois dans le journal (le bot repasse toutes les minutes)
+const skipped = new Set();
+function skip(e, reason) {
+  if (skipped.has(e.id)) return;
+  skipped.add(e.id);
+  console.error(`Rappel non envoyé pour l'événement #${e.id} (équipe ${e.team.name}) : ${reason}`);
+}
+
 async function sendReminders() {
   const events = await api.dueReminders(REMINDER_MINUTES);
   for (const e of events) {
-    if (!e.team.discord_channel_id) continue;
+    if (!e.team.discord_channel_id) {
+      skip(e, "aucun salon choisi pour l'équipe");
+      continue;
+    }
     try {
       const channel = await client.channels.fetch(e.team.discord_channel_id);
-      if (!channel?.isSendable()) continue;
+      if (!channel?.isSendable()) {
+        skip(e, "le salon choisi n'accepte pas de messages");
+        continue;
+      }
       await channel.send(reminderMessage(e));
       await api.ackReminder(e.id);
     } catch (err) {
