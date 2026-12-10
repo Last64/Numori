@@ -38,3 +38,10 @@ export function recentErrors(limit = 50) {
 export function errorCount(days: number) {
   return Number((db().prepare("SELECT count(*) AS n FROM error_log WHERE at >= ?").get(new Date(Date.now() - days * 86400e3).toISOString()) as { n: number }).n);
 }
+
+/** Les erreurs des `days` derniers jours (pour compter celles qui ne sont pas corrigées) */
+export function errorsSince(days: number) {
+  return db()
+    .prepare("SELECT at, path, message FROM error_log WHERE at >= ?")
+    .all(new Date(Date.now() - days * 86400e3).toISOString()) as unknown as Pick<ErrorRow, "at" | "path" | "message">[];
+}

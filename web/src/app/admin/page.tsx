@@ -8,7 +8,8 @@ import Link from "next/link";
 import { SupportButton } from "@/components/admin/AdminActions";
 import { adminActions } from "@/lib/admin";
 import { getSession } from "@/lib/auth";
-import { errorCount, recentErrors, type ErrorRow } from "@/lib/errors";
+import { errorsSince, recentErrors, type ErrorRow } from "@/lib/errors";
+import { fixState } from "@/lib/fixedErrors";
 import { isSiteAdmin, usageReport, type UsageReport } from "@/lib/usage";
 
 // titre neutre : la page ne doit pas trahir son existence à quelqu'un qui n'y a pas accès
@@ -32,7 +33,7 @@ export default function Page() {
 async function Admin() {
   await connection();
   if (!isSiteAdmin(await getSession())) notFound();
-  return <Report report={usageReport()} errors={recentErrors(40)} errors7={errorCount(7)} actions={adminActions(20)} />;
+  return <Report report={usageReport()} errors={recentErrors(40)} errors7={errorsSince(7).filter((e) => { const f = fixState(e); return !f || f.back; }).length} actions={adminActions(20)} />;
 }
 
 const PAGES: Record<string, string> = {
@@ -94,7 +95,7 @@ function Report({
         <Tile label="Joueurs actifs" value={totals.activePlayers} hint="ont ouvert leur page ou répondu, 7 j" />
         <Tile label="Réponses" value={totals.answers} hint="aux convocations, 7 j" />
         <Tile label="Rappels du bot" value={totals.reminders} hint="30 derniers jours" />
-        <Tile label="Erreurs" value={errors7} hint="serveur et pages, 7 derniers jours" />
+        <Tile label="Erreurs à corriger" value={errors7} hint="serveur et pages, 7 derniers jours" />
       </section>
 
       <section className="card overflow-hidden">
@@ -229,8 +230,10 @@ function Report({
           <p className="p-4 text-sm text-gray-500">Aucune erreur enregistrée.</p>
         ) : (
           <ul className="divide-y divide-line text-sm">
-            {errors.map((e) => (
-              <li key={e.id} className="px-4 py-2">
+            {errors.map((e) => {
+              const fixed = fixState(e);
+              return (
+              <li key={e.id} className={`px-4 py-2 ${fixed && !fixed.back ? "opacity-60" : ""}`}>
                 <div className="flex flex-wrap items-center gap-x-3">
                   <span className="w-28 shrink-0 font-mono text-xs tabular-nums text-gray-400">{when(e.at)}</span>
                   <span
@@ -240,6 +243,11 @@ function Report({
                     {e.kind === "server" ? "serveur" : "page"}
                   </span>
                   <span className="font-mono text-xs text-gray-300">{e.path ?? "—"}</span>
+                  {fixed && (
+                    <span className={`rounded-xs px-1.5 text-[11px] font-medium ${fixed.back ? "bg-danger/15 text-danger" : "bg-ok/15 text-ok"}`}>
+                      {fixed.back ? `Revenue après la correction du ${when(fixed.fix.fixedAt)}` : `Corrigée le ${when(fixed.fix.fixedAt)}`}
+                    </span>
+                  )}
                 </div>
                 <div className="mt-0.5 break-words text-gray-200">{e.message}</div>
                 {(e.detail || e.digest) && (
@@ -248,8 +256,14 @@ function Report({
                     {e.digest && ` · digest ${e.digest}`}
                   </div>
                 )}
+                {fixed && (
+                  <div className="mt-1 text-xs text-gray-400">
+                    {fixed.fix.note} <span className="font-mono text-gray-500">{fixed.fix.commit}</span>
+                  </div>
+                )}
               </li>
-            ))}
+              );
+            })}
           </ul>
         )}
       </section>
