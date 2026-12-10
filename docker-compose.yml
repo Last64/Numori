@@ -9,6 +9,8 @@ services:
     env_file: .env
     environment:
       PUBLIC_URL: https://${DOMAIN}
+      # la date du jour calculée par le serveur doit être celle des utilisateurs (sinon le planning change de jour à 1 h du matin)
+      TZ: ${TIMEZONE:-Europe/Paris}
     volumes:
       - ./data:/data
     restart: unless-stopped
